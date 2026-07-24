@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -659,14 +659,14 @@ timeline
 <h4>🚀 Phase 4: 교육 플랫폼 및 지식 경영 (2026.01~2026.07 현재)</h4>
 <p>축적된 노하우를 체계적으로 교육하고, 전사 지식 자산으로 관리하는 단계입니다.</p>
 <ul>
-<li><strong>도입 기술:</strong> J-Hub PWA, GitHub Pages, Apple Design System, Two-Track Build</li>
+<li><strong>도입 기술:</strong> J-Hub PWA(스마트폰 앱처럼 작동하는 웹사이트), GitHub Pages, Apple Design System, 이중 빌드(외부 공개용 + 사내 전용)</li>
 <li><strong>핵심 성과:</strong> 전 직원 대상 AI 교육 플랫폼 구축, 29편의 교육 문서 체계화, 오프라인 지원</li>
 <li><strong>조직 변화:</strong> 레드팀(Red Team) 프로토콜 도입 — 모든 시스템에 비판적 감사 적용</li>
 </ul>
 <h4>🚀 Phase 5: 상용화 및 산업 확산 (2026.08~2027 전망)</h4>
 <p>내부 시스템을 외부 건축사사무소에도 제공하는 SaaS 플랫폼으로 확장하는 비전입니다.</p>
 <ul>
-<li><strong>목표 기술:</strong> 구독형 SaaS, 퀴즈/수료 인증 시스템, 멀티 테넌시</li>
+<li><strong>목표 기술:</strong> 구독형 SaaS, 퀴즈/수료 인증 시스템, 멀티 테넌시(하나의 시스템을 여러 회사가 독립 사용)</li>
 <li><strong>시장 기회:</strong> 한국 건축사사무소 약 7,500개소 + 건설 엔지니어링 기업 약 3,000개</li>
 <li><strong>전략:</strong> 4개 트랙(입문/실무/보안/개발) × 3레벨 학습 경로 + BIM 연동</li>
 </ul>
@@ -684,17 +684,17 @@ timeline
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 flowchart LR
-    A((기획)) --&gt; B((심의))
-    B --&gt; C((인허가))
-    C --&gt; D((실시설계))
-    D --&gt; E((시공))
+    A((기획)) --> B((심의))
+    B --> C((인허가))
+    C --> D((실시설계))
+    D --> E((시공))
 
     F[진양 AI 코어]
-    F ===&gt;|사업성 엑셀| A
-    F ===&gt;|법규 검토| B
-    F ===&gt;|문서 비교| C
-    F ===&gt;|SOP 체크| D
-    F ===&gt;|도면 Q/A| E
+    F ===>|사업성 엑셀| A
+    F ===>|법규 검토| B
+    F ===>|문서 비교| C
+    F ===>|SOP 체크| D
+    F ===>|도면 Q/A| E
 
     style F fill:#0066cc,color:#fff,stroke:#fff
 

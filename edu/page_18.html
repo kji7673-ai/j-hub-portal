@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -593,7 +593,7 @@
 <a href="#치명적-결함-방어-사례">&nbsp;&nbsp;· 치명적 결함 방어 사례</a>
 </div>
                 <div class="breadcrumb"><a href="index.html">홈</a> > 🌱 AI 입문 (경영자/의사결정자) > <span>현재 문서</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-1">🌱 Lv.1 입문</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 6분</span></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-1">🌱 Lv.1 입문</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 5분</span></div>
                 <h1 class="page-title" style="margin-top: 0;">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</h1>
 
                 <div class="md-content gated-content" id="mdContentWrapper">
@@ -641,13 +641,13 @@
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph TD
-    A[새로운 아이디어 / 코드] --&gt; B{레드팀 감사}
-    B --&gt;|결함 발견| C[치명적 리스크 도출]
-    B --&gt;|통과| D[프로덕션 배포]
+    A[새로운 아이디어 / 코드] --> B{레드팀 감사}
+    B -->|결함 발견| C[치명적 리스크 도출]
+    B -->|통과| D[프로덕션 배포]
 
-    C --&gt; E[방어 로직 설계]
-    E --&gt; F[수정 및 재검토]
-    F --&gt; B
+    C --> E[방어 로직 설계]
+    E --> F[수정 및 재검토]
+    F --> B
 
     style B fill:#ff3b30,color:#fff
     style C fill:#1d1d1f,color:#fff
@@ -656,13 +656,13 @@ graph TD
 <h3 id="UX-UI-개선-사례">UX/UI 개선 사례</h3>
 <div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 1: 인지적 사각지대를 찾아내다</span><span class="ep-tag">실패</span></div><p>단순한 텍스트 로고는 문서 열람 직후 모바일 사용자의 시야에서 벗어나는 인지적 사각지대입니다.</p></div>
 <div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>상단 액션바 🏠버튼 추가 및 하단 [▦ 홈(대시보드)으로] 복귀 버튼 상시 고정.</p></div>
-<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 2: 아이콘의 두께와 은유를 교정하다</span><span class="ep-tag">실패</span></div><p>Apple 폰트의 얇은 텍스트와 2.5px 굵기의 아이콘은 시각적 밸런스가 전혀 맞지 않아 투박합니다.</p></div>
-<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>선 굵기를 1.75px로 얇게 빼고 여러 문서를 모아보는 허브임을 강조하는 그리드(Grid, ▦) 디자인으로 교체.</p></div>
+<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 2: 아이콘의 두께와 은유를 교정하다</span><span class="ep-tag">실패</span></div><p>디자인의 세부 요소들이 전체 시각적 조화를 깨뜨리고 있어 사용자 경험이 투박했습니다.</p></div>
+<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>세부 디자인 요소를 정교하게 다듬고, 여러 문서를 모아보는 허브(Hub)라는 정체성을 강조하는 디자인으로 전면 교체.</p></div>
 <h3 id="치명적-결함-방어-사례">치명적 결함 방어 사례</h3>
-<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 A: UX/UI 붕괴 방어</span><span class="ep-tag">실패</span></div><p>J-Hub 가이드북을 배포하기 직전, 13개의 CSS 클래스 누락이 발견됨.</p></div>
-<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>배포 중단 후 30분 만에 CSS 패치 완료.</p></div>
-<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 B: DB 무결성 보호</span><span class="ep-tag">실패</span></div><p>서로 다른 문서 2개가 동일한 ID(18)를 점유하는 현상 발생.</p></div>
-<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>빌드 스크립트에 Auto-increment 검증을 내장하게 만듦.</p></div>
+<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 A: UX/UI 붕괴 방어</span><span class="ep-tag">실패</span></div><p>J-Hub 가이드북을 배포하기 직전, 배포 직전 13개의 디자인 요소 누락이 발견됨.</p></div>
+<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>배포를 중단하고 30분 만에 긴급 수정 완료.</p></div>
+<div class="episode ep-fail"><div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">사례 B: DB 무결성 보호</span><span class="ep-tag">실패</span></div><p>서로 다른 문서 2개가 동일한 번호를 갖는 충돌 현상 발생.</p></div>
+<div class="episode ep-solve"><div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div><p>자동 번호 부여 시스템에 중복 방지 검증 장치를 내장.</p></div>
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
 <!-- NEXT_READ_SECTION -->
 <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>

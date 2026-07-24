@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -596,14 +596,14 @@ sequenceDiagram
     participant DB as 📚 원본 법령/엑셀
 
     User-&gt;&gt;AI: 1. 정보 요약/계산 요청
-    AI--&gt;&gt;User: 2. 생성된 답변 (환각 리스크 ⚠️)
+    AI-->&gt;User: 2. 생성된 답변 (환각 리스크 ⚠️)
     User-&gt;&gt;DB: 3. 근거 원문 및 수식 확인
-    DB--&gt;&gt;User: 4. 교차 검증
+    DB-->&gt;User: 4. 교차 검증
     alt 검증 통과
         User-&gt;&gt;User: 5. 실무 적용 ✅
     else 오류 발견
         User-&gt;&gt;AI: 5. 🔴 레드팀 프롬프트로 교정 지시
-        AI--&gt;&gt;User: 6. 수정된 답변 제공
+        AI-->&gt;User: 6. 수정된 답변 제공
     end
 
 </div>
@@ -674,11 +674,11 @@ sequenceDiagram
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph TD
-    A(AI의 그럴싸한 거짓말) --&gt;|검증 없이 수용| B(오류가 포함된 보고서)
-    B --&gt;|클라이언트 보고| C(회사 신뢰도 하락)
+    A(AI의 그럴싸한 거짓말) -->|검증 없이 수용| B(오류가 포함된 보고서)
+    B -->|클라이언트 보고| C(회사 신뢰도 하락)
 
-    D(단 한 줄의 방어 프롬프트) --&gt;|'근거 조항을 제시하라'| E(AI가 법령을 검색함)
-    E --&gt;|정확한 답변| F(안전한 실무 적용)
+    D(단 한 줄의 방어 프롬프트) -->|'근거 조항을 제시하라'| E(AI가 법령을 검색함)
+    E -->|정확한 답변| F(안전한 실무 적용)
 
     style A fill:#ff3b30,color:#fff
     style C fill:#1d1d1f,color:#fff

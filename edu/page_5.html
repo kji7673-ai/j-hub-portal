@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -591,21 +591,21 @@
 
 graph TD
     subgraph 1. 대상지 분석
-        A[대지 경계선] --&gt; B[진입 도로 폭원]
-        A --&gt; C[지형 고저차]
+        A[대지 경계선] --> B[진입 도로 폭원]
+        A --> C[지형 고저차]
     end
 
     subgraph 2. 리듬 그리드 생성
-        B --&gt; D{데크 레벨 결정}
-        C --&gt; D
-        D --&gt; E[지하주차장 그리드 8.1 x 8.4]
+        B --> D{데크 레벨 결정}
+        C --> D
+        D --> E[지하주차장 그리드 8.1 x 8.4]
     end
 
     subgraph 3. 매스 배치
-        E --&gt; F[남향 판상형 60%]
-        E --&gt; G[탑상형 40%]
-        F --&gt; H[일조 사선 시뮬레이션]
-        G --&gt; H
+        E --> F[남향 판상형 60%]
+        E --> G[탑상형 40%]
+        F --> H[일조 사선 시뮬레이션]
+        G --> H
     end
 
     style E fill:#0066cc,color:#fff
@@ -687,45 +687,33 @@ graph TD
 </div>
 <div class="alert alert-secondary">
 <h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 6
-
-<div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학)</span><span class="ep-tag">실패</span></div>
+<span class="ep-title">에피소드: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학)</span><span class="ep-tag">실패</span></span></h5></div>
 <p>사용자가 지도에서 다각형을 그려 구역을 설정했을 때, 다각형 경계선과 맞물리거나 일부만 포함된 필지들이 선택되지 않는 현상이 발생함.</p>
-</div>
-<div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">극복: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학) 해결</span><span class="ep-tag">해결</span></div>
+<p>
+<span class="ep-title">극복: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학) 해결</span><span class="ep-tag">해결</span>
+<br/>
 <p>교차 판정 로직을 2단계로 완화함.
 1) Turf.js를 사용하여 면적 교차 비율을 계산하고, 전체 면적의 20% 이상이 포함되면 해당 필지를 선택하도록 변경.
-2) Turf.js 계산 실패 시 폴백으로 필지의 '중심점(Center)'이 다각형 내부에 있거나, 필지의 '아무 꼭짓점 하나라도' 다각형 내부에 있으면 선택하도록 조건 완화.</p>
-</div></span> AI 물리 엔진 솔버 — 잔여 동 자동 배치</h5>
-<p>인간이 앵커를 박으면 AI가 나머지 동을 대지에 투척합니다. 살아있는 물리 엔진처럼 작동합니다.</p>
-<ul>
-<li>🔴 No-Build Zone + Urban Void → <strong>반발력 (도망)</strong></li>
-<li>↔ 인동거리 침해 → <strong>척력 (튕겨냄)</strong></li>
-<li>☀️ 남향 → <strong>인력 (회전 보정)</strong></li>
-<li>📐 최종 착지 → <strong>STEP 4 그리드 교차점에 스냅</strong></li>
-</ul>
-</div>
-<div class="alert alert-secondary">
-<h5><span style="background:#c53030;color:white;padding:2px 8px;border-radius:4px;">STEP 7
-
+2) Turf.js 계산 실패 시 폴백으로 필지의 '중심점(Center)'이 다각형 내부에 있거나, 필지의 '아무 꼭짓점 하나라도' 다각형 내부에 있으면 선택하도록 조건 완화.</p></p>
+<p> AI 물리 엔진 솔버 — 잔여 동 자동 배치</p>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 짝수와 홀수에 수백억을 맡긴 대가</span><span class="ep-tag">실패</span></div>
-<p>[A프로젝트] 플랫폼의 Step 0~8 전체 코드(JS 580KB+, Python 13파일)를 감사한 결과, DOM ID 불일치(C-01), 암묵적 event 참조(C-02), 인덱스 기반 Alt1/Alt2 분리(C-05) 등 CRITICAL 7건 발견.</p>
+<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 인동거리 0.5m 차이로 일조권 사선 위반</span><span class="ep-tag">실패</span></div>
+<p>[A구역] 프로젝트에서 AI가 산출한 동간 거리가 실제 대지 경계선에서 0.5m 부족하여, 건축심의에서 일조권 사선 위반 판정을 받을 뻔한 사건. 자동 배치 결과를 무조건 신뢰하면 안 되는 이유입니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">극복: 짝수와 홀수에 수백억을 맡긴 대가 해결</span><span class="ep-tag">해결</span></div>
-<p>3단계 실행계획 수립: Phase 1(CRITICAL 7건, 3h) → Phase 2(HIGH 8건, 5h) → Phase 3(MEDIUM+LOW 10건, 4h). data-col 속성 기반 명시적 셀렉터로 교체하고, ProjectStore SSOT 패턴을 전 스텝에 강제 적용.</p>
-</div></span> 게이트키퍼 검증 + 2차 데크 조정</h5>
-<p>인간 건축사(게이트키퍼)가 최종 확인합니다.</p>
-<ul>
-<li>✅ 인동거리 충족 여부</li>
-<li>✅ 동지일 기준 일조시간 확인</li>
-<li>✅ 지하층 판정 재확인 (주동 확정 후 평균지반면 재계산)</li>
-<li>✅ 용적률 최종 체크</li>
-<li>✅ 2차 데크 레벨 미세 조정 (주동 위치 반영)</li>
-</ul>
+<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">극복: 게이트키퍼 검증의 중요성</span><span class="ep-tag">해결</span></div>
+<p>AI 배치 결과를 CAD에 옮긴 뒤, 반드시 인동거리·일조사선·채광창 이격거리를 수동으로 교차 검증하는 STEP을 SOP에 추가했습니다.</p>
 </div>
+<pre><code>&lt;p&gt;인간 건축사(게이트키퍼)가 최종 확인합니다.&lt;/p&gt;
+&lt;ul&gt;
+    &lt;li&gt;✅ 인동거리 충족 여부&lt;/li&gt;
+    &lt;li&gt;✅ 동지일 기준 일조시간 확인&lt;/li&gt;
+    &lt;li&gt;✅ 지하층 판정 재확인 (주동 확정 후 평균지반면 재계산)&lt;/li&gt;
+    &lt;li&gt;✅ 용적률 최종 체크&lt;/li&gt;
+    &lt;li&gt;✅ 2차 데크 레벨 미세 조정 (주동 위치 반영)&lt;/li&gt;
+&lt;/ul&gt;
+</code></pre>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
 <!-- NEXT_READ_SECTION -->
 <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>

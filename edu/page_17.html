@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -609,12 +609,12 @@ AI 모델은 세상의 일반적인 지식은 똑똑하게 알지만, 우리 회
 <p><strong>3.1 흐름도 (Architecture Flow)</strong></p>
 <div class="mermaid">
 graph LR
-    User([사용자]) -- "클릭/업로드" --&gt; FE[프론트엔드<br/>(React UI 화면)]
-    FE -- "API 호출 (문서/데이터)" --&gt; BE[백엔드<br/>(FastAPI 두뇌)]
-    BE -- "프롬프트 + RAG 데이터" --&gt; AI[클라우드 AI<br/>(Gemini 3.5 Flash)]
-    AI -- "분석 결과" --&gt; BE
-    BE -- "결과 전송" --&gt; FE
-    FE -- "화면 출력" --&gt; User
+    User([사용자]) -- "클릭/업로드" --> FE[프론트엔드<br/>(React UI 화면)]
+    FE -- "API 호출 (문서/데이터)" --> BE[백엔드<br/>(FastAPI 두뇌)]
+    BE -- "프롬프트 + RAG 데이터" --> AI[클라우드 AI<br/>(Gemini 3.5 Flash)]
+    AI -- "분석 결과" --> BE
+    BE -- "결과 전송" --> FE
+    FE -- "화면 출력" --> User
 </div>
 <h4>4. 클라우드 서버 이용에 따른 차별성 ☁️</h4>
 <p>단순한 '정적 웹페이지'는 정보를 보여주기만 할 뿐 상호작용이 불가능합니다. 하지만 우리는 <strong>클라우드 서버(Cloud Server)</strong> 및 <strong>AI API</strong>를 결합하여 차원이 다른 플랫폼을 구성했습니다.</p>

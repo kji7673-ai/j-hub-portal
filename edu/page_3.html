@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -583,7 +583,7 @@
 <a href="#개인-플랫폼의-가치와-위험한-함정">&nbsp;&nbsp;· 개인 플랫폼의 가치와 위험한 함정</a>
 </div>
                 <div class="breadcrumb"><a href="index.html">홈</a> > 🌱 AI 입문 (경영자/의사결정자) > <span>현재 문서</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-2">🔧 Lv.2 실무</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 5분</span></div>
+                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-2">🔧 Lv.2 실무</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 4분</span></div>
                 <h1 class="page-title" style="margin-top: 0;">문서 4. 1인 1플랫폼의 명암: 코어는 하나로, 엣지는 개인화로</h1>
 
                 <div class="md-content gated-content" id="mdContentWrapper">
@@ -600,7 +600,7 @@ graph TD
         E[클라이언트 브리핑]
         F[특화 노하우]
     end
-    Core &lt;--&gt; Edge
+    Core <--> Edge
 </div>
 <p>우리 각자는 자신의 생각 체계를 정립하고 자신만의 설계, 디자인, 검토 플랫폼을 가질 수 있습니다. 인간이 만들었기에 그 플랫폼에는 개인의 체취와 성격, 지식, 그리고 고유한 판단 근거가 오롯이 담겨 있습니다. 자신만의 플랫폼을 지속적으로 업데이트하는 것은 곧 개인과 회사의 강력한 경쟁력이 됩니다.</p>
 <p><strong>하지만 남의 것을 함부로 가져와 합치는 것은 매우 위험합니다.</strong> 맥락이 거세된 타인의 판단 근거를 맹목적으로 차용하는 것은 치명적인 오류를 낳기 때문입니다. 나아가, 모든 직원이 파편화된 '1인 1플랫폼'만을 고집한다면 회사의 거대한 조직적 위기가 찾아옵니다.</p>
@@ -609,41 +609,41 @@ graph TD
 <div class="alert alert-danger" style="height: 100%;">
 <h4>🚨 개인화가 가져올 조직의 위기 4가지</h4>
 <ul style="margin-bottom: 0; padding-left: 20px;">
-<li style="margin-bottom: 10px;"><strong>사일로 현상과 품질 파편화:</strong>
+<li style="margin-bottom: 20px;"><strong>① 사일로 현상과 품질 파편화</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 120명에게 열릴 뻔한 판도라의 상자</span><span class="ep-tag">실패</span></div>
-<p>AI가 전 직원(120명)에게 개방된 사내망 J-Hub(포트 15000)와 대표이사 개인 다이어리(포트 5001)를 혼동하여 주소를 잘못 안내함. 유사한 명칭('진양저널') 혼용으로 인해, 향후 배포나 라우팅 실수 발생 시 10년치 극비 내면 성찰 및 인사 평가가 전사 유출될 치명적 보안 리스크 존재.</p>
+<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 설계팀 A의 산출표를 설계팀 B가 모른 채 새로 만든 사건</span><span class="ep-tag">실패</span></div>
+<p>설계팀 A가 이미 완성한 면적 산출표가 공유 서버에 있었지만, 설계팀 B는 이를 모른 채 처음부터 다시 작성. 두 팀의 산출 결과가 3%p 차이가 나서 조합 보고 직전에 혼란이 발생했습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div>
-<p>민감도가 극단적으로 다른 두 시스템은 하나의 작업 디렉토리에 두더라도 네이밍 컨벤션을 완전히 분리하고, AI 지식베이스에 '접근 및 배포 불가' 속성을 명시적으로 각인시켜야 한다.</p>
+<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 중앙 플랫폼의 단일 진실 공급원</span><span class="ep-tag">해결</span></div>
+<p>모든 면적 산출은 중앙 플랫폼에서 한 번만 수행하고, 각 팀은 이를 참조만 합니다. "내가 직접 만든 엑셀"이 아니라 "회사의 공인된 데이터"를 쓰는 문화가 핵심입니다.</p>
 </div></li>
-<li style="margin-bottom: 10px;"><strong>바퀴의 재발명 (비효율):</strong>
+<li style="margin-bottom: 20px;"><strong>② 바퀴의 재발명 (비효율)</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 자동화를 막아선 하드코딩의 저주</span><span class="ep-tag">실패</span></div>
-<p>프론트엔드에 7월 4주차 파일명이 하드코딩되어 있고, JS의 주차 계산 로직과 백엔드의 주차 생성 로직이 불일치하여 5주차 문서를 찾지 못함</p>
+<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 표준 체크리스트가 있는데 각자 자기만의 엑셀을 만든 사건</span><span class="ep-tag">실패</span></div>
+<p>회사에 법규검토 5단계 체크리스트가 있었지만, 3명의 실무자가 각자 자기만의 엑셀 양식을 만들어 사용. 같은 프로젝트에서 검토 항목이 달라 누락이 발생했습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div>
-<p>시간/주차 필터링은 서버 측 데이터 메타데이터(수정일자, DB timestamp)를 신뢰해야 하며, 프론트엔드의 추측성 연산(Date 객체 계산)에 의존해서는 안 됨</p>
+<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 표준 프로세스를 자동화한 뒤 공유</span><span class="ep-tag">해결</span></div>
+<p>회사의 표준 검토 순서를 AI 프롬프트 템플릿으로 변환하여 공유하면, 누구나 같은 품질의 결과물을 얻을 수 있습니다.</p>
 </div></li>
-<li style="margin-bottom: 10px;"><strong>협업 단절과 블랙박화:</strong>
+<li style="margin-bottom: 20px;"><strong>③ 협업 단절과 블랙박스화</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 새로고침을 씹어먹는 보이지 않는 벽</span><span class="ep-tag">실패</span></div>
-<p>서버에 치명적 버그 수정본을 재배포했음에도, 프론트엔드 Service Worker가 정적 에셋('/', '00-web-dashboard.html' 등)에 대해 Cache-First 전략을 사용하고 있어 클라이언트(브라우저)가 영구적으로 과거의 버그 상태에 머무는 현상 발생.</p>
+<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 개정 법규가 한 팀에만 공유되어 구법으로 보고서를 쓴 사건</span><span class="ep-tag">실패</span></div>
+<p>7월에 개정된 모아타운 층수 완화 기준이 1팀에만 전달되고, 2팀은 6월 기준으로 사업성 검토 보고서를 제출. 클라이언트 앞에서 두 팀의 결과가 상충하는 참사가 벌어졌습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div>
-<p>PWA 서비스 워커를 적용한 웹 앱은 CI/CD 배포 파이프라인에서 자동으로 CACHE_VERSION(타임스탬프 또는 해시)을 갱신하는 빌드 스크립트를 반드시 포함해야 함.</p>
+<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 법규 변경의 전사 자동 알림</span><span class="ep-tag">해결</span></div>
+<p>법규 변경 시 중앙 플랫폼이 전 직원에게 자동 알림을 발송하고, AI 프롬프트 템플릿에도 최신 기준일을 자동 반영하는 체계를 구축했습니다.</p>
 </div></li>
-<li><strong>맹목적 도구주의:</strong>
+<li><strong>④ 맹목적 도구주의</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: NotebookLM의 벽: 단절된 데이터를 플랫폼으로 끌어안다</span><span class="ep-tag">실패</span></div>
-<p>NotebookLM에서 도출한 사업지 심층 분석 데이터를 자사 통합 보고서 플랫폼에 자동 연동하려 하나, NotebookLM은 Public API를 제공하지 않아 수기 복사/붙여넣기에 의존해야 하는 데이터 단절 현상 발생.</p>
+<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: AI 만능론에 빠져 검증 없이 제출, 심의에서 반려</span><span class="ep-tag">실패</span></div>
+<p>"AI가 계산했으니 맞겠지"라며 용적률 산출 결과를 검증 없이 건축심의 자료에 포함. 심의위원이 산출 근거를 물었을 때 AI의 계산 과정을 설명하지 못해 반려 처리되었습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">솔루션</span><span class="ep-tag">해결</span></div>
-<p>외부 AI 툴의 기능이 뛰어나더라도 API 연동이 불가능한 경우, 이를 플랫폼 생태계 내로 흡수하기 위한 '비정형 데이터 구조화(Parsing)' 파이프라인을 구축하거나 자체 시스템으로 내재화(RAG)해야 한다.</p>
+<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: AI는 도구이지 전문가가 아닙니다</span><span class="ep-tag">해결</span></div>
+<p>AI의 모든 산출 결과에는 반드시 "산출 과정(Chain of Thought)"을 요구하고, 건축사가 직접 검증한 뒤에만 공식 문서에 반영하는 절차를 확립했습니다.</p>
 </div></li>
 </ul>
 </div>

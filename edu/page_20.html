@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -611,12 +611,12 @@
                     <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 flowchart TD
-    A[마크다운 파일들<br/>.md] --&gt; B(파이썬 빌드 스크립트)
-    B --&gt; C(JSON 데이터베이스)
-    C --&gt; D(Jinja2 템플릿 렌더링)
+    A[마크다운 파일들<br/>.md] --> B(파이썬 빌드 스크립트)
+    B --> C(JSON 데이터베이스)
+    C --> D(Jinja2 템플릿 렌더링)
 
-    D --&gt; E[docs_internal<br/>사내 전용]
-    D --&gt; F[docs_apple<br/>외부 공개용]
+    D --> E[docs_internal<br/>사내 전용]
+    D --> F[docs_apple<br/>외부 공개용]
 
     style B fill:#0066cc,color:#fff
     style E fill:#34c759,color:#fff

@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -581,7 +581,6 @@
 <div class="article-toc">
 <strong>본문 목차</strong>
 <a href="#마법의-프롬프트-라이브러리-Copy-Paste-">&nbsp;&nbsp;· 마법의 프롬프트 라이브러리 (Copy & Paste)</a>
-<a href="#신규-프롬프트-템플릿">&nbsp;&nbsp;· 신규 프롬프트 템플릿</a>
 </div>
                 <div class="breadcrumb"><a href="index.html">홈</a> > 🔧 AI 실무 활용 (설계자/실무자) > <span>현재 문서</span></div>
                 <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-2">🔧 Lv.2 실무</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 4분</span></div>
@@ -591,9 +590,9 @@
                     <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph LR
-    A[페르소나 지정<br/>'너는 수석 건축사다'] --&gt; B[맥락 제공<br/>'현재 용적률은 250%다']
-    B --&gt; C[명확한 지시<br/>'단점을 3가지 찾아라']
-    C --&gt; D[출력 형식 제어<br/>'표로 정리해라']
+    A[페르소나 지정<br/>'너는 수석 건축사다'] --> B[맥락 제공<br/>'현재 용적률은 250%다']
+    B --> C[명확한 지시<br/>'단점을 3가지 찾아라']
+    C --> D[출력 형식 제어<br/>'표로 정리해라']
 
     style A fill:#0066cc,color:#fff
     style B fill:#5ac8fa,color:#1d1d1f
@@ -647,22 +646,32 @@ graph LR
 </ul>
 </div>
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
+
+
+### 신규 프롬프트 템플릿
+
+#### 1) 교차 검증 프롬프트
+
+<pre><code>위에서 도출한 법적 검토 결과를 최신 서울시 조례와 한 번 더 대조하고, 충돌하는 항목이 있는지 교차 검증해줘.
+</code></pre>
+
+
+#### 2) 날짜 고정 프롬프트
+
+<pre><code>오늘 날짜는 {현재 날짜}이야. 이 기준일 이후에 개정된 법안이나 고시만 적용해서 분석해.
+</code></pre>
+
+
+#### 3) 레드팀 핫키(/rt) 프롬프트
+
+<pre><code>/rt 이 프로젝트 계획의 치명적 결함, 현실적 한계, 대안을 날카롭게 비판해줘.
+</code></pre>
 <!-- NEXT_READ_SECTION -->
 <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
 <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
 <li><a href="page_3.html">문서 3. AI를 다루는 16가지 핵심 사고방식</a></li><li><a href="page_30.html">💡 AI 활용 가이드북 — Ch.2 극복의 방법 — 비개발자의 무기들</a></li>
 </ul>
 </div>
-<h3 id="신규-프롬프트-템플릿">신규 프롬프트 템플릿</h3>
-<h4>1) 교차 검증 프롬프트</h4>
-<pre><code>위에서 도출한 법적 검토 결과를 최신 서울시 조례와 한 번 더 대조하고, 충돌하는 항목이 있는지 교차 검증해줘.
-</code></pre>
-<h4>2) 날짜 고정 프롬프트</h4>
-<pre><code>오늘 날짜는 2026년 7월 24일이야. 이 기준일 이후에 개정된 법안이나 고시만 적용해서 분석해.
-</code></pre>
-<h4>3) 레드팀 핫키(/rt) 프롬프트</h4>
-<pre><code>/rt 이 프로젝트 계획의 치명적 결함, 현실적 한계, 대안을 날카롭게 비판해줘.
-</code></pre>
                     
                     <div class="lead-magnet-overlay" id="lmOverlay">
                         <div class="lead-magnet-box">
@@ -762,7 +771,6 @@ graph LR
         <div class="">
 <strong>본문 목차</strong>
 <a href="#마법의-프롬프트-라이브러리-Copy-Paste-">&nbsp;&nbsp;· 마법의 프롬프트 라이브러리 (Copy & Paste)</a>
-<a href="#신규-프롬프트-템플릿">&nbsp;&nbsp;· 신규 프롬프트 템플릿</a>
 </div>
 
     </div>

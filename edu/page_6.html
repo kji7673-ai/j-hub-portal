@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784901050">
+    <link rel="manifest" href="manifest.json?v=1784936839">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -425,7 +425,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784901050"></script>
+    <script src="search_index.js?v=1784936839"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -590,10 +590,10 @@
                     <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph LR
-    A[원본 데이터<br/>서울시 마포구 공덕동 1-1] --&gt;|해시화 스크립트| B[블라인드 데이터<br/>서울시 [A구역] [ID-X]]
-    B --&gt; C{클라우드 전송}
-    C --&gt;|AI 처리| D[AI 분석 결과]
-    D --&gt;|복호화(로컬)| E[최종 결과물<br/>서울시 마포구 공덕동...]
+    A[원본 데이터<br/>서울시 마포구 공덕동 1-1] -->|해시화 스크립트| B[블라인드 데이터<br/>서울시 [A구역] [ID-X]]
+    B --> C{클라우드 전송}
+    C -->|AI 처리| D[AI 분석 결과]
+    D -->|복호화(로컬)| E[최종 결과물<br/>서울시 마포구 공덕동...]
 
     style A fill:#ffcc00,color:#1d1d1f
     style B fill:#34c759,color:#fff
