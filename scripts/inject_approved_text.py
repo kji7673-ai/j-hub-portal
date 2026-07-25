@@ -34,16 +34,18 @@ REPORTS_DIR = os.path.join(PROJECT_ROOT, 'reports')
 # app.py에서 session['user_name']이 업로더로 기록되므로,
 # 업로더 이름에 포함된 키워드로 본부를 추론한다.
 UPLOADER_TO_DEPT = {
-    '디자인': '디자인 본부',
-    '도시개발': '도시개발 & 재생 본부',
-    '도시재생': '도시 재생 본부',
+    '디자인': '디자인본부',
+    '도시개발': '도시개발본부',
+    '도시재생': '도시재생본부',
+    '전략계획': '전략 계획본부',
+    '전략기획': '전략기획본부',
+    '전략': '전략 계획본부',
     '삼정': '삼정건축',
-    '도시계획': '도시계획 본부',
+    '도시계획': '도시계획본부',
     'QC': 'QC팀',
-    '전략': '전략 계획 본부',
-    '경영': '경영 관리 본부',
-    'CM': 'CM/감리 본부',
-    '감리': 'CM/감리 본부',
+    'CM': 'CM및감리본부',
+    '감리': 'CM및감리본부',
+    '경영': '경영관리본부',
 }
 
 
@@ -120,47 +122,113 @@ def find_latest_report() -> Optional[str]:
 
 
 def build_injection_html(dept_groups: dict) -> str:
-    """본부별 그룹 데이터로 주입할 HTML 블록을 생성."""
+    """본부별 그룹 데이터로 주입할 HTML 블록을 생성 (Card Grid UI)."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    # Quick Navigation (바로가기 탭) 생성
+    nav_links = "".join([
+        f'<a href="#dept-{idx}" style="display: inline-block; padding: 6px 12px; margin: 4px; background: #eef2f5; color: #0066cc; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 500; transition: background 0.2s;" onmouseover="this.style.background=\'#dce5ed\'" onmouseout="this.style.background=\'#eef2f5\'">{dept}</a>'
+        for idx, dept in enumerate(dept_groups.keys())
+    ])
 
     html = f"""
 <!-- ═══════════════════════════════════════════════════════════ -->
 <!-- 📷 OCR 승인 텍스트 자동 주입 섹션 (inject_approved_text.py) -->
 <!-- 주입 시각: {now} -->
 <!-- ═══════════════════════════════════════════════════════════ -->
-<div class="page-break"></div>
-<section id="ocr-approved-section" style="page-break-before: always;">
-    <div class="page-header" style="border-bottom: 3px solid #0066cc;">
-        <div class="title" style="color: #0066cc;">📷 본부별 주간일정 · 회의록 (OCR 승인 반영분)</div>
-        <div class="date">{now} 자동 주입</div>
+<div class="page-break" style="page-break-before: always;"></div>
+<section id="ocr-approved-section" class="page page-table" style="position: relative;">
+    <div class="page-header" style="border-bottom: 2px solid #0066cc; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 8px;">
+        <div>
+            <div class="title" style="color: #0066cc; font-size: 16px; font-weight: 600;">📷 본부별 주간일정 · 회의록 (OCR 승인 반영분)</div>
+            <div class="date" style="font-size: 12px; color: #7a7a7a; margin-top: 4px;">{now} 자동 주입</div>
+        </div>
+        
+        <!-- Live Search -->
+        <div class="search-box" style="position: relative;">
+            <input type="text" id="ocr-search-input" placeholder="프로젝트명 검색 (예: 당산1구역)" style="padding: 8px 12px 8px 30px; border: 1px solid #d2d2d7; border-radius: 20px; font-size: 13px; width: 220px; outline: none;" onkeyup="filterOcrCards()">
+            <span style="position: absolute; left: 10px; top: 9px; font-size: 12px; color: #999;">🔍</span>
+        </div>
     </div>
+    
+    <!-- Quick Navigation -->
+    <div style="margin-top: 15px; margin-bottom: 5px;">
+        <span style="font-size: 12px; color: #7a7a7a; margin-right: 8px;">바로가기:</span>
+        {nav_links}
+    </div>
+    
+    <div class="employee-container" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 15px; margin-top: 10px; width: 100%;">
 """
 
-    for dept_name, items in dept_groups.items():
+    for idx, (dept_name, items) in enumerate(dept_groups.items()):
         html += f"""
-    <div style="margin-top: 24px; margin-bottom: 16px;">
-        <h3 style="font-size: 16px; font-weight: 600; color: #1d1d1f; border-left: 4px solid #0066cc; padding-left: 12px;">
-            {dept_name}
-        </h3>
+        <!-- {dept_name} Section -->
+        <div id="dept-{idx}" class="ocr-dept-section" style="width: 100%; margin-top: 10px; margin-bottom: 10px; scroll-margin-top: 80px;">
+            <h3 style="font-size: 18px; font-weight: 600; color: #1d1d1f; border-left: 4px solid #0066cc; padding-left: 12px; margin-bottom: 15px;">
+                {dept_name}
+            </h3>
+            <div style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 15px;">
 """
         for item in items:
-            # 텍스트를 줄바꿈 기준으로 HTML 포맷
             text_html = item['text'].replace('\n', '<br>')
-
             html += f"""
-        <div style="background: #fafafc; border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; margin-bottom: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span style="font-size: 13px; font-weight: 600; color: #333;">📄 {item['filename']}</span>
-                <span style="font-size: 11px; color: #999;">업로더: {item['uploader']} | 승인: {item['approved_at']}</span>
-            </div>
-            <div style="font-size: 14px; line-height: 1.7; color: #1d1d1f; white-space: pre-wrap;">
-{text_html}
+                <div class="employee-card ocr-card" style="background-color: #fafafc; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02); flex: 1 1 calc(33.333% - 15px); min-width: 280px; display: flex; flex-direction: column;">
+                    <div class="employee-card-header" style="font-size: 13px; font-weight: 600; color: #0066cc; border-bottom: 1px solid #e8e8ed; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between;">
+                        <span>📄 <span class="ocr-card-title">{item['filename']}</span></span>
+                        <span style="font-size: 11px; color: #7a7a7a;">{item['uploader']}</span>
+                    </div>
+                    <div class="ocr-card-content" style="font-size: 13px; color: #1d1d1f; line-height: 1.6;">
+                        {text_html}
+                    </div>
+                    <div style="margin-top: auto; padding-top: 12px; font-size: 10px; color: #999; text-align: right;">
+                        승인: {item['approved_at']}
+                    </div>
+                </div>
+"""
+        html += """
             </div>
         </div>
 """
-        html += "    </div>\n"
 
-    html += "</section>\n"
+    html += """
+    </div>
+</section>
+
+<script>
+let searchTimeout;
+function filterOcrCards() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        const input = document.getElementById('ocr-search-input').value.toLowerCase().replace(/\s+/g, '');
+        const sections = document.querySelectorAll('.ocr-dept-section');
+        
+        sections.forEach(section => {
+            const cards = section.querySelectorAll('.ocr-card');
+            let visibleCount = 0;
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.ocr-card-title').textContent.toLowerCase().replace(/\s+/g, '');
+                const content = card.querySelector('.ocr-card-content').textContent.toLowerCase().replace(/\s+/g, '');
+                
+                if (title.includes(input) || content.includes(input)) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // 검색 결과가 없는 본부 섹션 전체 숨김 처리
+            if (visibleCount === 0 && input !== '') {
+                section.style.display = 'none';
+            } else {
+                section.style.display = 'block';
+            }
+        });
+    }, 250); // 250ms Debouncing
+}
+</script>
+"""
     return html
 
 
@@ -199,9 +267,12 @@ def inject_into_report(report_path: str, injection_html: str, dry_run: bool = Fa
 # ═══════════════════════════════════════════════════════════
 # 4. workspace.json에 승인 데이터 병합
 # ═══════════════════════════════════════════════════════════
+import json
+from datetime import datetime
+WORKSPACE_JSON = os.path.join(os.path.dirname(__file__), '../src/data/workspace.json')
 
 def update_workspace(dept_groups: dict, dry_run: bool = False) -> bool:
-    """workspace.json에 승인된 OCR 텍스트 데이터를 병합."""
+    """workspace.json에 승인된 OCR 텍스트 데이터를 병합하고 최신 업데이트 시간을 갱신."""
     ws_data = {}
     if os.path.exists(WORKSPACE_JSON):
         try:
@@ -231,6 +302,9 @@ def update_workspace(dept_groups: dict, dry_run: bool = False) -> bool:
     ws_data['ocr_approved'] = ocr_section
     ws_data['ocr_last_injected'] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+    # [수정] 스텝2 현장의 '최종 업데이트 시간' 동기화
+    ws_data['updated_at'] = datetime.now().strftime("%Y.%m.%d %H:%M (API 자동 동기화)")
+
     # 본부별 제출 현황도 갱신
     submission_status = {}
     for dept_name, items in dept_groups.items():
@@ -244,6 +318,7 @@ def update_workspace(dept_groups: dict, dry_run: bool = False) -> bool:
     if dry_run:
         print(f"\n[DRY-RUN] workspace.json 갱신 미리보기:")
         print(f"  ocr_approved: {len(ocr_section)}개 본부")
+        print(f"  updated_at: {ws_data['updated_at']}")
         return True
 
     os.makedirs(os.path.dirname(WORKSPACE_JSON), exist_ok=True)
@@ -286,7 +361,8 @@ def main():
     else:
         print("\n⚠️  주간 보고서 HTML 파일을 찾지 못했습니다. HTML 주입은 건너뜁니다.")
 
-    # 4) workspace.json 갱신
+    # 4) workspace.json 갱신 로직 (복구됨: 스텝2-스텝3 동기화 원칙에 따름)
+    print(f"\n📄 대상 워크스페이스: workspace.json")
     update_workspace(dept_groups, dry_run)
 
     print()
