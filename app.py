@@ -1382,24 +1382,21 @@ def approve_all_pending():
         
     save_manifest(manifest)
     
-    # 2. Run parser asynchronously
+    # 2. Run parser synchronously so the frontend waits for it
     import subprocess as _sp
-    import threading as _th
-    def _auto_parse():
-        script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
-        try:
-            _sp.run(['python3', script], cwd=os.path.dirname(__file__),
-                    capture_output=True, text=True, check=True)
-            print(f"✅ [AUTO-PARSE] 일괄 승인 ({success_count}건) 후 자동 파싱 완료")
-        except Exception as e:
-            print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {e}")
+    script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
+    try:
+        _sp.run(['python3', script], cwd=os.path.dirname(__file__),
+                capture_output=True, text=True, check=True)
+        print(f"✅ [AUTO-PARSE] 일괄 승인 ({success_count}건) 후 자동 파싱 완료")
+    except Exception as e:
+        print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {e}")
             
-    _th.Thread(target=_auto_parse, daemon=True).start()
-    
     return jsonify({
         "success": True, 
         "success_count": success_count, 
-        "failed_count": failed_count
+        "failed_count": failed_count,
+        "message": "일괄 승인 및 AI 파싱이 완료되었습니다."
     })
 
 @app.route('/api/approved_content', methods=['GET'])

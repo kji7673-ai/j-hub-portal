@@ -39,17 +39,36 @@ def parse_text_with_gemini(text: str, filename: str) -> dict:
 2. 내용이 '진행 프로젝트'나 '주간 업무 계획'에 가깝다면 "type": "schedule" 스키마 사용
 3. 항목이 여러 개면 rows 배열에 여러 개 추가.
 
-[스키마 구조]
+[스키마 구조 1: schedule]
 {{
-  "type": "schedule", // 또는 "meeting" (회의록인 경우)
-  "html_table": "<table class='custom-table'><thead>...</thead><tbody>...</tbody></table>"
+  "type": "schedule",
+  "rows": [
+    {{
+      "team": "팀명 (없으면 소속 본부명)",
+      "no": "순번 (없으면 번호 매기기)",
+      "category": "구분 (신규/진행/완료 등)",
+      "project_name": "프로젝트명",
+      "stakeholders": "발주처/시공사 등",
+      "main_tasks": "주요 업무 내용",
+      "considerations": "고려사항 또는 리스크",
+      "future_plans": "향후 진행방향 및 차주 계획",
+      "note": "비고"
+    }}
+  ]
 }}
 
-[HTML 작성 지침]
-1. 원본 이미지 표에 있는 모든 열(Column) 개수와 이름(Header)을 100% 동일하게 반영할 것.
-2. 병합된 셀(colspan, rowspan)이 있다면 반드시 HTML 태그에 반영하여 원본 모양을 그대로 구현할 것.
-3. 표 안의 텍스트 줄바꿈은 <br> 태그로 처리할 것.
-4. CSS 스타일이나 width 등은 지정하지 말고, 구조적 태그(table, thead, tbody, tr, th, td)만 사용할 것.
+[스키마 구조 2: meeting]
+{{
+  "type": "meeting",
+  "rows": [
+    {{
+      "date_place": "일시 및 장소",
+      "attendees": "참석자",
+      "agenda": "주요 안건",
+      "decisions": "회의 내용 및 결정(특기)사항"
+    }}
+  ]
+}}
 
 [OCR 텍스트 원문]
 {text}
@@ -93,8 +112,8 @@ def run_parsing(dry_run=False):
     for idx, item in enumerate(manifest):
         if item.get('status') == 'approved' and item.get('ocr_text'):
             parsed_data = item.get('parsed_data', {})
-            # Re-parse if no parsed_data, if it has an error, or if it's missing the new 'html_table' field
-            if not parsed_data or 'error' in parsed_data or 'html_table' not in parsed_data:
+            # Re-parse if no parsed_data, if it has an error, or if it's missing the old 'rows' field
+            if not parsed_data or 'error' in parsed_data or ('rows' not in parsed_data and 'html_table' not in parsed_data) or 'html_table' in parsed_data:
                 print(f"🔄 파싱 시작: [{item.get('id')}] {item.get('original_name')}")
                 
                 if dry_run:

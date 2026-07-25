@@ -391,7 +391,7 @@ def build_injection_html(dept_groups: dict) -> str:
                 else:
                     text = raw_text.replace('<', '&lt;').replace('>', '&gt;').replace('\\n', '<br>').replace('\n', '<br>')
                     unparsed_cards += f"""<div class="report-card" style="background:#fafafc; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:10px;">
-                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 {item.get('filename')} (표 변환 대기중)</div>
+                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 {item.get('filename')} <span style="color:#e53e3e; font-size:12px;">(표 자동 변환 실패 - 원문)</span></div>
                     <div style="font-size:13px; line-height:1.7;">{text}</div>
                 </div>"""
                 continue
@@ -498,7 +498,7 @@ def build_injection_html(dept_groups: dict) -> str:
                     text = raw_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br>')
                     fn = item.get('filename', '회의록')
                     unparsed_meeting_cards += '<div class="report-card" style="background:#fafafc; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:10px;">' \
-                        + '<div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📝 ' + fn + ' (미정형)</div>' \
+                        + '<div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📝 ' + fn + ' <span style="color:#e53e3e; font-size:12px;">(표 자동 변환 실패 - 원문)</span></div>' \
                         + '<div style="font-size:13px; line-height:1.7;">' + text + '</div></div>'
 
         if global_meeting_html_table:

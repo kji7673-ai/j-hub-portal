@@ -219,18 +219,18 @@
                 }
 
                 async function approveAll() {
-                    if(!confirm("추출된 모든 '승인대기' 건을 일괄 승인하고 AI 파싱을 진행하시겠습니까? (시간이 다소 소요될 수 있습니다)")) return;
+                    if(!confirm("추출된 모든 '승인대기' 건을 일괄 승인하고 AI 파싱을 진행하시겠습니까? (AI 분석에 약 10~20초가 소요됩니다)")) return;
                     
                     const btn = document.getElementById('btn-approve-all');
                     btn.disabled = true;
-                    btn.innerText = "일괄 승인 중...";
+                    btn.innerText = "일괄 승인 및 AI 변환 중...";
                     btn.style.opacity = '0.5';
                     
                     try {
                         const resp = await fetch('/api/upload/approve_all', { method: 'POST' });
                         const data = await resp.json();
                         if(data.success) {
-                            alert(`일괄 승인이 완료되었습니다. (성공: ${data.success_count}건, 실패: ${data.failed_count}건)\\nAI 템플릿 변환 내역을 확인해주세요.`);
+                            alert(`일괄 승인 및 AI 변환이 완료되었습니다. (성공: ${data.success_count}건, 실패: ${data.failed_count}건)\\n'승인 완료' 탭에서 결과를 확인해주세요.`);
                             loadUploadedImages();
                             loadApprovedContent();
                         } else {
@@ -655,7 +655,7 @@
                             if (!item.parsed_data || item.parsed_data.error) {
                                 let displayText = item.text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>');
                                 unparsedCards += `<div class="report-card" style="background:#fafafc; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:10px;">
-                                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 ${item.filename} (미정형 데이터)</div>
+                                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 ${item.filename} <span style="color:#e53e3e; font-size:12px;">(표 자동 변환 실패 - 원문)</span></div>
                                     <div style="font-size:13px; line-height:1.7;">${displayText}</div>
                                 </div>`;
                                 return;
@@ -749,6 +749,12 @@
                                         <td style="font-size:11px; color:#888; text-align:center;">${item.department}</td>
                                     </tr>`;
                                 });
+                            } else {
+                                let displayText = item.text ? item.text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\\n/g, '<br>') : '';
+                                globalMeetingRows += `<tr><td colspan="5" style="padding:16px;">
+                                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 ${item.filename} <span style="color:#e53e3e; font-size:12px;">(표 자동 변환 실패 - 원문)</span></div>
+                                    <div style="font-size:13px; line-height:1.7;">${displayText}</div>
+                                </td></tr>`;
                             }
                         });
 
