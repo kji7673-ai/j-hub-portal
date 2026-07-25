@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784941898">
+    <link rel="manifest" href="manifest.json?v=1784944204">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -473,7 +473,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784941898"></script>
+    <script src="search_index.js?v=1784944204"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -1380,56 +1380,56 @@
     <!-- Common Scripts -->
     <script>
         // Lead Magnet Unlock Logic
-        function initLeadMagnet() {{
+        function initLeadMagnet() {
             const wrapper = document.getElementById('mdContentWrapper');
             if (!wrapper) return;
             
-            if (localStorage.getItem('jhub_unlocked') === 'true') {{
+            if (localStorage.getItem('jhub_unlocked') === 'true') {
                 wrapper.classList.add('unlocked');
                 wrapper.style.maxHeight = 'none';
                 return;
-            }}
+            }
             
             // Smart Blinding Logic
             const targets = Array.from(wrapper.querySelectorAll('h2, h3, h4, .episode'));
             const target = targets.find(el => /사례|case|프롬프트|실전|예시/i.test(el.textContent));
             
             let cutHeight = 800; // fallback
-            if (target) {{
+            if (target) {
                 cutHeight = target.offsetTop + 40; 
-            }} else {{
+            } else {
                 cutHeight = wrapper.scrollHeight * 0.6;
-            }}
+            }
             
-            if (wrapper.scrollHeight < 600) {{
+            if (wrapper.scrollHeight < 600) {
                 cutHeight = wrapper.scrollHeight * 0.6;
-            }}
+            }
             
             wrapper.style.maxHeight = cutHeight + 'px';
-        }}
+        }
 
-        function masterLogin() {{
+        function masterLogin() {
             const pwd = prompt("직원 인증 마스터 키워드를 입력하세요:");
-            if (pwd === "jinyang2026") {{
+            if (pwd === "jinyang2026") {
                 localStorage.setItem('jhub_unlocked', 'true');
                 alert("직원 인증이 완료되었습니다. 모든 문서가 개방됩니다.");
                 location.reload();
-            }} else if (pwd !== null) {{
+            } else if (pwd !== null) {
                 alert("키워드가 일치하지 않습니다.");
-            }}
-        }}
-        function unlockContent() {{
+            }
+        }
+        function unlockContent() {
             const email = document.getElementById('lmEmail').value.trim();
             const company = document.getElementById('lmCompany').value.trim();
             
-            if (!email || !company) {{
+            if (!email || !company) {
                 alert('이메일과 소속 회사를 모두 입력해주세요.');
                 return;
-            }}
-            if (!email.includes('@')) {{
+            }
+            if (!email.includes('@')) {
                 alert('유효한 이메일 주소를 입력해주세요.');
                 return;
-            }}
+            }
             
             // Webhook payload placeholder (Supabase / Google Forms)
             console.log('[Lead Capture] ' + email + ' / ' + company);
@@ -1437,7 +1437,7 @@
             localStorage.setItem('jhub_unlocked', 'true');
             const wrapper = document.getElementById('mdContentWrapper');
             if (wrapper) wrapper.classList.add('unlocked');
-        }}
+        }
         document.addEventListener('DOMContentLoaded', initLeadMagnet);
 
         // Menu Logic
@@ -1457,38 +1457,38 @@
         
 
         // Favorites
-        function toggleFavorite() {{
+        function toggleFavorite() {
             const pageId = window.location.pathname.split('/').pop() || 'index.html';
             if (pageId === 'index.html') return;
             const title = document.title.split(' - ')[0];
             let favs = JSON.parse(localStorage.getItem('jhub_favs') || '[]');
             const idx = favs.findIndex(f => f.url === pageId);
-            if (idx > -1) {{
+            if (idx > -1) {
                 favs.splice(idx, 1);
                 document.getElementById('favIcon').setAttribute('fill', 'none');
                 document.getElementById('favIcon').style.color = 'inherit';
-            }} else {{
-                favs.push({{url: pageId, title: title}});
+            } else {
+                favs.push({url: pageId, title: title});
                 document.getElementById('favIcon').setAttribute('fill', '#f5a623');
                 document.getElementById('favIcon').style.color = '#f5a623';
-            }}
+            }
             localStorage.setItem('jhub_favs', JSON.stringify(favs));
-        }}
+        }
         
-        function initFavorite() {{
+        function initFavorite() {
             const pageId = window.location.pathname.split('/').pop() || 'index.html';
             const favs = JSON.parse(localStorage.getItem('jhub_favs') || '[]');
             const isFav = favs.some(f => f.url === pageId);
-            if (isFav && document.getElementById('favIcon')) {{
+            if (isFav && document.getElementById('favIcon')) {
                 document.getElementById('favIcon').setAttribute('fill', '#f5a623');
                 document.getElementById('favIcon').style.color = '#f5a623';
-            }}
-        }}
+            }
+        }
         
         document.addEventListener('DOMContentLoaded', initFavorite);
 
         // Progress & Quiz Analytics Logic (서버 DB 기반)
-        const totalDocs = {27};
+        const totalDocs = 27;
         async function initAnalytics() {
             try {
                 const res = await fetch('/api/edu/analytics');
@@ -1541,37 +1541,37 @@
 
 
         // Keyboard navigation
-        document.addEventListener('keydown', (e) => {{
+        document.addEventListener('keydown', (e) => {
             if (document.getElementById('searchOverlay').classList.contains('active')) return;
-            if (e.key === 'ArrowLeft') {{
+            if (e.key === 'ArrowLeft') {
                 const prev = document.querySelector('.btn-page[href^="page_"]:first-child');
                 if (prev) window.location.href = prev.href;
-            }} else if (e.key === 'ArrowRight') {{
+            } else if (e.key === 'ArrowRight') {
                 const next = document.querySelector('.btn-page[href^="page_"]:last-child');
                 if (next) window.location.href = next.href;
-            }}
-        }});
+            }
+        });
         
         // Copy buttons for pre
-        document.addEventListener('DOMContentLoaded', () => {{
-            document.querySelectorAll('.md-content pre').forEach(pre => {{
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.md-content pre').forEach(pre => {
                 const btn = document.createElement('button');
                 btn.className = 'copy-btn';
                 btn.innerText = '복사';
-                btn.onclick = () => {{
-                    navigator.clipboard.writeText(pre.innerText).then(() => {{
+                btn.onclick = () => {
+                    navigator.clipboard.writeText(pre.innerText).then(() => {
                         btn.innerText = '완료!';
                         setTimeout(() => btn.innerText = '복사', 2000);
-                    }});
-                }};
+                    });
+                };
                 pre.appendChild(btn);
-            }});
-        }});
+            });
+        });
         
-        function toggleMobileToc() {{
+        function toggleMobileToc() {
             document.getElementById('mobileTocSheet').classList.toggle('active');
             document.getElementById('mobileTocOverlay').classList.toggle('active');
-        }}
+        }
 
         // Search Logic
         const searchOverlay = document.getElementById('searchOverlay');
@@ -1593,28 +1593,28 @@
 
 
 
-        function showSecurityToast() {{
+        function showSecurityToast() {
             const toast = document.getElementById('securityToast');
-            if (toast) {{
+            if (toast) {
                 toast.classList.add('show');
                 setTimeout(() => toast.classList.remove('show'), 3000);
-            }}
-        }}
+            }
+        }
 
         // Anti-Print Security
-        document.addEventListener('keydown', function(e) {{
-            if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {{
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P')) {
                 e.preventDefault();
                 showSecurityToast();
-            }}
-        }});
+            }
+        });
         
         // Anti-Copy (Optional, maybe too aggressive, but let's add contextmenu prevention for images only)
-        document.addEventListener('contextmenu', function(e) {{
-            if (e.target.tagName === 'IMG') {{
+        document.addEventListener('contextmenu', function(e) {
+            if (e.target.tagName === 'IMG') {
                 e.preventDefault();
-            }}
-        }});
+            }
+        });
 
         searchInput.addEventListener('input', (e) => {
             const query = e.target.value.toLowerCase().trim();

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'jhub-pwa-v1784941898';
+const CACHE_NAME = 'jhub-pwa-v1784944204';
 const urlsToCache = [
   './index.html',
   './manifest.json',
