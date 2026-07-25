@@ -1119,5 +1119,22 @@ cadastral_url += f"&bbox=126.97,37.55,126.98,37.56,EPSG:4326"
         });
       }
     </script>
+    
+    <!-- Mermaid JS for text visualization -->
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ 
+          startOnLoad: true, 
+          theme: 'base',
+          themeVariables: {
+              primaryColor: '#ffffff',
+              primaryTextColor: '#1d1d1f',
+              primaryBorderColor: '#e0e0e0',
+              lineColor: '#0066cc',
+              secondaryColor: '#f5f5f7',
+              tertiaryColor: '#ffffff'
+          }
+      });
+    </script>
 </body>
 </html>

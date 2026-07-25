@@ -616,33 +616,61 @@
             <h3>통합 사업성 검토 플랫폼 개요</h3>
 <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>이 플랫폼은 초기 기획 단계에서 다양한 데이터를 종합하여 최적의 사업 방식을 제안하고, 비교 분석을 통해 건축사의 최종 판단을 돕는 '통합 의사결정 지원 시스템'입니다. 아래의 다이어그램과 보고서 샘플은 시스템이 도출하는 일련의 과정을 보여줍니다.</div>
 
-<div class="grid-2" style="margin-bottom: 30px;">
-    <div><img src="static/images/report_00.png" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--hairline); box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></div>
-    <div><img src="static/images/report_01.png" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--hairline); box-shadow: 0 4px 12px rgba(0,0,0,0.05);"></div>
+<div class="mermaid" style="background: var(--canvas-parchment); padding: 24px; border-radius: 18px; margin-bottom: 30px;">
+graph LR
+  A[지번 입력] --> B[API 자동수집]
+  B --> C[법규 및 리스크 판별]
+  C --> D[사업방식 비교]
+  D --> E[설계 대안 산출]
+  E --> F[건축사 종합의견]
 </div>
 
 <h4>1. 데이터 수집 및 현황 분석</h4>
 <p>사용자가 지번을 입력하면 공공 API를 호출하여 지적도 기반의 토지 면적을 추출합니다. 동시에 대상지 인근의 기입주 또는 분양 중인 아파트 단지의 세대 배분(평형대)과 현재 분양가 데이터를 크롤링하여 사업성 분석의 기초 단가로 활용합니다.</p>
-<div style="text-align: center; margin: 20px 0;"><img src="static/images/report_02.png" style="max-width: 80%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
+<div class="mermaid" style="background: var(--canvas-parchment); padding: 24px; border-radius: 18px; margin: 20px 0;">
+graph TD
+  A[VWorld API] -->|지적도| C(기초 단가 산출)
+  B[부동산 API] -->|실거래가/분양가| C
+</div>
 
 <h4>2. 인허가 리스크 및 심의 대상 판별</h4>
 <p>산출된 대지 면적과 예상 연면적을 바탕으로 교육환경영향평가, 환경영향평가, 교통영향평가, 건축위원회 심의 대상 여부를 자동으로 판별하여 초기 사업 리스크와 소요 기간을 예측합니다.</p>
-<div style="text-align: center; margin: 20px 0;"><img src="static/images/report_03.png" style="max-width: 80%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
+<div class="mermaid" style="background: var(--canvas-parchment); padding: 24px; border-radius: 18px; margin: 20px 0;">
+graph LR
+  A[예상 연면적] --> B{심의 판별}
+  B -->|교육환경| C[학교 반경 200m]
+  B -->|환경영향| D[연면적 10만㎡ 이상]
+  B -->|교통영향| E[연면적 5만㎡ 이상]
+</div>
 
 <h4>3. 사업 방식 비교 및 설계 변수 적용</h4>
 <p>가로주택정비, 재개발, 모아타운 등 적용 가능한 사업 방식을 나열하고 각각의 장단점을 비교합니다. 사업 방식이 결정되면 해당 법규에 맞는 설계 변수(법정 상한 용적률, 건폐율, 임대주택 의무비율 등)를 자동으로 세팅합니다.</p>
-<div class="grid-2" style="margin-bottom: 20px;">
-    <div><img src="static/images/report_04.png" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
-    <div><img src="static/images/report_05.png" style="max-width: 100%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
+<div class="alert alert-info" style="margin-bottom: 20px;">
+    <strong>[설계 변수 자동 세팅 규칙]</strong>
+    <ul>
+        <li>가로주택정비: 면적 1만㎡ 미만, 법정 상한 용적률 완화 적용</li>
+        <li>모아타운: 면적 10만㎡ 미만, 종상향 인센티브 적용</li>
+        <li>재개발정비: 의무 임대주택 비율 산정 로직 적용</li>
+    </ul>
 </div>
 
 <h4>4. 대안별 설계 개요 산출 및 비교</h4>
 <p>적용된 변수를 바탕으로 2~3개의 건축 대안(Alt 1. 분양 극대화, Alt 2. 쾌적성 확보 등)에 대한 설계 개요를 생성하여, 용적률, 세대수, 주차대수 등을 한눈에 비교할 수 있도록 표와 차트로 시각화합니다.</p>
-<div style="text-align: center; margin: 20px 0;"><img src="static/images/report_06.png" style="max-width: 80%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
+<div class="mermaid" style="background: var(--canvas-parchment); padding: 24px; border-radius: 18px; margin: 20px 0;">
+graph TD
+  A(건축 대안 비교) --> B[Alt 1. 분양 극대화]
+  A --> C[Alt 2. 쾌적성 확보]
+  B --> D[세대수 Max / 용적률 꽉 채움]
+  C --> E[조경면적 추가 / 펜트하우스 구성]
+</div>
 
 <h4>5. 건축사 종합 의견 및 최종 보고서 발행</h4>
 <p>산출된 정량적 데이터(수치) 위에 건축사(전문가)의 정성적 통찰이 더해집니다. 주변 인프라, 지역 주민의 동향, 지형적 특수성 등을 고려한 건축사의 '종합 의견'이 첨부되어 최종 보고서가 완성됩니다.</p>
-<div style="text-align: center; margin: 20px 0;"><img src="static/images/report_07.png" style="max-width: 80%; border-radius: 8px; border: 1px solid var(--hairline);"></div>
+<div class="episode ep-solve">
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">건축사 종합 의견 템플릿</span></div>
+  <p>[지형적 제약] 현장 답사 결과 대상지 북측의 경사도로 인해 지하 흙막이 공사비 추가가 예상됨.</p>
+  <p>[시장성 분석] 인근 분양 단지 프리미엄이 5천만 원 이상 형성되어 사업성은 우수함.</p>
+</div>
 
 <hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--hairline);">
 
@@ -1304,6 +1332,23 @@ graph LR
             .catch(err => console.log('SW Error:', err));
         });
       }
+    </script>
+    
+    <!-- Mermaid JS for text visualization -->
+    <script type="module">
+      import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+      mermaid.initialize({ 
+          startOnLoad: true, 
+          theme: 'base',
+          themeVariables: {
+              primaryColor: '#ffffff',
+              primaryTextColor: '#1d1d1f',
+              primaryBorderColor: '#e0e0e0',
+              lineColor: '#0066cc',
+              secondaryColor: '#f5f5f7',
+              tertiaryColor: '#ffffff'
+          }
+      });
     </script>
 </body>
 </html>
