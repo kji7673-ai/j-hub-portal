@@ -285,13 +285,24 @@
                         const data = await resp.json();
                         
                         const depts = ['디자인본부', '도시개발본부', '도시계획본부', '전략기획본부', 'CM감리본부', '경영관리본부'];
-                        const now = new Date();
-                        const onejan = new Date(now.getFullYear(),0,1);
-                        const wn = Math.ceil((((now - onejan) / 86400000) + onejan.getDay()+1)/7);
-                        const currentWeek = now.getFullYear() + '-W' + String(wn).padStart(2,'0');
+                        
+                        let targetWeek = '';
+                        if (Array.isArray(data) && data.length > 0) {
+                            const weeks = [...new Set(data.map(d => d.week).filter(Boolean))].sort();
+                            if (weeks.length > 0) {
+                                targetWeek = weeks[weeks.length - 1]; // 가장 최신 주차
+                            }
+                        }
+                        
+                        if (!targetWeek) {
+                            const now = new Date();
+                            const onejan = new Date(now.getFullYear(),0,1);
+                            const wn = Math.ceil((((now - onejan) / 86400000) + onejan.getDay()+1)/7);
+                            targetWeek = now.getFullYear() + '-W' + String(wn).padStart(2,'0');
+                        }
                         
                         // 현재 주차 업로드 필터
-                        const thisWeek = Array.isArray(data) ? data.filter(d => d.week === currentWeek) : [];
+                        const thisWeek = Array.isArray(data) ? data.filter(d => d.week === targetWeek) : [];
                         
                         // 업로더별 그룹
                         const byUploader = {};
@@ -305,7 +316,7 @@
                         
                         const uploaders = Object.keys(byUploader);
                         if (uploaders.length === 0) {
-                            html += '<tr><td colspan="4" style="padding:20px; text-align:center; color:#999;">이번 주차 (' + currentWeek + ') 아직 업로드된 파일이 없습니다.</td></tr>';
+                            html += '<tr><td colspan="4" style="padding:20px; text-align:center; color:#999;">이번 주차 (' + targetWeek + ') 아직 업로드된 파일이 없습니다.</td></tr>';
                         } else {
                             uploaders.forEach(name => {
                                 const files = byUploader[name];

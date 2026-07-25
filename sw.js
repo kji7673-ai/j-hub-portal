@@ -1,4 +1,4 @@
-const CACHE_NAME = 'j-hub-cache-v6';
+const CACHE_NAME = 'j-hub-cache-v7';
 const urlsToCache = [
   './manifest.json'
 ];
@@ -33,15 +33,20 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        // 네트워크 성공 + 정상 응답 시 캐시에 저장
         if(response && response.status === 200 && response.type === 'basic') {
-          const responseToCache = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseToCache);
-          });
+          if (!event.request.url.includes('/api/') && event.request.method === 'GET' && !event.request.url.startsWith('chrome-extension')) {
+            const responseToCache = response.clone();
+            caches.open(CACHE_NAME).then(cache => {
+              cache.put(event.request, responseToCache);
+            });
+          }
         }
         // FUNC-02 FIX: 서버 오류(4xx/5xx) 시 캐시된 정상 버전 반환
+        // 단, /api/ (예: 401 Unauthorized) 요청은 실제 에러 응답을 그대로 반환해야 함
         if (!response.ok) {
+          if (event.request.url.includes('/api/')) {
+            return response;
+          }
           return caches.match(event.request).then(cached => cached || response);
         }
         return response;
