@@ -1,4 +1,4 @@
-const CACHE_NAME = 'j-hub-cache-v7';
+const CACHE_NAME = 'j-hub-cache-v10';
 const urlsToCache = [
   './manifest.json'
 ];
@@ -30,23 +30,24 @@ self.addEventListener('activate', event => {
 
 // Network-First 전략 (FUNC-02 FIX: 서버 오류 시에도 캐시 Fallback)
 self.addEventListener('fetch', event => {
+  // API 요청 및 POST 요청(파일 업로드 등)은 SW가 개입하지 않고 브라우저가 직접 처리하도록 우회
+  if (event.request.method !== 'GET' || event.request.url.includes('/api/')) {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then(response => {
         if(response && response.status === 200 && response.type === 'basic') {
-          if (!event.request.url.includes('/api/') && event.request.method === 'GET' && !event.request.url.startsWith('chrome-extension')) {
+          if (!event.request.url.includes('/logout') && !event.request.url.startsWith('chrome-extension')) {
             const responseToCache = response.clone();
             caches.open(CACHE_NAME).then(cache => {
               cache.put(event.request, responseToCache);
             });
           }
         }
-        // FUNC-02 FIX: 서버 오류(4xx/5xx) 시 캐시된 정상 버전 반환
-        // 단, /api/ (예: 401 Unauthorized) 요청은 실제 에러 응답을 그대로 반환해야 함
+        // 서버 오류(4xx/5xx) 시 캐시된 정상 버전 반환
         if (!response.ok) {
-          if (event.request.url.includes('/api/')) {
-            return response;
-          }
           return caches.match(event.request).then(cached => cached || response);
         }
         return response;

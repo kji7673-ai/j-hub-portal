@@ -328,9 +328,9 @@ def main():
     else:
         print("\n⚠️  주간 보고서 HTML 파일을 찾지 못했습니다. HTML 주입은 건너뜁니다.")
 
-    # 4) workspace.json 갱신 로직 (복구됨: 스텝2-스텝3 동기화 원칙에 따름)
-    print(f"\n📄 대상 워크스페이스: workspace.json")
-    update_workspace(dept_groups, dry_run)
+    # 4) workspace.json 갱신 로직 (제거됨: 스텝2-스텝3 분리 원칙에 따름)
+    print(f"\n📄 스텝2(workspace.json) 주입은 아키텍처 분리 원칙에 따라 생략합니다.")
+    # update_workspace(dept_groups, dry_run)
 
     print()
     print("=" * 60)
@@ -339,7 +339,6 @@ def main():
     else:
         print("✨ 승인 텍스트 주입 파이프라인 완료!")
     print("=" * 60)
-
 
 if __name__ == '__main__':
     main()
