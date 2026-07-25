@@ -613,18 +613,7 @@
         </div>
 
         <div class="markdown-body">
-            <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>---json
-{
-  "id": 6,
-  "title": "문서 6. K-제너러티브 배치 알고리즘 V2: 데크 우선주의와 리듬 그리드",
-  "category": "🔧 AI 실무 활용 (설계자/실무자)",
-  "level": 3,
-  "is_internal": false,
-  "date": "2026-07-14",
-  "summary": "K-제너러티브 배치 알고리즘 V2의 데크 우선주의와 리듬 그리드 원리"
-}</div>
-<hr />
-<div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
+            <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph TD
     subgraph 1. 대상지 분석
@@ -649,7 +638,7 @@ graph TD
 
 </div>
 <h3>서구형 AI의 한계를 넘는 '진양 고유의 배치 솔루션'</h3>
-<p>오토데스크 포마(Forma) 같은 글로벌 AI는 대지를 찰흙으로 보고 예쁘게 깎습니다. 하지만 지하주차장 모듈, 4-Bay 코어, 한국형 인동거리가 생명인 K-아파트에 이 서양식 알고리즘을 그대로 적용하면 <strong>시공 불가+공사비 폭발의 기형 도면</strong>이 나옵니다.</p>
+<div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>오토데스크 포마(Forma) 같은 글로벌 AI는 대지를 찰흙으로 보고 예쁘게 깎습니다. 하지만 지하주차장 모듈, 4-Bay 코어, 한국형 인동거리가 생명인 K-아파트에 이 서양식 알고리즘을 그대로 적용하면 <strong>시공 불가+공사비 폭발의 기형 도면</strong>이 나옵니다.</div>
 <p>진양의 배치 알고리즘은 다릅니다. <strong>"데크가 먼저, 그리드가 다음, 주동이 마지막으로 올라탄다."</strong></p>
 
 <div class="alert alert-danger" style="margin-top:20px;">
@@ -662,7 +651,6 @@ graph TD
 <div class="alert alert-secondary">
     <h5><span style="background:#2b6cb0;color:white;padding:2px 8px;border-radius:4px;">STEP 0</span> 사업 목표 확정 — 모든 계산의 출발점</h5>
 
-
     <p>이 숫자들이 없으면 이후 모든 단계가 허구입니다. AI에게 가장 먼저 입력해야 할 3가지:</p>
     <ul>
         <li><strong>목표 세대수</strong> (예: 300세대)</li>
@@ -673,7 +661,6 @@ graph TD
 
 <div class="alert alert-secondary">
     <h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 1</span> 데크 우선 설정 — 지하층 판정 자동 검증 포함</h5>
-
 
     <p>AI가 수치지형도를 읽어 고저차를 산출하고, 데크 단 수와 레벨을 제안합니다. 단, 인간이 최종 승인하기 전에 아래 법정 루틴이 자동 실행됩니다.</p>
     <div style="background:#fff8e1;border-left:4px solid #f59e0b;padding:10px;border-radius:4px;font-size:13px;">
@@ -697,7 +684,6 @@ graph TD
 <div class="alert alert-secondary">
     <h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 2</span> 향(方向) 우선 결정 — 그리드의 방위각을 지배</h5>
 
-
     <p>주동 배치보다 앞서, 거실 전면이 바라볼 주방향을 인간이 먼저 결정합니다. 이 방위각이 확정되어야 그리드의 X/Y축 방향이 정해집니다.</p>
     <ul>
         <li>남향 판상형 → 그리드 동서 방향 전개</li>
@@ -708,7 +694,6 @@ graph TD
 
 <div class="alert alert-secondary">
     <h5><span style="background:#c53030;color:white;padding:2px 8px;border-radius:4px;">STEP 3</span> 통합 마스킹 — 비울 곳과 금지 구역을 한 번에</h5>
-
 
     <p>마우스로 대지 위를 색칠합니다. 두 가지 성격을 통합하여 한 번에 처리합니다.</p>
     <ul>
@@ -721,7 +706,6 @@ graph TD
 <div class="alert alert-secondary">
     <h5><span style="background:#553c9a;color:white;padding:2px 8px;border-radius:4px;">STEP 4</span> 주차 리듬 그리드 생성 — 지하의 뼈대가 지상을 지배</h5>
 
-
     <p>STEP 2(방위각)와 STEP 3(마스킹)을 반영한 상태에서 그리드를 생성합니다.</p>
     <ul>
         <li><strong>외곽부 우선:</strong> 대지 경계 안쪽 → [주차 칸] 먼저 배치 (경계부 주차 = 최대 면적 효율)</li>
@@ -732,7 +716,6 @@ graph TD
 
 <div class="alert alert-secondary">
     <h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 5</span> 파라메트릭 블록 선택 + 동 수 산출</h5>
-
 
     <p>인간이 주동 타입을 선택합니다. 단, 완전 고정 블록이 아니라 <strong>파라메트릭 블록</strong>(뼈대는 고정, 층수와 길이는 유연)을 사용합니다.</p>
     <table style="font-size:13px;width:100%;border-collapse:collapse;">
@@ -773,25 +756,6 @@ graph TD
 &lt;/ul&gt;
 </code></pre>
 </div>
-<div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-    <!-- NEXT_READ_SECTION -->
-    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-        <li><a href="page_14.html">문서 14. AI 배치 실전 SOP: 계산값·프롬프트·체크리스트 완전판</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
-    </ul>
-</div>
-
-<hr />
-<p>---json
-{
-  "id": 16,
-  "title": "문서 15. 핵심 용어 해설집 (배치·지하·법규 편)",
-  "category": "📚 공통 모듈",
-  "level": 1,
-  "is_internal": false,
-  "date": "2026-07-15",
-  "summary": "배치·지하·법규 분야의 핵심 전문 용어를 쉽게 풀어 설명한 사전"
-}</p>
 <hr />
 <h3>모르는 용어가 나왔을 때 찾아보는 빠른 사전</h3>
 <p>문서 6·14의 배치 알고리즘과 법규 내용에서 자주 등장하는 전문 용어들을 쉽게 풀어 설명합니다.</p>
@@ -825,13 +789,6 @@ graph TD
             <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">게이트키퍼</td><td style="padding:6px;border:1px solid #cbd5e0;">AI가 내놓은 결과물을 최종 검증하고 오류를 잡아내는 인간 건축사의 역할. AI를 쓰더라도 절대 포기할 수 없는 책임.</td></tr>
         </table>
     </div>
-</div>
-<div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-    <!-- NEXT_READ_SECTION -->
-    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-        <li><a href="page_6.html">문서 6. K-제너러티브 배치 알고리즘 V2: 데크 우선주의와 리듬 그리드</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
-    </ul>
 </div>
 
 <hr />
