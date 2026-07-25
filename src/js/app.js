@@ -42,10 +42,10 @@
         btn.disabled = false; btn.textContent = '로그인';
     }
 
-    // Check login status on load (서버 세션 확인)
+    // Check login status on load (서버 세션 확인 — SSOT)
     window.addEventListener('DOMContentLoaded', async () => {
         try {
-            const resp = await fetch('/api/check_session');
+            const resp = await fetch('/api/check_session?t=' + new Date().getTime(), { cache: 'no-store' });
             const data = await resp.json();
             if (data.success) {
                 localStorage.setItem('jhub_logged_in', 'true');
@@ -62,12 +62,18 @@
                 }
                 return;
             }
-        } catch(e) { /* 로컬 파일 모드 */ }
-        
-        if(localStorage.getItem('jhub_logged_in') === 'true') {
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('user-profile-name').textContent = (localStorage.getItem('jhub_user_name') || '') + ' 님';
+        } catch(e) {
+            // 서버 미연결(오프라인) 시에만 localStorage fallback
+            if (!navigator.onLine && localStorage.getItem('jhub_logged_in') === 'true') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('user-profile-name').textContent = (localStorage.getItem('jhub_user_name') || '') + ' 님';
+                return;
+            }
         }
+        // 서버가 세션 없다고 응답(401) OR 서버 접속 실패(온라인 상태)
+        localStorage.removeItem('jhub_logged_in');
+        localStorage.removeItem('jhub_user_name');
+        document.getElementById('login-screen').style.display = 'flex';
     });
 
     // Mode Switch Logic

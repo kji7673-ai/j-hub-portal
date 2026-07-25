@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J-Hub 회원가입</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+               background: #000; color: #f5f5f7; min-height: 100vh;
+               display: flex; align-items: center; justify-content: center; }
+        .container { background: #1d1d1f; border-radius: 18px; padding: 48px;
+                     max-width: 480px; width: 90%; box-shadow: 0 8px 40px rgba(0,0,0,0.5); }
+        h1 { font-size: 28px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.3px; }
+        .subtitle { color: #86868b; font-size: 15px; margin-bottom: 32px; line-height: 1.5; }
+        label { display: block; font-size: 13px; color: #86868b; margin-bottom: 6px; margin-top: 16px; }
+        input { width: 100%; padding: 12px 16px; border: 1px solid #424245;
+                border-radius: 12px; background: #2c2c2e; color: #f5f5f7;
+                font-size: 16px; outline: none; transition: border 0.2s; }
+        input:focus { border-color: #0066cc; }
+        .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 999px;
+               background: #0066cc; color: white; font-size: 17px; font-weight: 600;
+               cursor: pointer; margin-top: 28px; transition: background 0.2s; }
+        .btn:hover { background: #0071e3; }
+        .btn:disabled { background: #424245; cursor: not-allowed; }
+        .msg { padding: 12px 16px; border-radius: 12px; margin-top: 16px; font-size: 14px; }
+        .msg.success { background: rgba(52,199,89,0.15); color: #34c759; }
+        .msg.error { background: rgba(255,69,58,0.15); color: #ff453a; }
+        .required::after { content: ' *'; color: #ff453a; }
+        a { color: #2997ff; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .back-link { display: block; text-align: center; margin-top: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>회원가입</h1>
+        <p class="subtitle">사내 전용 가입 코드(초대 코드)를 입력하여 가입하세요.</p>
+        <form id="registerForm">
+            <label class="required">가입 코드 (초대 코드)</label>
+            <input type="text" id="inviteCode" placeholder="사내 공지된 가입 코드를 입력하세요" required>
+            <label class="required">사번</label>
+            <input type="text" id="employeeId" placeholder="예: 2026001" required>
+            <label class="required">부서명</label>
+            <input type="text" id="department" placeholder="예: 건축본부" required>
+            <label class="required">직급</label>
+            <input type="text" id="position" placeholder="예: 대리" required>
+            <label class="required">이름 (실명)</label>
+            <input type="text" id="name" placeholder="홍길동" required>
+            <label class="required">비밀번호</label>
+            <input type="password" id="password" placeholder="6자 이상" required minlength="6">
+            <label class="required">비밀번호 확인</label>
+            <input type="password" id="passwordConfirm" placeholder="비밀번호를 다시 입력하세요" required minlength="6">
+            <button type="submit" class="btn">가입 완료</button>
+        </form>
+        <div id="msg" class="msg" style="display:none;"></div>
+        <a href="/" class="back-link">← 메인으로 돌아가기</a>
+    </div>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('passwordConfirm').value;
+            const msg = document.getElementById('msg');
+            const btn = e.target.querySelector('.btn');
+            
+            if (password !== passwordConfirm) {
+                msg.style.display = 'block';
+                msg.className = 'msg error';
+                msg.textContent = '비밀번호가 일치하지 않습니다.';
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = '가입 처리 중...';
+            
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        invite_code: document.getElementById('inviteCode').value,
+                        name: document.getElementById('name').value,
+                        department: document.getElementById('department').value,
+                        position: document.getElementById('position').value,
+                        employee_id: document.getElementById('employeeId').value,
+                        password: password
+                    })
+                });
+                
+                const data = await res.json();
+                msg.style.display = 'block';
+                
+                if (data.success) {
+                    msg.className = 'msg success';
+                    msg.innerHTML = '✅ 가입이 완료되었습니다!<br><br>3초 후 로그인 페이지로 이동합니다.';
+                    e.target.style.display = 'none';
+                    setTimeout(() => window.location.href = '/', 3000);
+                } else {
+                    msg.className = 'msg error';
+                    msg.textContent = data.message || '가입에 실패했습니다.';
+                    btn.disabled = false;
+                    btn.textContent = '가입 완료';
+                }
+            } catch (err) {
+                msg.style.display = 'block';
+                msg.className = 'msg error';
+                msg.textContent = '서버 오류: ' + err.message;
+                btn.disabled = false;
+                btn.textContent = '가입 완료';
+            }
+        });
+    </script>
+</body>
+</html>

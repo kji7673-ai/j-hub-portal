@@ -16,11 +16,11 @@ user_bp = Blueprint('user', __name__)
 
 
 def master_required(f):
-    """대표이사 권한 전용 데코레이터"""
+    """단일 사용자(대표이사) 전용 데코레이터"""
     @wraps(f)
     def decorated(*args, **kwargs):
-        if not session.get('logged_in') or not session.get('is_master'):
-            return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 403
+        if not session.get('logged_in'):
+            return jsonify({"success": False, "message": "로그인이 필요합니다."}), 403
         return f(*args, **kwargs)
     return decorated
 
@@ -85,8 +85,8 @@ _SIGNUP_PAGE = """
             <input type="text" id="department" placeholder="도시개발본부" required>
             <label>직급</label>
             <input type="text" id="position" placeholder="과장">
-            <label>연락처</label>
-            <input type="text" id="contact" placeholder="010-0000-0000">
+            <label class="required">연락처 (초기 비밀번호로 사용)</label>
+            <input type="text" id="contact" placeholder="010-0000-0000" required>
             <label>가입 사유</label>
             <input type="text" id="reason" placeholder="업무 활용 목적">
             <button type="submit" class="btn">신청하기</button>
@@ -369,7 +369,7 @@ _ADMIN_PAGE = """
         }
 
         async function approveReq(id) {
-            if(!confirm('이 신청을 승인하시겠습니까?')) return;
+            if(!confirm('이 신청을 승인하고 즉시 자동 가입 처리하시겠습니까?')) return;
             const res = await fetch('/api/user/admin/approve', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -377,12 +377,7 @@ _ADMIN_PAGE = """
             });
             const data = await res.json();
             if(data.success) {
-                const link = BASE + '/register/' + data.token;
-                document.getElementById('token_row_' + id).style.display = '';
-                document.getElementById('token_' + id).innerHTML =
-                    '✅ 승인 완료! 아래 링크를 신청자에게 전달하세요:<br><br>' +
-                    '<a href="' + link + '" target="_blank" style="color:#30d158;">' + link + '</a>' +
-                    '<br><br><button class="action-btn btn-copy" onclick="navigator.clipboard.writeText(\\''+link+'\\');this.textContent=\\'복사됨!\\'">링크 복사</button>';
+                alert(`✅ 승인 및 가입 처리가 완료되었습니다.\n해당 사용자는 이제 로그인할 수 있습니다.`);
                 loadData();
             } else {
                 alert(data.message || '승인 실패');
@@ -481,8 +476,8 @@ def admin_members_page():
 def api_join_request():
     """회원가입 신청 접수 (공개)"""
     data = request.get_json()
-    if not data or not data.get('name'):
-        return jsonify({"success": False, "message": "이름은 필수입니다."}), 400
+    if not data or not data.get('name') or not data.get('contact'):
+        return jsonify({"success": False, "message": "이름과 연락처는 필수입니다."}), 400
 
     result = create_join_request(
         name=data['name'],
@@ -555,15 +550,17 @@ def api_admin_members():
 @user_bp.route('/api/user/admin/approve', methods=['POST'])
 @master_required
 def api_admin_approve():
-    """관리자: 가입 신청 승인"""
+    """관리자: 가입 신청 승인 (즉시 자동 가입)"""
     data = request.get_json()
     request_id = data.get('id')
     if not request_id:
         return jsonify({"success": False, "message": "신청 ID가 필요합니다."}), 400
 
-    token = approve_request(request_id)
-    if token:
-        return jsonify({"success": True, "token": token, "message": "승인 완료"})
+    result = approve_request(request_id)
+    if result == "DUPLICATE":
+        return jsonify({"success": False, "message": "이미 사용 중인 이름(아이디)입니다."}), 400
+    elif result:
+        return jsonify({"success": True, "message": "승인 및 등록 완료"})
     return jsonify({"success": False, "message": "승인 처리 실패"}), 500
 
 
@@ -596,3 +593,31 @@ def api_admin_reset_pw():
     if token:
         return jsonify({"success": True, "token": token, "message": "비밀번호 초기화 완료"})
     return jsonify({"success": False, "message": "초기화 실패"}), 500
+
+
+@user_bp.route('/api/user/change_pw', methods=['POST'])
+def api_change_pw():
+    """본인 비밀번호 변경"""
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+    
+    data = request.get_json()
+    current_pw = data.get('current_pw')
+    new_pw = data.get('new_pw')
+    
+    if not current_pw or not new_pw or len(new_pw) < 4:
+        return jsonify({"success": False, "message": "현재 비밀번호와 4자 이상의 새 비밀번호를 입력해 주세요."}), 400
+        
+    user_name = session.get('user_name') # display_name
+    from user_db import verify_password_by_display_name, update_password
+    
+    # 1) 현재 비밀번호 확인
+    user = verify_password_by_display_name(user_name, current_pw)
+    if not user:
+        return jsonify({"success": False, "message": "현재 비밀번호가 틀렸습니다."}), 400
+        
+    # 2) 새 비밀번호 적용
+    if update_password(user['id'], new_pw):
+        return jsonify({"success": True, "message": "비밀번호가 성공적으로 변경되었습니다."})
+    return jsonify({"success": False, "message": "비밀번호 변경 실패"}), 500
+

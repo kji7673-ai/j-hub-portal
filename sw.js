@@ -1,4 +1,4 @@
-const CACHE_NAME = 'j-hub-cache-v10';
+const CACHE_NAME = 'j-hub-cache-v18';
 const urlsToCache = [
   './manifest.json'
 ];

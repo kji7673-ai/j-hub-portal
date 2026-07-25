@@ -30,32 +30,51 @@ MANIFEST_FILE = os.path.join(PROJECT_ROOT, 'reports', 'weekly', 'uploads', 'mani
 WORKSPACE_JSON = os.path.join(PROJECT_ROOT, 'src', 'data', 'workspace.json')
 REPORTS_DIR = os.path.join(PROJECT_ROOT, 'reports')
 
-# ── 업로더(본부장) → 본부명 매핑 ──────────────────────────
-# app.py에서 session['user_name']이 업로더로 기록되므로,
-# 업로더 이름에 포함된 키워드로 본부를 추론한다.
-UPLOADER_TO_DEPT = {
+
+# ── 본부명 추론 ──────────────────────────────────────────────
+DEPT_KEYWORDS = {
     '디자인': '디자인본부',
     '도시개발': '도시개발본부',
     '도시재생': '도시재생본부',
-    '전략계획': '전략 계획본부',
+    '전략계획': '전략계획본부',
     '전략기획': '전략기획본부',
-    '전략': '전략 계획본부',
+    '전략': '전략계획본부',
     '삼정': '삼정건축',
     '도시계획': '도시계획본부',
     'QC': 'QC팀',
     'CM': 'CM및감리본부',
     '감리': 'CM및감리본부',
+    '경영관리': '경영관리본부',
     '경영': '경영관리본부',
 }
+MEETING_KEYWORDS = ['회의록', '업무회의', '미팅', 'meeting']
 
+def infer_department(item: dict) -> str:
+    """파일명 + OCR 텍스트에서 본부명 추론."""
+    dept = item.get('department', '')
+    if dept and dept not in ('임원', '대표이사', '미지정본부', '기타'):
+        return dept
 
-def guess_dept_from_uploader(uploader: str) -> str:
-    """업로더 이름에서 본부명을 추론. 매칭 안 되면 '기타' 반환."""
-    for keyword, dept in UPLOADER_TO_DEPT.items():
-        if keyword in uploader:
-            return dept
-    return f'기타 ({uploader})'
+    fname = item.get('original_name', item.get('filename', ''))
+    ocr = item.get('ocr_text', '') or item.get('text', '') or ''
 
+    # 파일명 검색 (우선)
+    for keyword, dept_name in DEPT_KEYWORDS.items():
+        if keyword in fname:
+            return dept_name
+
+    # OCR 텍스트 검색 (보조)
+    ocr_head = ocr[:200]
+    for keyword, dept_name in DEPT_KEYWORDS.items():
+        if keyword in ocr_head:
+            return dept_name
+
+    # 회의록 확인
+    for mk in MEETING_KEYWORDS:
+        if mk in fname:
+            return '회의록'
+
+    return dept if dept else '기타'
 
 # ═══════════════════════════════════════════════════════════
 # 1. manifest.json에서 승인 완료된 항목 수집
@@ -77,8 +96,11 @@ def load_approved_items() -> list:
     approved = [
         item for item in manifest
         if item.get('status') == 'approved'
-        and item.get('ocr_text')
-        and item.get('ocr_text', '').strip()
+        and (
+            (item.get('ocr_text') and item.get('ocr_text', '').strip())
+            or item.get('parsed_data')
+            or item.get('text')
+        )
     ]
 
     print(f"📋 승인 완료 항목: {len(approved)}건 / 전체 {len(manifest)}건")
@@ -93,16 +115,20 @@ def group_by_department(items: list) -> dict:
     """승인 항목들을 본부별로 그룹핑."""
     groups = {}
     for item in items:
-        dept = guess_dept_from_uploader(item.get('uploader', ''))
+        # Use native department if present, else fallback
+        dept = infer_department(item)
         if dept not in groups:
             groups[dept] = []
         groups[dept].append({
             'filename': item.get('original_name', item.get('filename', '')),
             'uploader': item.get('uploader', ''),
-            'text': item.get('ocr_text', ''),
+            'text': item.get('ocr_text') or item.get('text') or '',
             'timestamp': item.get('timestamp', ''),
             'approved_at': item.get('approved_at', ''),
             'week': item.get('week', ''),
+            'parsed_data': item.get('parsed_data'),
+            'category': item.get('category', ''),
+            'department': dept,
         })
     return groups
 
@@ -121,15 +147,184 @@ def find_latest_report() -> Optional[str]:
     return files[0]
 
 
-def build_injection_html(dept_groups: dict) -> str:
-    """본부별 그룹 데이터로 주입할 HTML 블록을 생성 (Card Grid UI)."""
-    now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    # Quick Navigation (바로가기 탭) 생성
-    nav_links = "".join([
-        f'<a href="#dept-{idx}" style="display: inline-block; padding: 6px 12px; margin: 4px; background: #eef2f5; color: #0066cc; border-radius: 16px; text-decoration: none; font-size: 13px; font-weight: 500; transition: background 0.2s;" onmouseover="this.style.background=\'#dce5ed\'" onmouseout="this.style.background=\'#eef2f5\'">{dept}</a>'
-        for idx, dept in enumerate(dept_groups.keys())
-    ])
+# ═══════════════════════════════════════════════════════════
+# 서버사이드 미정형 텍스트 → 5열 표 자동 변환 (패치 ①)
+# ═══════════════════════════════════════════════════════════
+
+PROJ_KEYWORDS = ['구역', '재개발', '재건축', '모아타운', '모아주택', '리모델링',
+                 '정비사업', '도시개발', '관리계획', '정비계획', '역세권',
+                 '가로주택', '주택조합', '도심복합', '소규모재건축']
+RISK_KEYWORDS = ['지연', '미충족', '불참', '보류', '재자문', '반려']
+WARN_KEYWORDS = ['협의', '예정', '검토', '변경', '조정', '연기', '대기']
+
+
+def parse_raw_to_table(raw_text: str) -> list:
+    """미정형 OCR 텍스트를 프로젝트별 dict 리스트로 분해."""
+    if not raw_text or len(raw_text) < 20:
+        return []
+
+    projects = []
+    lines = raw_text.split('\n')
+    current = None
+
+    for line in lines:
+        line = line.strip()
+        if not line or len(line) < 3:
+            continue
+
+        has_kw = any(kw in line for kw in PROJ_KEYWORDS)
+        is_new = has_kw and (line[0].isalpha() or line[0] >= '\uAC00')
+
+        if is_new:
+            if current:
+                projects.append(current)
+
+            # 상태 판별
+            status_icon, status_color = '🟢', '#38a169'
+            if any(k in line for k in RISK_KEYWORDS):
+                status_icon, status_color = '🔴', '#e53e3e'
+            elif any(k in line for k in WARN_KEYWORDS):
+                status_icon, status_color = '🟡', '#d69e2e'
+
+            # 프로젝트명 추출
+            import re as _re
+            name_end = _re.search(r'[\-\—\:·,;]', line)
+            if name_end and name_end.start() >= 3:
+                p_name = line[:name_end.start()].strip()
+                rest = line[name_end.end():].strip()
+            else:
+                p_name = line[:25].strip()
+                rest = line[25:].strip() if len(line) > 25 else ''
+
+            current = {
+                'name': p_name,
+                'this_week': rest or '—',
+                'changes': '—',
+                'next_week': '—',
+                'status_icon': status_icon,
+                'status_color': status_color,
+            }
+        elif current:
+            if '예정' in line or '계획' in line or '목표' in line:
+                current['next_week'] = line if current['next_week'] == '—' else current['next_week'] + '<br>' + line
+            elif '변경' in line or '이슈' in line or '리스크' in line:
+                current['changes'] = line if current['changes'] == '—' else current['changes'] + '<br>' + line
+            else:
+                current['this_week'] = line if current['this_week'] == '—' else current['this_week'] + '<br>' + line
+
+            if any(k in line for k in RISK_KEYWORDS):
+                current['status_icon'], current['status_color'] = '🔴', '#e53e3e'
+            elif any(k in line for k in WARN_KEYWORDS) and current['status_icon'] != '🔴':
+                current['status_icon'], current['status_color'] = '🟡', '#d69e2e'
+
+    if current:
+        projects.append(current)
+    return projects
+
+
+def build_5col_table(filename: str, projects: list) -> str:
+    """프로젝트 리스트를 5열 HTML 표로 렌더링."""
+    import re as _re
+    fn_clean = _re.sub(r'\.[^/.]+$', '', filename)
+    html = f"""<div class="report-card" style="background:#fff; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:16px;">
+        <div style="font-weight:600; color:#0066cc; font-size:15px; margin-bottom:12px;">📋 {fn_clean} <span style="font-size:11px; color:#38a169;">({len(projects)}개 프로젝트 자동 분류)</span></div>
+        <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead><tr>
+                <th style="width:22%; background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">프로젝트</th>
+                <th style="width:28%; background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">금주 실적</th>
+                <th style="width:20%; background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">주요 변경 / 이슈</th>
+                <th style="width:20%; background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">차주 계획</th>
+                <th style="width:10%; background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">상태</th>
+            </tr></thead><tbody>"""
+
+    for idx, p in enumerate(projects):
+        bg = '#fff' if idx % 2 == 0 else 'rgba(0,0,0,0.02)'
+        html += f"""<tr style="background:{bg}; border-bottom:1px solid #e2e8f0;">
+                <td style="padding:8px 10px; font-weight:600; vertical-align:top;">{p['name']}</td>
+                <td style="padding:8px 10px; vertical-align:top; line-height:1.5;">{p['this_week']}</td>
+                <td style="padding:8px 10px; vertical-align:top; line-height:1.5;">{p['changes']}</td>
+                <td style="padding:8px 10px; vertical-align:top; line-height:1.5;">{p['next_week']}</td>
+                <td style="padding:8px 10px; text-align:center; font-size:16px; font-weight:700; color:{p['status_color']};">{p['status_icon']}</td>
+            </tr>"""
+
+    html += "</tbody></table></div></div>"
+    return html
+
+
+def parse_meeting_raw(raw_text: str) -> list:
+    """미정형 회의록 텍스트를 행 단위로 분해."""
+    if not raw_text or len(raw_text) < 20:
+        return []
+
+    meetings = []
+    lines = raw_text.split('\n')
+    current = None
+    meeting_kw = ['회의', '미팅', '안건', '결정', '조치', '참석', '심의', '위원회']
+
+    for line in lines:
+        line = line.strip()
+        if not line or len(line) < 3:
+            continue
+
+        has_meeting_kw = any(kw in line for kw in meeting_kw)
+
+        if has_meeting_kw and (not current or len(line) < 40):
+            if current:
+                meetings.append(current)
+            current = {
+                'agenda': line,
+                'decisions': '',
+                'date_place': '—',
+                'attendees': '—',
+            }
+        elif current:
+            if '참석' in line or '위원' in line:
+                current['attendees'] = line if current['attendees'] == '—' else current['attendees'] + '<br>' + line
+            elif '일시' in line or '장소' in line or '/' in line[:10]:
+                current['date_place'] = line if current['date_place'] == '—' else current['date_place'] + '<br>' + line
+            else:
+                current['decisions'] = line if not current['decisions'] else current['decisions'] + '<br>' + line
+
+    if current:
+        meetings.append(current)
+    return meetings
+
+
+def build_meeting_table(filename: str, meetings: list) -> str:
+    """회의록 리스트를 5열 표로 렌더링."""
+    import re as _re
+    fn_clean = _re.sub(r'\.[^/.]+$', '', filename)
+    html = f"""<div class="report-card" style="background:#fff; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:16px;">
+        <div style="font-weight:600; color:#0066cc; font-size:15px; margin-bottom:12px;">📝 {fn_clean} <span style="font-size:11px; color:#38a169;">({len(meetings)}건 자동 분류)</span></div>
+        <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead><tr>
+                <th style="width:15%; background:#1d1d1f; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">일시/장소</th>
+                <th style="width:15%; background:#1d1d1f; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">참석자</th>
+                <th style="width:25%; background:#1d1d1f; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">주요 안건</th>
+                <th style="width:35%; background:#1d1d1f; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">회의 내용 및 결정사항</th>
+                <th style="width:10%; background:#1d1d1f; color:#fff; padding:8px 10px; text-align:center; font-weight:600;">비고</th>
+            </tr></thead><tbody>"""
+
+    for idx, m in enumerate(meetings):
+        bg = '#fff' if idx % 2 == 0 else 'rgba(0,0,0,0.02)'
+        html += f"""<tr style="background:{bg}; border-bottom:1px solid #e2e8f0;">
+                <td style="padding:8px 10px; text-align:center; vertical-align:top;">{m['date_place']}</td>
+                <td style="padding:8px 10px; text-align:center; vertical-align:top;">{m['attendees']}</td>
+                <td style="padding:8px 10px; font-weight:600; vertical-align:top;">{m['agenda']}</td>
+                <td style="padding:8px 10px; vertical-align:top; line-height:1.5;">{m['decisions']}</td>
+                <td style="padding:8px 10px; text-align:center; vertical-align:top;">—</td>
+            </tr>"""
+
+    html += "</tbody></table></div></div>"
+    return html
+
+
+def build_injection_html(dept_groups: dict) -> str:
+    """본부별 그룹 데이터로 주입할 HTML 블록을 생성 (표 형태 템플릿)."""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
 
     html = f"""
 <!-- ═══════════════════════════════════════════════════════════ -->
@@ -140,61 +335,200 @@ def build_injection_html(dept_groups: dict) -> str:
 <section id="ocr-approved-section" class="page page-table" style="position: relative;">
     <div class="page-header" style="border-bottom: 2px solid #0066cc; display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 8px;">
         <div>
-            <div class="title" style="color: #0066cc; font-size: 16px; font-weight: 600;">📷 본부별 주간일정 · 회의록 (OCR 승인 반영분)</div>
+            <div class="title" style="color: #0066cc; font-size: 16px; font-weight: 600;">📷 본부별 주간업무 및 회의록 (OCR 승인 반영분)</div>
             <div class="date" style="font-size: 12px; color: #7a7a7a; margin-top: 4px;">{now} 자동 주입</div>
         </div>
-        
-        <!-- Live Search -->
-        <div class="search-box" style="position: relative;">
-            <input type="text" id="ocr-search-input" placeholder="프로젝트명 검색 (예: 당산1구역)" style="padding: 8px 12px 8px 30px; border: 1px solid #d2d2d7; border-radius: 20px; font-size: 13px; width: 220px; outline: none;" onkeyup="filterOcrCards()">
-            <span style="position: absolute; left: 10px; top: 9px; font-size: 12px; color: #999;">🔍</span>
-        </div>
     </div>
     
-    <!-- Quick Navigation -->
-    <div style="margin-top: 15px; margin-bottom: 5px;">
-        <span style="font-size: 12px; color: #7a7a7a; margin-right: 8px;">바로가기:</span>
-        {nav_links}
-    </div>
-    
-    <div class="employee-container" style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 15px; margin-top: 10px; width: 100%;">
+    <div class="page-table" style="background: #fff; padding: 20px; margin-top: 20px;">
 """
 
-    for idx, (dept_name, items) in enumerate(dept_groups.items()):
+    FIXED_DEPTS = ['디자인본부', '도시개발본부', '도시재생본부', '전략계획본부', '삼정건축', '도시계획본부', '전략기획본부', 'QC팀', 'CM및감리본부', '경영관리본부']
+
+    grouped = {}
+    global_meetings = []
+    
+    # Flatten all items
+    all_items = []
+    for items in dept_groups.values():
+        all_items.extend(items)
+        
+    for item in all_items:
+        uploader = item.get('uploader', '')
+        category = item.get('category', '')
+        dept = item.get('department', '미지정본부')
+        
+        if uploader == '회의록' or category == '회의록' or uploader == '통합 회의록' or dept == '회의록':
+            global_meetings.append(item)
+        else:
+            if dept not in grouped:
+                grouped[dept] = []
+            grouped[dept].append(item)
+
+    for dept_name in FIXED_DEPTS:
+        dept_items = grouped.get(dept_name)
+        if not dept_items:
+            continue
+            
         html += f"""
-        <!-- {dept_name} Section -->
-        <div id="dept-{idx}" class="ocr-dept-section" style="width: 100%; margin-top: 10px; margin-bottom: 10px; scroll-margin-top: 80px;">
-            <h3 style="font-size: 18px; font-weight: 600; color: #1d1d1f; border-left: 4px solid #0066cc; padding-left: 12px; margin-bottom: 15px;">
-                {dept_name}
-            </h3>
-            <div style="display: flex; flex-direction: row; flex-wrap: wrap; gap: 15px;">
-"""
-        for item in items:
-            text_html = item['text'].replace('\n', '<br>')
-            html += f"""
-                <div class="employee-card ocr-card" style="background-color: #fafafc; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02); flex: 1 1 calc(33.333% - 15px); min-width: 280px; display: flex; flex-direction: column;">
-                    <div class="employee-card-header" style="font-size: 13px; font-weight: 600; color: #0066cc; border-bottom: 1px solid #e8e8ed; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between;">
-                        <span>📄 <span class="ocr-card-title">{item['filename']}</span></span>
-                        <span style="font-size: 11px; color: #7a7a7a;">{item['uploader']}</span>
-                    </div>
-                    <div class="ocr-card-content" style="font-size: 13px; color: #1d1d1f; line-height: 1.6;">
-                        {text_html}
-                    </div>
-                    <div style="margin-top: auto; padding-top: 12px; font-size: 10px; color: #999; text-align: right;">
-                        승인: {item['approved_at']}
-                    </div>
-                </div>
-"""
-        html += """
-            </div>
-        </div>
-"""
+        <div id="dept-section-{dept_name}" style="margin-bottom:40px;">
+            <h2 id="dept-heading-{dept_name}" style="font-size:20px; font-weight:700; color:#1d1d1f; border-bottom:2px solid #1d1d1f; padding-bottom:8px; margin-bottom:20px; scroll-margin-top:120px;">
+                {dept_name} <span style="font-size:13px; color:#7a7a7a; font-weight:400;">({len(dept_items)}건)</span>
+            </h2>"""
+            
+        schedule_rows = ''
+        custom_html_tables = ''
+        unparsed_cards = ''
+        
+        for item in dept_items:
+            parsed = item.get('parsed_data')
+            if not parsed or parsed.get('error'):
+                # ═══ 패치 ①: 미정형 텍스트 → 5열 표 자동 변환 ═══
+                raw_text = item.get('text', '')
+                projects = parse_raw_to_table(raw_text)
+                if projects:
+                    unparsed_cards += build_5col_table(item.get('filename', ''), projects)
+                else:
+                    text = raw_text.replace('<', '&lt;').replace('>', '&gt;').replace('\\n', '<br>').replace('\n', '<br>')
+                    unparsed_cards += f"""<div class="report-card" style="background:#fafafc; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:10px;">
+                    <div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📄 {item.get('filename')} (표 변환 대기중)</div>
+                    <div style="font-size:13px; line-height:1.7;">{text}</div>
+                </div>"""
+                continue
+                
+            if parsed.get('html_table'):
+                filename_clean = re.sub(r'\\.[^/.]+$', '', item.get('filename', ''))
+                custom_html_tables += f"""<h3 style="font-size:15px; color:#0066cc; margin-top:20px; margin-bottom:10px; border-left:4px solid #0066cc; padding-left:10px;">{filename_clean}</h3>"""
+                custom_html_tables += f"""<div class="custom-injected-table" style="margin-bottom:20px; overflow-x:auto;">{parsed.get('html_table')}</div>"""
+            elif parsed.get('rows'):
+                for r in parsed.get('rows', []):
+                    # handle possible missing keys safely
+                    team = r.get('team', '')
+                    no = r.get('no', '-')
+                    cat = r.get('category', '')
+                    proj = r.get('project_name', '')
+                    stake = str(r.get('stakeholders', ''))
+                    tasks = str(r.get('main_tasks', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    cons = str(r.get('considerations', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    plans = str(r.get('future_plans', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    note = str(r.get('note', ''))
+                    
+                    schedule_rows += f"""<tr>
+                        <td style="text-align:center;">{team}</td>
+                        <td style="text-align:center;">{no}</td>
+                        <td style="text-align:center;">{cat}</td>
+                        <td style="font-weight:600;">{proj}</td>
+                        <td style="white-space:pre-line;">{stake}</td>
+                        <td>{tasks}</td>
+                        <td>{cons}</td>
+                        <td>{plans}</td>
+                        <td style="white-space:pre-line;">{note}</td>
+                    </tr>"""
+
+        if custom_html_tables:
+            html += custom_html_tables
+            
+        if schedule_rows:
+            html += f"""<h3 style="font-size:15px; color:#0066cc; margin-top:20px; margin-bottom:10px; border-left:4px solid #0066cc; padding-left:10px;">주간 업무 계획 (구버전 양식)</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;">
+                <thead>
+                    <tr>
+                        <th style="width:7%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">팀명</th>
+                        <th style="width:4%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">순번</th>
+                        <th style="width:7%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">구분</th>
+                        <th style="width:13%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">프로젝트명</th>
+                        <th style="width:13%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">발주처/시공사</th>
+                        <th style="width:23%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">주요 업무 내용</th>
+                        <th style="width:12%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">고려사항</th>
+                        <th style="width:15%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">향후 진행방향</th>
+                        <th style="width:6%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">비고</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {schedule_rows}
+                </tbody>
+            </table>"""
+            
+        if unparsed_cards:
+            html += f"""<div style="margin-top:20px;">{unparsed_cards}</div>"""
+            
+        html += "</div>"
+
+    if global_meetings:
+        html += f"""
+        <div id="dept-section-통합 회의록" style="margin-bottom:40px; margin-top: 40px;">
+            <h2 id="dept-heading-통합 회의록" style="font-size:20px; font-weight:700; color:#1d1d1f; border-bottom:2px solid #1d1d1f; padding-bottom:8px; margin-bottom:20px; scroll-margin-top:120px;">
+                📝 통합 회의록 <span style="font-size:13px; color:#7a7a7a; font-weight:400;">({len(global_meetings)}건)</span>
+            </h2>"""
+            
+        global_meeting_html_table = ''
+        global_meeting_rows = ''
+
+        for item in global_meetings:
+            parsed = item.get('parsed_data')
+            if parsed and parsed.get('html_table'):
+                filename_clean = re.sub(r'\\.[^/.]+$', '', item.get('filename', ''))
+                global_meeting_html_table += f"""<h3 style="font-size:15px; color:#0066cc; margin-top:20px; margin-bottom:10px; border-left:4px solid #0066cc; padding-left:10px;">{item.get('department', '회의록')} - {filename_clean}</h3>"""
+                global_meeting_html_table += f"""<div class="custom-injected-table" style="margin-bottom:20px; overflow-x:auto;">{parsed.get('html_table')}</div>"""
+            elif parsed and parsed.get('rows'):
+                for r in parsed.get('rows', []):
+                    date_place = r.get('date_place', '')
+                    attendees = str(r.get('attendees', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    agenda = str(r.get('agenda', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    decisions = str(r.get('decisions', '')).replace('\\n', '<br>').replace('\n', '<br>')
+                    
+                    global_meeting_rows += f"""<tr>
+                        <td style="font-weight:600; text-align:center;">{date_place}</td>
+                        <td style="text-align:center;">{attendees}</td>
+                        <td style="color:#1d1d1f; font-weight:600;">{agenda}</td>
+                        <td>{decisions}</td>
+                        <td style="font-size:11px; color:#888; text-align:center;">{item.get('department', '회의록')}</td>
+                    </tr>"""
+                    
+        # ═══ 패치 ③: 회의록 미파싱 → 표 변환 ═══
+        unparsed_meeting_cards = ''
+        for item in global_meetings:
+            parsed = item.get('parsed_data')
+            if not parsed or (not parsed.get('html_table') and not parsed.get('rows')):
+                raw_text = item.get('text', '')
+                meetings_parsed = parse_meeting_raw(raw_text)
+                if meetings_parsed:
+                    unparsed_meeting_cards += build_meeting_table(item.get('filename', ''), meetings_parsed)
+                else:
+                    text = raw_text.replace('<', '&lt;').replace('>', '&gt;').replace('\n', '<br>')
+                    fn = item.get('filename', '회의록')
+                    unparsed_meeting_cards += '<div class="report-card" style="background:#fafafc; border:1px solid #e0e0e0; border-radius:12px; padding:16px; margin-bottom:10px;">' \
+                        + '<div style="font-weight:600; color:#0066cc; margin-bottom:8px;">📝 ' + fn + ' (미정형)</div>' \
+                        + '<div style="font-size:13px; line-height:1.7;">' + text + '</div></div>'
+
+        if global_meeting_html_table:
+            html += global_meeting_html_table
+            
+        if global_meeting_rows:
+            html += f"""<h3 style="font-size:15px; color:#0066cc; margin-top:20px; margin-bottom:10px; border-left:4px solid #0066cc; padding-left:10px;">통합 회의록 (구버전 양식)</h3>
+            <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;">
+                <thead>
+                    <tr>
+                        <th style="width:15%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">일시 / 장소</th>
+                        <th style="width:15%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">참석자</th>
+                        <th style="width:25%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">주요 안건</th>
+                        <th style="width:35%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">회의 내용 및 결정(특기)사항</th>
+                        <th style="width:10%; background:#fafafc; padding:8px; border-top:1px solid #e0e0e0; border-bottom:1px solid #d2d2d7;">제출처</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {global_meeting_rows}
+                </tbody>
+            </table>"""
+            
+        if unparsed_meeting_cards:
+            html += f'<div style="margin-top:20px;">{unparsed_meeting_cards}</div>'
+            
+        html += "</div>"
 
     html += """
     </div>
 </section>
-
-<script src="/static/js/j-journal-search.js"></script>
 """
     return html
 
@@ -328,9 +662,9 @@ def main():
     else:
         print("\n⚠️  주간 보고서 HTML 파일을 찾지 못했습니다. HTML 주입은 건너뜁니다.")
 
-    # 4) workspace.json 갱신 로직 (제거됨: 스텝2-스텝3 분리 원칙에 따름)
-    print(f"\n📄 스텝2(workspace.json) 주입은 아키텍처 분리 원칙에 따라 생략합니다.")
-    # update_workspace(dept_groups, dry_run)
+    # 4) workspace.json 갱신 (패치 ④: 주석 해제하여 동기화 복구)
+    print(f"\n📄 workspace.json 동기화 실행...")
+    update_workspace(dept_groups, dry_run)
 
     print()
     print("=" * 60)

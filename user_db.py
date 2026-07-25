@@ -53,9 +53,25 @@ def init_user_tables():
 
         CREATE INDEX IF NOT EXISTS idx_join_status ON join_requests(status);
         CREATE INDEX IF NOT EXISTS idx_user_active ON user_accounts(is_active);
+
+        CREATE TABLE IF NOT EXISTS user_feedbacks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_name TEXT NOT NULL,
+            feedback_type TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            status TEXT DEFAULT 'pending'
+        );
+
+        CREATE TABLE IF NOT EXISTS department_updates (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_name TEXT NOT NULL,
+            department TEXT NOT NULL,
+            content TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
     """)
     conn.close()
-
 
 def _hash(text):
     """SHA-256 해시를 생성합니다."""
@@ -103,21 +119,47 @@ def get_join_requests(status=None):
 
 
 def approve_request(request_id):
-    """신청을 승인하고 등록 토큰을 발급합니다."""
-    token = uuid.uuid4().hex
+    """신청을 승인하고 즉시 user_accounts에 계정을 자동 등록합니다."""
     conn = get_db()
     try:
+        row = conn.execute("SELECT * FROM join_requests WHERE id = ? AND status = 'pending'", (request_id,)).fetchone()
+        if not row:
+            return False
+            
+        name = row['name']
+        contact = row['contact']
+        department = row['department']
+        position = row['position']
+        
+        # 전화번호에서 뒤 4자리를 초기 비밀번호로 설정
+        if contact and '-' in contact:
+            pw = contact.split('-')[-1].strip()
+        elif contact and len(contact) >= 4:
+            pw = contact[-4:]
+        else:
+            pw = '0000' # 연락처가 없을 경우 기본값
+            
+        try:
+            conn.execute(
+                """INSERT INTO user_accounts
+                   (username, username_hash, password_hash, display_name, department, position)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (name, _hash(name), _hash(pw), name, department, position)
+            )
+        except sqlite3.IntegrityError:
+            return "DUPLICATE"
+            
         conn.execute(
             """UPDATE join_requests
-               SET status = 'approved', approval_token = ?, processed_at = ?
-               WHERE id = ? AND status = 'pending'""",
-            (token, datetime.datetime.now().isoformat(), request_id)
+               SET status = 'registered', processed_at = ?
+               WHERE id = ?""",
+            (datetime.datetime.now().isoformat(), request_id)
         )
         conn.commit()
-        return token
+        return True
     except Exception as e:
         print(f"[user_db] approve_request error: {e}")
-        return None
+        return False
     finally:
         conn.close()
 
@@ -302,5 +344,53 @@ def toggle_user_active(user_id, is_active):
         conn.execute("UPDATE user_accounts SET is_active = ? WHERE id = ?", (is_active, user_id))
         conn.commit()
         return True
+    finally:
+        conn.close()
+
+# ═══════════════════════════════════════════════
+# 건의사항 및 본부 현황 (Feedbacks & Department Updates)
+# ═══════════════════════════════════════════════
+
+def insert_feedback(user_name, feedback_type, content):
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO user_feedbacks (user_name, feedback_type, content) VALUES (?, ?, ?)",
+            (user_name, feedback_type, content)
+        )
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"[user_db] insert_feedback error: {e}")
+        return False
+    finally:
+        conn.close()
+
+def insert_department_update(user_name, department, content):
+    conn = get_db()
+    try:
+        conn.execute(
+            "INSERT INTO department_updates (user_name, department, content) VALUES (?, ?, ?)",
+            (user_name, department, content)
+        )
+        conn.commit()
+        return True
+    except Exception as e:
+        print(f"[user_db] insert_department_update error: {e}")
+        return False
+    finally:
+        conn.close()
+
+def get_department_updates(limit=30):
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            "SELECT id, user_name, department, content, created_at FROM department_updates ORDER BY created_at DESC LIMIT ?", 
+            (limit,)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    except Exception as e:
+        print(f"[user_db] get_department_updates error: {e}")
+        return []
     finally:
         conn.close()

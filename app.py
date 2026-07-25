@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 import hashlib
 import unicodedata
 import json
@@ -9,8 +11,36 @@ import time
 import requests
 from flask import Flask, jsonify, request, send_from_directory, session, render_template, abort, redirect
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+
+# ── 비즈니스 주차 전환 기준 ──────────────────────────────
+# 금요일(weekday=4) 18시 이후 → 다음 주차로 전환
+def get_business_date(dt=None):
+    """비즈니스 주차 기준 날짜를 반환.
+    금요일 18시 이후 ~ 일요일은 '다음 주 월요일'로 간주."""
+    if dt is None:
+        dt = datetime.datetime.now()
+    weekday = dt.weekday()  # 0=월, 4=금, 5=토, 6=일
+    if weekday == 4 and dt.hour >= 18:
+        dt = dt + datetime.timedelta(days=3)
+    elif weekday == 5:
+        dt = dt + datetime.timedelta(days=2)
+    elif weekday == 6:
+        dt = dt + datetime.timedelta(days=1)
+    return dt
+
+import sys
+sys.path.append(os.path.join(os.path.dirname(__file__), 'scripts'))
+try:
+    from weekly_parser import process_and_save_upload
+except ImportError:
+    process_and_save_upload = None
+
+# Background Executor
+executor = ThreadPoolExecutor(max_workers=2)
 
 app = Flask(__name__, static_folder='.', static_url_path='', template_folder='templates')
+
 # SEC-03 FIX: 시크릿 키 — 환경변수 우선, 없으면 고정 키 (단, 운영 시 반드시 환경변수 설정 권장)
 _secret = os.environ.get("FLASK_SECRET_KEY")
 if not _secret:
@@ -19,6 +49,28 @@ if not _secret:
     print("⚠️ [보안] FLASK_SECRET_KEY 환경변수가 설정되지 않았습니다. 운영 서버에서는 반드시 설정하세요.")
 app.secret_key = _secret
 app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(hours=8)  # SEC: 세션 8시간 만료
+app.config['TEMPLATES_AUTO_RELOAD'] = True
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50MB 제한 추가
+
+@app.template_filter('auto_v')
+def auto_v_filter(s):
+    """
+    파일의 실제 수정시간(mtime) 기반으로 캐시 버스팅 쿼리스트링 자동 생성.
+    사용법: {{ '/css/style.css' | auto_v }} -> '/css/style.css?v=1623456789'
+    """
+    try:
+        file_path = os.path.join(app.root_path, app.static_folder, s.lstrip('/'))
+        if os.path.exists(file_path):
+            mtime = int(os.path.getmtime(file_path))
+            return f"{s}?v={mtime}"
+        return f"{s}?v={int(time.time())}" # Fallback
+    except Exception:
+        return s
+@app.route('/')
+def index():
+    """Serve the main landing page (Journal)."""
+    return render_template('journal.html', active_tab='journal')
+
 
 # ═══════════════════════════════════════════════════════════
 # 보안 미들웨어 (A-4, S-1, S-3 패치)
@@ -78,12 +130,20 @@ init_edu_db()  # 서버 시작 시 테이블 자동 생성
 # 회원 관리 시스템 (가입신청 → 승인 → 등록)
 # ═══════════════════════════════════════════════════════════
 from user_backend import user_bp
-from user_db import init_user_tables, check_user_login
+from user_db import init_user_tables
 app.register_blueprint(user_bp)
 init_user_tables()  # 서버 시작 시 회원 테이블 자동 생성
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
+INVITE_CODE = os.environ.get("INVITE_CODE", "JINYANG2026")
+
+from db.supabase_client import get_supabase_client
+try:
+    supabase_client = get_supabase_client()
+except Exception as e:
+    supabase_client = None
+    print(f"⚠️ [WARNING] Supabase Client Init Error: {e}")
 
 # SEC-03 FIX: Supabase 환경변수 미설정 시 경고 출력
 if not SUPABASE_URL or not SUPABASE_KEY:
@@ -152,62 +212,6 @@ ALLOWED_USERS_HASH = {
     "ee267b4fd78057460b943c98d9be17a21b48fb98002cfa4146b9d6a7f12e3e29": "03340dc42c4919ce6019ae44c24f3997ccd529f7af6f7f516c015338f14631cd",
     "735372c77d6d0777846e38c0a224b6ab620244dd6c344a55c586b1cd85c4af42": "9c62fc31f992e53eb9d965e9dcbd08bc215030db233af0a638d2c2be796ab1b0",
     "e81f1f7cce54a3a3b13c3d265995e65f693ab346712c9aad539b6d59f330ff68": "cb03a2c5a7b9b56fb286424939260fb6fda92ba9ed26f01619d3cee8bdac771b",
-    "ecdbd18df46fe93b7105b01f810c749eef059be4bf00113e4a2a0957a9c479ad": "514cfacbe557df83c85cb1f068e280efc5a0a24c9ba49ed0de547a2efcd85c56",
-    "dc241d460a13021ed66233ea215408579fa68fd113637e6b13b156655450629b": "86748254b6bfcc91d1a9b18d2b99dc9fdebec608dd68b83c3186a94f36e5f4c3",
-    "7752e2c91b4573d336f683b7ce4185c1397845f19d5b298bad0fb696e466b6d4": "c7c1b4da9b9f745dff12aca04605cb7fb33baf4ba84c5b473b16ef1ed16f9c25",
-    "1f30b778bdf54621cce9482bdf4fcccc8eed6468ddca3a5582b60b441ff43b4f": "a62aef6bb252cddd3bba35aa52968f35ba596d0e5cda16b5989b195a5c4df4a5",
-    "5486230318bfaa9cb56ea6023dc6226112f4017c4e5e9e0cf4cd963bc269a463": "44021a167f13d094844b227e9d97d834de20cf0473c99a9eddc5c702a1f66697",
-    "bd30e33135466ebce9ca5032985edae98544ce68946b1885df4dd23046ae2b63": "8ff9538e65e6781d654b811f88161d12455935ffb8f470815063b6ab6cb7fdff",
-    "6628b2e7a6a0197d76eb745087abb5bc45206f11ac72a5c67e4dd85d3508969c": "d7bf08e6602a741a0d3ca2e65907bb5f32def1b31a11e0c87b0a7d44545fcb10",
-    "ee118959fde49647dc70271ebb0da17abd5401a708fc81a1df1c966ee4cfc981": "56cc29cee9e859a5314952b8184da882e2482d7bc17234b4ca333bfffe5f74f3",
-    "9d4560f6f65aa5f6ef044e55338a2f2d3506598910092c4dbb366e391418e643": "997b0081a9cb967261b9554336e8edda0019827a98334da2cd3841bfb09c1bca",
-    "1efd16e74ec7d800658b8d1b3d1b48b022c7c182eb62c6e9a9e3eb52c462c6b3": "23f08458907bbe924afada3c2a9b4d82e46b4190ffa0a45d8a35099109f24d4a",
-    "d291c8b32c41057fe82a163ece7afdc0f4f5942fddd267d2335a81eec15a66da": "6ed701cfedb16ebd91b2d185383115c6f9ce12f2f9c744d7d605be0002109362",
-    "f6b93ba667569fb8eb972a72ba167cfe8e5b95aced82275230b2ec0bb4b14df8": "8efb3a60255de6db1c77dcdaec905d1045a88e70dddd53d524fc4cb7d1a609d7",
-    "6234cd04c10e63ac273fe605827c6e79846a53bfc2baeca991b18f3761db024f": "909033570f5545191e17d1c5ec80f6e822c0ed7f5af9838ee96c0b1781273317",
-    "c5c33aad70b000e20ee5f8e908488ec373c30c587f4257d7fc7ad2754d85a72d": "1f498bac4b23bacc32684c7a2f3abeca22d55509ecfa6853e1d428c0443218c2",
-    "04daa54c8b239dd2faec115346ab3e406f9052c0a42a1238ab58a336bb5fbbab": "f72b71f2cf7221d17e8e7dcb23ba1aebadee8813fb843860fa6894b9c658269c",
-    "76724cdcc40834408c982e0556194dba735745f7b0eded79b07a536ea29bb91b": "d5aa5e4ae9fc046931742f900b38d9c7be0c904a30b68f542479aff13237e6a0",
-    "8c5138c6377ff04416270f499fe78e16ec966e66900b4f028f6941079343829a": "03c3ee4bc24a67660cf377bb85ef4ee4c4723f1d2d99b4caf7886b005d4d9954",
-    "c80bf41727f41fd80e0c30eaceec835d38758f4e41e8ac3656e4bf3c35447498": "572878043beff72a7ae455785619593dac4a462771c18335de2a49a010efbc47",
-    "531260d1367969a7913524ac46f75cba63cb840780dc656e9a3c580f15dab1ba": "2181cc570872136d026dfc526621b9ec092bfb2effe888fba88a6c52f8965430",
-    "5cba0888bbcf631426b639b21ca1eb726ebc598eb2feb13474eceb2f97c8bd62": "f6e2d4fb073bdf38cd18c5437c5cc814130a9d9529a949f14c492d3231b6ec6a",
-    "249d1785c6866cd9b73ef1ea5ee4195c11a3c3ba92494343760e763fff122d40": "f6e2d4fb073bdf38cd18c5437c5cc814130a9d9529a949f14c492d3231b6ec6a",
-    "3a49b513ddebeb5f1b7208ef037d9df2abaee48b9574d91204f38cd2fb8704e2": "756a6524cdb2d4eaad13228bd69d6266ffbb77c78e7f3cfde29e2667f38d3a2d",
-    "b076c46b5d9b4e2bf0b59bb92f39a319ba61e5b3475aa77ce508e64aa9541575": "8d2efba45f136abdd6d9548ca3be7df0542bb39e5c0aadba883e191d1c54712b",
-    "0ff30f5d3e9bec2f1e598ef550aa756653e881064a14934bbb2deb7c09b83441": "48e6d088c751a0bd26be61e1279c16d39b810de6b18c91ac178b4bab87f0ffd4",
-    "7dddae73a80907bb2f4560eaf72ceedd065f2f615256ab537eeacbd790f7a05f": "a740a8741ca6c59b0e0f1d2e5037677b8fbd7b0c34ee4f7791be025d904170cc",
-    "a18c624c73f837f01ce189f40090ff0c064dc68dfa726ecc4aca6665d46331a4": "c2c358e9dd15de84331652b848b7ad410ef3f0f8a06a312065349f6c58991966",
-    "fd601c231a25cf899477f88d7585406119fd138ed64e9da1913e0cda70f9dd3a": "7ca26aafbfe189a20d2fed657ddcca8aa31581ee6838b90289c4faa4dd23fef8",
-    "083ce048149966cfe211dfc88ad50cf83bd6309a22e7817f1aac0a972634a8a7": "78a69c6fdc7b95f502f14d3c826b21528318ef248796d5a41478096973dd1ad6",
-    "abd36d9edb9f3e787308a3f263d1e301360b80ae2b2e0eaf341f4e3685fa70f7": "374c0fd6e94e0cec99de6089e5a6409dc4816b0f9427363c44b8985f60481f35",
-    "7ac407e04698b5541411ac9ce3dbdf1e7de112e3a090894ae1469d31a058ccd1": "434f4d14c1eb231306b51aaa160c021b63670ac6ca67fb8e403f4500983dd1e4",
-    "4ada0ba5227f8c1e9737d025dfeb36c81c8dfbea4898c6e784434f048f5d513c": "f7d7736a8f77a494064203eda8d618bb0cfbe19668065fa083825ecdc1eda540",
-    "2941cc17f83c2dafdaac06447a40dc4842f6f6c84637eb45345562bb686fdbc3": "cf3b763a62724306dca2a00ed53a7c0a19074286e40b8f0b96544ccbab4aaae2",
-    "bf40392d2dc7da13d7a14c2408cf0738585e574968630ada8d2a53bb892148c0": "b954bc4acaad1bfa43689f654027227c6cd416e797fbf7ddbd2a38864d857a5e",
-    "196ba51dc6297cea4a791253a6accfb23ff333db0320fb4fde1fb7e2f628fe75": "ea4bdbc1419b6c7aa4919f1276fcb3eb6fd9a316e52e177fa519b1cbe9fbb3de",
-    "07947665e58f2c5f608cb2d61041957c9900a2bca66b76ea2b3e535102b531cb": "a1fb4e703a9ef1fa4936801721ff285a97ac85330856674412e054892afe6972",
-    "0447a608b0327060df1e4547cb35ddfb657c25cddd0e30e45b16b01861b79bc4": "d1913a47aec9a99a549e8d075b5118abcabd8e8599d6fbbdb67785a5c31d9b03",
-    "f02361a6f605b192d7de8c1eeef059434c77f135b5381f301530f8b0580b3a3e": "5119e090c80757fec3c9f1dca46e3481688fed2fea905db0af7994857abb92a6",
-    "06c86870ce966a9f790dea92f6867803625c990e30a5cf3cc5389382e5b29824": "03b0bd366e8184f8d871c3a7c7cc26c73c25b54ff54c64b28b10b898242cdc8a",
-    "c1a8c38de902dd1df2981ad2283da6c5c30f688b08cd3a6ee469c5bd9dedcb01": "2ec1d83738358cd8610d8d7a699891f1e5d7dd9bdf6f82ae70d048bc13f7f11f",
-    "db9f88c413c428ffc06bbbfd0fad941bb22e61cbc91df66c1ba5dbd042e93ae3": "2c2ae095d55ddbc0487f97a5e8db5ecd4b2f1538cd67e774b461d85c4b96a216",
-    "bb4f332ffa027fa030c3cdf98e7470a288140afdaa0e83d83b062db008c86812": "cf1881df6f1696c2e59b47fde80838e66a1dfad4f0e993fd686186333456b55d",
-    "886f574366984d340a2215ab5ae1983fe4c6bf0f0e2af656a4725414c114edec": "f1294f35f19846cd012506eadcc13ecda95eb7ddc6c661bc1b9402c4b00eb703",
-    "c029836f84a430f0379582ebc21c608a7e88ffff08bfcf2c314fb7c9934a3be8": "f0e6a61a0b0037aa12879a3ba580a7b84ef77cd5a8a39f1832589d6390b7fa66",
-    "ea6e683cd089bc5c027c159b5d338ec6f946e67b7cfba82a15080e066291712b": "461b2e3622293c303571880413edf2e26b35f5d191b30a32e7eea20da00613d2",
-    "dc761a887aa6cb6a65e45abb1e6e8c44c10be54cfa7a2786b7e6d4fa1ff50a31": "29d9c129c3e755f6bd3f321ea47f6dd67bc9023b6bca2a8018a80be2adb6c957",
-    "3b8dec7dbb7b718dd727903ef521e6b519cddb12868b3212aba7f5c940c0bbf5": "4baabeaad579e9201bfd7bc4dd8ba8392ce01ef09e8067c740adc882fdcba548",
-    "8f2ccb383557c7d98945e0f0824f78940b22f1bdb21af0a055303d5be31c8474": "d0c9e369bee256f4b0182a503babb685ee7b00419c985fb423a47bfb0eb89f56",
-    "e23397ee20dbe830cdf81b83a23633551b5cdc433c225e7e8ea7163a052c67f1": "de8736cc048486e16dcd174d8f5f0bc3e19aa4f0b0c26a19572b4cfafa5b31ca",
-    "b05193a2568cce567074c3c8e78fa4e822c627ac42f85d6ccda430bf3a30dc00": "16d5164c6ff6bf7201a90e9ec406fe9d122c9894cda28854a05e68ff1f2e804c",
-    "305bf59e098d3d08c90af0436ee6e21705662419e9d5152a4b11e80275cf051d": "6bfc25cc7df52b4fabc33e36962aed9620b8f61ad7bbab543996d0575e12c832",
-    "b2a391ae19bb65ef90bfb6a78fcaece1c2a8099e7814373bc19ce95ec54bc62f": "ac2151d8aa26b5784551edad3b8ffdaf126a08a8f4ae57db2fc94e01b5443860",
-    "64a5b67b01286e3052bae5698468ee5d95a5025952ad3fd424fd6d6c46f71e40": "714bc174ac5066ca0a4a710f503d76ce0254e2c8d1e313abf90171be0ff5975e",
-    "13318b0c637272965f6b891dbefca6a5c3b913711818c112ce9c3768cd34f9a5": "88367dd16bfd18ba5595a82d9076f8405807ea4df66c0d282de850391349986a",
-    "165cc6f8db72aeee16f9336b0f3abd6c6cbb3f29d22bc03906f45e87f6e8fd19": "2612d391c1eb9a05beb967f1f2adaf215a544bd5e2d88d2a13c531e56af493a6",
-    "412f9b3f64294c6337d7be6680037813efaa066e02ba1704a0be0ccd5194fc36": "7d4a25031f5a15141275e08712537464836bbe2cc81512cadfa828d619cbba4a",
-    "5f3cccee7b06941609fb55be6396dbd9a3d9c94e5346e91a6ad8ba1c04834b80": "a498b30af4f790314c211c4e6a9a4d8c37015ec9102a6496406cd49b85d37502",
     "be4b08c15fb586cae8972bb1f28da0c08054abbafbb91c67ffaa04027dce7d44": "de7d5e6247fb643608b4f5ef96726ec0c478e1499bcf1f650fa4cf118063dad0",
     "5b1d1063bf62836cedfed54c6af4c3ecb6af92d99b6012c8bf280d93e129b4fc": "179cf283f9f50c9bbf5b86380349d36adf78f5f47d09f939e7a1bf190e8641f4",
     "0cec8e0c1dbec4a4cad36144b3ba9a9a8bb8892f64c4ffe3c3357cbf83db2e59": "9c27727c109abd005defbcac1ab6f1a69a3f858144024969816b65c00f89ed18",
@@ -222,12 +226,26 @@ def get_hash(text):
 # WORKSPACE DATA RENDERER (JSON → HTML) — 빌드 스크립트 없이 서버에서 직접 렌더링
 # ═══════════════════════════════════════════════════════════
 def _load_workspace_data():
-    """workspace.json을 읽어 각 섹션의 HTML을 렌더링하여 반환"""
-    ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
-    if not os.path.exists(ws_path):
-        return {}
-    with open(ws_path, 'r', encoding='utf-8') as f:
-        ws = json.load(f)
+    """workspace.json(또는 Supabase)을 읽어 각 섹션의 HTML을 렌더링하여 반환"""
+    ws = None
+    
+    # 1. Supabase 실시간 로드 (오프라인 환경이므로 주석 처리하여 로컬 훼손 방지)
+    # if supabase_client:
+    #     try:
+    #         res = supabase_client.table('workspace_data').select('payload').eq('id', 'latest').execute()
+    #         if res.data and len(res.data) > 0:
+    #             ws = res.data[0]['payload']
+    #             print("✅ Supabase에서 workspace_data(latest)를 실시간 로드했습니다.")
+    #     except Exception as e:
+    #         print(f"⚠️ Supabase workspace_data 로드 실패: {e}. 로컬 파일로 Fallback합니다.")
+            
+    # 2. 로컬 파일 로드
+    if not ws:
+        ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+        if not os.path.exists(ws_path):
+            return {}
+        with open(ws_path, 'r', encoding='utf-8') as f:
+            ws = json.load(f)
 
     today = datetime.datetime.now()
     # 달력 기반 주차 계산 (일요일 시작, 사용자 기준)
@@ -248,63 +266,168 @@ def _load_workspace_data():
             dh += '<div style="height:1px; background:var(--border); margin:8px 0;"></div>'
     dh += '</div></div>'
 
-    # Projects HTML
-    ph = '<div class="grid-2"><div><div class="card"><div class="card-header"><div class="card-title">본부별 주요 프로젝트</div></div>'
+    import re
+    # Projects HTML (Advanced UI)
+    ph = '<div class="grid-2">'
     depts = [
         ('\u25a0 디자인 본부', ws.get('projects', {}).get('design_dept', [])),
         ('\u25a0 도시개발 & 재생 본부', ws.get('projects', {}).get('urban_dev_dept', [])),
         ('\u25a0 도시계획 본부', ws.get('projects', {}).get('urban_plan_dept', []))
     ]
-    for title, items in depts:
-        changed = [it for it in items if it.get('highlight', False)]
-        if not changed:
+    for dept_idx, (title, items) in enumerate(depts):
+        if not items:
             continue
-        ph += f'<h3 style="font-size:16px; margin:16px 0 8px; border-bottom:1px solid var(--border); padding-bottom:4px;">{title}</h3>'
-        ph += '<table class="card-table"><tr><th>프로젝트</th><th>현황</th></tr>'
+        ph += f'<div class="card"><div class="card-header"><div class="card-title">{title}</div></div>'
+        changed = [it for it in items if it.get('highlight', False)]
+        unchanged = [it for it in items if not it.get('highlight', False)]
+        
+        def render_project_item(it, is_hidden=False):
+            disp = 'display:none;' if is_hidden else 'display:block;'
+            cls = 'proj-hidden-row' if is_hidden else ''
+            hl = 'border-left: 3px solid #ff4444; background: #fffcfc;' if it.get('highlight') else 'border-left: 3px solid #e0e0e0;'
+            
+            # Extract dates and keywords for badges
+            status = it.get("status", "")
+            badges = []
+            date_matches = re.findall(r'(\d{1,2}/\d{1,2}\([월화수목금토일]\))', status)
+            for dm in date_matches:
+                badges.append(f'<span class="chip red">{dm}</span>')
+                status = status.replace(dm, '')
+            
+            for kw in ['심의', '총회', '설명회', '인가', '접수', '자문']:
+                if kw in status:
+                    badges.append(f'<span class="chip blue">{kw}</span>')
+                    
+            status_clean = status.strip(' ;').replace(';', '<br>• ').strip()
+            if status_clean.startswith('• '):
+                status_clean = status_clean[2:]
+            
+            badge_html = f'<div style="margin-bottom: 4px;">{" ".join(badges)}</div>' if badges else ''
+            status_html = f'<div style="font-size: 13px; color: #555; line-height: 1.5;">• {status_clean}</div>' if status_clean else ''
+            
+            return f'<div class="{cls}" style="{disp} padding: 12px; margin-bottom: 8px; {hl} border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">' \
+                   f'<div style="font-weight: 700; margin-bottom: 4px; font-size: 15px;">{it["name"]}</div>' \
+                   f'{badge_html}{status_html}</div>'
+                   
         for it in changed:
-            ph += f'<tr><td><span class="highlight">{it["name"]}</span></td><td>{it["status"]}</td></tr>'
-        ph += '</table>'
-    ph += '</div></div>'
+            ph += render_project_item(it, False)
+        for it in unchanged:
+            ph += render_project_item(it, True)
+            
+        if unchanged:
+            ph += f'<button onclick="toggleHiddenRows(this)" style="background:none; border:none; color:#0066cc; font-size:13px; cursor:pointer; padding:8px 0; width:100%; text-align:center;">▸ 전체 {len(items)}개 프로젝트 보기</button>'
+        ph += '</div>'
+    ph += '</div>'
 
     # Bidding table
-    ph += '<div><div class="card"><div class="card-header"><div class="card-title">입찰/수주 전선 (전략기획)</div><span class="chip red">총력전</span></div>'
-    ph += '<table class="card-table"><tr><th>프로젝트</th><th>일정</th><th>당사 지위</th></tr>'
-    for it in ws.get('projects', {}).get('bidding', []):
+    bh = '<div class="card" style="max-width:800px; margin:0 auto;"><div class="card-header"><div class="card-title">입찰/수주 전선 (전략기획)</div><span class="chip red">총력전</span></div>'
+    bh += '<table class="card-table"><tr><th>프로젝트</th><th>일정</th><th>당사 지위</th></tr>'
+    for it in ws.get('projects', {}).get('strategy_bids', []):
         hl = ' class="highlight"' if it.get('highlight') else ''
-        ph += f'<tr><td><span{hl}>{it["name"]}</span></td><td>{it.get("schedule","")}</td><td>{it.get("status","")}</td></tr>'
-    ph += '</table></div></div></div>'
+        bh += f'<tr><td><span{hl}>{it["name"]}</span></td><td>{it.get("date","")}</td><td>{it.get("status","")}</td></tr>'
+    bh += '</table></div>'
 
-    # Adjacent + Crawling
+    # Adjacent + Crawling HTML
+    ah = '<div class="grid-2">'
     adj_html = ''
-    for sect in ws.get('adjacent', []):
-        adj_html += f'<div style="margin-bottom:12px;"><div style="font-weight:700; margin-bottom:4px;">{sect["title"]}</div><ul>'
+    for sect in ws.get('projects', {}).get('adjacent_areas', []):
+        adj_html += f'<div style="margin-bottom:12px;"><div style="font-weight:700; margin-bottom:4px; color:#0066cc;">{sect.get("region", "")}</div><ul style="padding-left:20px; font-size:14px; line-height:1.6;">'
         for item in sect.get('items', []):
             adj_html += f'<li>{item}</li>'
         adj_html += '</ul></div>'
 
-    crawl_html = '<table class="card-table"><tr><th>구역</th><th>상태</th><th>변동 내역</th></tr>'
-    for it in ws.get('crawling', []):
-        crawl_html += f'<tr><td><strong>{it["name"]}</strong></td><td>{it.get("status","")}</td><td>{it.get("change","")}</td></tr>'
+    crawl_html = '<table class="card-table" style="font-size:14px;"><tr><th>구역</th><th>상태</th><th>변동 내역</th></tr>'
+    for it in ws.get('projects', {}).get('api_crawling', []):
+        crawl_html += f'<tr><td><strong>{it.get("name","")}</strong></td><td>{it.get("status","")}</td><td>{it.get("desc","")}</td></tr>'
     crawl_html += '</table>'
 
-    ph += f'<div><div class="card"><div class="card-header"><div class="card-title">인접지 개발 동향</div><span class="chip">완벽 복원</span></div>{adj_html}</div>'
-    ph += f'<div class="card"><div class="card-header"><div class="card-title">정보몽땅 자동 크롤링 (API)</div><span class="chip blue">실시간 연동</span></div>{crawl_html}</div></div>'
+    ah += f'<div class="card"><div class="card-header"><div class="card-title">인접지 개발 동향</div><span class="chip">완벽 복원</span></div>{adj_html}</div>'
+    ah += f'<div class="card"><div class="card-header"><div class="card-title">정보몽땅 자동 크롤링 (API)</div><span class="chip blue">실시간 연동</span></div>{crawl_html}</div>'
+    ah += '</div>'
 
-    # Calendar HTML
-    ch = f'<div class="card" style="max-width:800px; margin:0 auto;"><div class="card-header"><div class="card-title"><span class="dynamic-week-label">{week_str}</span> 주요 일정</div><button class="chip">캘린더 연동</button></div>'
+    # Calendar HTML (Snap Scroll View)
+    ch = f'''
+    <style>
+        .calendar-snap-container {{
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 16px;
+            padding: 16px 4px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }}
+        .calendar-snap-container::-webkit-scrollbar {{
+            display: none;
+        }}
+        .calendar-snap-card {{
+            flex: 0 0 calc(50% - 8px);
+            min-width: 260px;
+            scroll-snap-align: start;
+            background: var(--surface-2);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }}
+        .cal-nav-btn {{
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }}
+        .cal-nav-btn:hover {{ background: rgba(0, 102, 204, 0.1); }}
+        .cal-event-tag {{
+            display: inline-block;
+            background: rgba(0, 102, 204, 0.1);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }}
+        .cal-attendee {{
+            display: inline-block;
+            background: var(--surface-1);
+            border: 1px solid var(--border);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }}
+    </style>
+    <div class="card" style="margin: 0 auto; overflow: hidden; max-width: 1200px;">
+        <div class="card-header" style="justify-content: space-between;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <button class="cal-nav-btn" onclick="document.getElementById('cal-scroll').scrollBy({{left:-300, behavior:'smooth'}})">◀ 이전</button>
+                <div class="card-title" style="margin:0;"><span class="dynamic-week-label">{week_str}</span> 주요 일정</div>
+                <button class="cal-nav-btn" onclick="document.getElementById('cal-scroll').scrollBy({{left:300, behavior:'smooth'}})">다음 ▶</button>
+            </div>
+            <button class="chip">캘린더 연동</button>
+        </div>
+        <div class="calendar-snap-container" id="cal-scroll">
+    '''
     for day in ws.get('calendar', []):
-        ch += f'<div class="day-block"><div class="day-header"><div class="day-date">{day["date"]}</div><div class="day-weekday">{day.get("weekday","")}</div></div>'
+        ch += f'<div class="calendar-snap-card"><div style="font-weight:700; font-size:18px; margin-bottom:12px; border-bottom:2px solid var(--border); padding-bottom:8px;">{day["date"]} <span style="font-size:14px; font-weight:400; color:var(--text-secondary);">{day.get("weekday","")}</span></div><div style="display:flex; flex-direction:column; gap:12px;">'
+        if not day.get('events'):
+            ch += '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:20px 0;">일정 없음</div>'
         for ev in day.get('events', []):
-            imp = ' important' if ev.get('important') else ''
-            ch += f'<div class="event-card{imp}">'
+            imp_border = 'border-left: 3px solid var(--primary);' if ev.get('important') else 'border-left: 3px solid var(--border);'
+            ch += f'<div style="background:var(--surface-1); padding:10px; border-radius:6px; {imp_border}">'
+            ch += f'<div class="cal-event-tag"># {ev["name"]}</div>'
             if ev.get('time'):
-                ch += f'<div class="event-time">{ev["time"]}</div>'
-            ch += f'<div class="event-name">{ev["name"]}</div>'
+                ch += f'<div style="font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text);">{ev["time"]}</div>'
             if ev.get('note'):
-                ch += f'<div class="event-note">{ev["note"]}</div>'
+                ch += f'<div style="font-size:14px; color:var(--text-secondary); line-height:1.4;">{ev["note"]}</div>'
+            ch += '<div class="cal-attendee">@담당자</div>'
             ch += '</div>'
-        ch += '</div>'
-    ch += '</div>'
+        ch += '</div></div>'
+    ch += '</div></div>'
 
     # Laws HTML
     lh = ''
@@ -326,6 +449,8 @@ def _load_workspace_data():
         'updated_at': ws.get('updated_at', today.strftime('%Y.%m.%d %H:%M')),
         'dashboard_html': dh,
         'projects_html': ph,
+        'bidding_html': bh,
+        'adjacent_html': ah,
         'calendar_html': ch,
         'laws_html': lh,
         'weekly_report_file': weekly_report_file,
@@ -355,7 +480,15 @@ def serve_edu(filename='index.html'):
 
 @app.route('/')
 def serve_journal():
-    return render_template('journal.html', active_tab='journal')
+    import user_db
+    dept_updates = user_db.get_department_updates(limit=20)
+    return render_template('journal.html', active_tab='journal', dept_updates=dept_updates)
+
+@app.route('/register')
+def serve_register():
+    if session.get('logged_in'):
+        return redirect('/')
+    return render_template('register.html')
 
 @app.route('/workspace')
 def serve_workspace():
@@ -388,6 +521,7 @@ def search_api():
 
     results = []
     q_lower = q.lower()
+    q_enc = q  # 원본 검색어 (URL 파라미터용)
 
     # 1) workspace.json 검색
     ws = _load_workspace_data()
@@ -403,7 +537,7 @@ def search_api():
                     'type': '프로젝트',
                     'title': name,
                     'snippet': status[:80],
-                    'url': '/workspace'
+                    'url': f'/workspace?highlight={q_enc}'
                 })
 
     # 대시보드 검색
@@ -413,7 +547,7 @@ def search_api():
                 'type': '현장 동향',
                 'title': item['name'],
                 'snippet': item['content'][:80],
-                'url': '/workspace'
+                'url': f'/workspace?highlight={q_enc}'
             })
 
     for item in raw.get('dashboard', {}).get('policy_updates', []):
@@ -422,7 +556,7 @@ def search_api():
                 'type': '법규/정책',
                 'title': item['title'],
                 'snippet': item['desc'][:80],
-                'url': '/workspace'
+                'url': f'/workspace?highlight={q_enc}'
             })
 
     # 일정 검색
@@ -433,27 +567,22 @@ def search_api():
                     'type': '일정',
                     'title': ev['name'],
                     'snippet': f"{day['date']} {ev.get('note','')[:60]}",
-                    'url': '/workspace'
+                    'url': f'/workspace?highlight={q_enc}'
                 })
 
-    # 2) 기사 검색
-    articles_path = os.path.join(os.path.dirname(__file__), 'data', 'daily_articles.json')
-    if os.path.exists(articles_path):
+    # 2) 기사 검색 (Supabase DB 연동으로 개편)
+    if supabase_client:
         try:
-            with open(articles_path, 'r', encoding='utf-8') as f:
-                articles = json.load(f)
-            for art in articles:
-                title = art.get('title', '')
-                excerpt = art.get('excerpt', '')
-                if q_lower in title.lower() or q_lower in excerpt.lower():
-                    results.append({
-                        'type': '기사',
-                        'title': title,
-                        'snippet': excerpt[:80],
-                        'url': '/'
-                    })
-        except Exception:
-            pass
+            res = supabase_client.table('articles').select('title, excerpt').or_(f"title.ilike.%{q}%,excerpt.ilike.%{q}%").limit(20).execute()
+            for art in res.data:
+                results.append({
+                    'type': '기사',
+                    'title': art.get('title', ''),
+                    'snippet': art.get('excerpt', '')[:80],
+                    'url': f'/journal?highlight={q_enc}'
+                })
+        except Exception as e:
+            print(f"Supabase search error: {e}")
 
     # 중복 제거 및 제한
     seen = set()
@@ -466,6 +595,36 @@ def search_api():
     results = unique[:20]  # 최대 20개
 
     return jsonify({'results': results})
+
+@app.route('/api/register', methods=['POST'])
+def api_register_invite():
+    data = request.get_json()
+    invite_code = data.get('invite_code', '').strip()
+    name = data.get('name', '').strip()
+    password = data.get('password', '').strip()
+    department = data.get('department', '').strip()
+    position = data.get('position', '').strip()
+    employee_id = data.get('employee_id', '').strip()
+
+    if not invite_code or not name or not password or not department or not position or not employee_id:
+        return jsonify({"success": False, "message": "모든 필드를 입력해주세요."}), 400
+
+    if invite_code != INVITE_CODE:
+        return jsonify({"success": False, "message": "가입 코드가 올바르지 않습니다."}), 400
+
+    if len(password) < 6:
+        return jsonify({"success": False, "message": "비밀번호는 6자 이상이어야 합니다."}), 400
+
+    name_hash = get_hash(name)
+    password_hash = get_hash(password)
+
+    # 단일 진실 공급원(SSOT) SQLite 검증 (1인용)
+    from user_db import register_user
+    success = register_user(employee_id, password, name, department, position)
+    if success:
+        return jsonify({"success": True, "message": "가입 성공"})
+    else:
+        return jsonify({"success": False, "message": "이미 가입된 실명이거나 오류가 발생했습니다."}), 400
 
 @app.route('/api/login', methods=['POST'])
 def login():
@@ -485,50 +644,29 @@ def login():
     name_hash = get_hash(name)
     password_hash = get_hash(password)
     
-    # 1. Supabase 데이터베이스 검증
-    headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
-    try:
-        response = requests.get(f"{SUPABASE_URL}/rest/v1/user_credentials?username_hash=eq.{name_hash}", headers=headers)
-        if response.status_code == 200:
-            db_data = response.json()
-            if db_data and len(db_data) > 0:
-                if db_data[0]['password_hash'] == password_hash:
-                    _clear_login_attempts(client_ip)
-                    session['logged_in'] = True
-                    session['user_name'] = name
-                    session.permanent = True
-                    is_master = (name == '김중일')
-                    session['is_master'] = is_master
-                    return jsonify({"success": True, "name": name, "isMaster": is_master})
-                else:
-                    _record_failed_login(client_ip)
-                    return jsonify({"success": False, "message": "비밀번호가 일치하지 않습니다."}), 401
-    except Exception as e:
-        print(f"Supabase error: {e}")
-
-    # 2. user_accounts 테이블 검증 (신규 회원 관리 시스템)
-    user_account = check_user_login(name, password)
-    if user_account:
-        _clear_login_attempts(client_ip)
-        session['logged_in'] = True
-        session['user_name'] = user_account['display_name']
-        session.permanent = True
-        is_master = (user_account['display_name'] == '김중일')
-        session['is_master'] = is_master
-        return jsonify({"success": True, "name": user_account['display_name'], "isMaster": is_master})
-
-    # 3. 하드코딩 명단으로 검증 (레거시)
-    if name_hash in ALLOWED_USERS_HASH and ALLOWED_USERS_HASH[name_hash] == password_hash:
+    auth_success = False
+    department = '미지정본부'
+    
+    # 1. 단일 진실 공급원(SSOT) SQLite 검증 (1인용)
+    import user_db
+    user = user_db.check_user_login(name, password)
+    
+    if user:
+        auth_success = True
+        department = user.get('department', '미지정본부')
+            
+    if auth_success:
         _clear_login_attempts(client_ip)
         session['logged_in'] = True
         session['user_name'] = name
+        session['department'] = department
         session.permanent = True
         is_master = (name == '김중일')
         session['is_master'] = is_master
-        return jsonify({"success": True, "name": name, "isMaster": is_master})
-        
-    _record_failed_login(client_ip)
-    return jsonify({"success": False, "message": "이름 또는 비밀번호가 일치하지 않습니다."}), 401
+        return jsonify({"success": True, "name": name, "department": department, "isMaster": is_master})
+    else:
+        _record_failed_login(client_ip)
+        return jsonify({"success": False, "message": "비밀번호가 일치하지 않거나 등록되지 않은 사용자입니다."}), 401
 
 @app.route('/api/change_password', methods=['POST'])
 def change_password():
@@ -550,60 +688,19 @@ def change_password():
     current_password_hash = get_hash(current_password)
     new_password_hash = get_hash(new_password)
 
-    # 기존 비밀번호 일치 여부 확인 (Supabase -> user_accounts -> 하드코딩 순)
-    is_valid = False
-    is_user_account = False  # user_accounts 테이블 사용자 여부
-    user_account_id = None
-    headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}
-    try:
-        response = requests.get(f"{SUPABASE_URL}/rest/v1/user_credentials?username_hash=eq.{name_hash}", headers=headers)
-        if response.status_code == 200 and response.json():
-            if response.json()[0]['password_hash'] == current_password_hash:
-                is_valid = True
-    except Exception as e:
-        print(f"Supabase password check error: {e}")
-
-    # user_accounts 테이블 검증 (display_name은 세션에 저장된 실명)
-    if not is_valid:
-        from user_db import verify_password_by_display_name, update_password as ua_update_password
-        ua_user = verify_password_by_display_name(name, current_password)
-        if ua_user:
-            is_valid = True
-            is_user_account = True
-            user_account_id = ua_user['id']
-        else:
-            if name_hash in ALLOWED_USERS_HASH and ALLOWED_USERS_HASH[name_hash] == current_password_hash:
-                is_valid = True
-
-    if not is_valid:
+    # 단일 진실 공급원(SSOT) SQLite 검증 및 업데이트
+    import user_db
+    user = user_db.verify_password_by_display_name(name, current_password)
+    
+    if not user:
         return jsonify({"success": False, "message": "현재 비밀번호가 일치하지 않습니다."}), 401
 
-    # user_accounts 사용자는 해당 테이블에 직접 업데이트
-    if is_user_account and user_account_id:
-        from user_db import update_password as ua_update_pw
-        ua_update_pw(user_account_id, new_password)
-        return jsonify({"success": True, "message": "비밀번호가 변경되었습니다."})
-
-    # 새 비밀번호를 Supabase에 Upsert (저장/업데이트)
-    payload = {
-        "username_hash": name_hash,
-        "password_hash": new_password_hash
-    }
-    upsert_headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
-    }
-    
-    try:
-        upsert_res = requests.post(f"{SUPABASE_URL}/rest/v1/user_credentials", json=payload, headers=upsert_headers)
-        if upsert_res.status_code in [200, 201]:
-            return jsonify({"success": True, "message": "비밀번호가 성공적으로 변경되었습니다."})
-        else:
-            return jsonify({"success": False, "message": "DB 저장 실패"}), 500
-    except Exception as e:
-        return jsonify({"success": False, "message": f"서버 오류: {e}"}), 500
+    # 새 비밀번호를 SQLite에 업데이트
+    success = user_db.update_password(user['id'], new_password)
+    if success:
+        return jsonify({"success": True, "message": "비밀번호가 성공적으로 변경되었습니다."})
+    else:
+        return jsonify({"success": False, "message": "비밀번호 변경 실패"}), 500
 
 @app.route('/api/logout', methods=['POST'])
 def logout():
@@ -612,6 +709,14 @@ def logout():
     session.pop('is_master', None)
     session.clear()
     return jsonify({"success": True})
+
+@app.route('/logout', methods=['GET'])
+def logout_redirect():
+    session.pop('logged_in', None)
+    session.pop('user_name', None)
+    session.pop('is_master', None)
+    session.clear()
+    return redirect('/')
 
 
 
@@ -703,16 +808,32 @@ def check_session():
 @app.route('/api/analects/today', methods=['GET'])
 def get_today_analects():
     try:
-        with open('analects.json', 'r', encoding='utf-8') as f:
-            analects_list = json.load(f)
+        from db.supabase_client import get_supabase_client
+        supabase = get_supabase_client()
+        # 오늘 날짜를 시드로 사용하여 매일 자정마다 변경되도록 함
+        today_idx = datetime.date.today().toordinal()
         
-        # 오늘 날짜를 기준으로 인덱스 계산 (매일 자정 변경)
-        today = datetime.date.today()
-        day_index = today.toordinal() % len(analects_list)
+        response = supabase.table('analects').select('*').order('id', desc=False).execute()
+        data = response.data
+        if not data:
+            return jsonify({"hanja": "DB 연결 오류", "korean": "데이터가 없습니다.", "characters": []})
         
-        return jsonify(analects_list[day_index])
+        analect = data[today_idx % len(data)]
+        return jsonify(analect)
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        print(f"Analects fetch error: {e}")
+        return jsonify({"hanja": "溫故知新", "korean": "옛것을 익히고 새것을 안다 (DB연결 대기중)", "characters": []})
+
+@app.route('/api/articles', methods=['GET'])
+def get_articles():
+    try:
+        from db.supabase_client import get_supabase_client
+        supabase = get_supabase_client()
+        response = supabase.table('articles').select('*').order('created_at', desc=True).limit(100).execute()
+        return jsonify(response.data)
+    except Exception as e:
+        print(f"Articles fetch error: {e}")
+        return jsonify([])
 
 @app.route('/api/feedback', methods=['POST'])
 def submit_feedback():
@@ -720,7 +841,7 @@ def submit_feedback():
         return jsonify({"success": False, "message": "Unauthorized"}), 401
     
     data = request.json
-    project_name = data.get('project_name', '')
+    project_name = data.get('project_name', data.get('feedback_type', ''))
     content = data.get('content', '')
     is_anonymous = data.get('is_anonymous', False)
     
@@ -729,37 +850,16 @@ def submit_feedback():
         
     author = "익명" if is_anonymous else session.get('user_name', 'Unknown')
     
-    feedback_entry = {
-        "id": hashlib.md5(f"{datetime.datetime.now().isoformat()}{author}".encode()).hexdigest()[:8],
-        "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "author": author,
-        "project_name": project_name,
-        "content": content
-    }
-    
-    # ADD-07 FIX: 파일 잠금으로 동시 접속 시 Race Condition 방지
-    import fcntl
-    feedback_path = os.path.join(os.path.dirname(__file__), 'feedback_db.json')
     try:
-        # 파일이 없으면 빈 배열로 생성
-        if not os.path.exists(feedback_path):
-            with open(feedback_path, 'w', encoding='utf-8') as f:
-                json.dump([], f)
-        
-        with open(feedback_path, 'r+', encoding='utf-8') as f:
-            fcntl.flock(f, fcntl.LOCK_EX)  # 배타적 잠금
-            try:
-                feedback_list = json.load(f)
-            except json.JSONDecodeError:
-                feedback_list = []
-            
-            feedback_list.append(feedback_entry)
-            f.seek(0)
-            f.truncate()
-            json.dump(feedback_list, f, ensure_ascii=False, indent=4)
-            fcntl.flock(f, fcntl.LOCK_UN)  # 잠금 해제
-            
-        return jsonify({"success": True, "message": "Feedback safely delivered."})
+        from db.supabase_client import get_supabase_client
+        supabase = get_supabase_client()
+        feedback_entry = {
+            "author": author,
+            "project_name": project_name,
+            "content": content
+        }
+        supabase.table('feedbacks').insert(feedback_entry).execute()
+        return jsonify({"success": True, "message": "Feedback safely delivered to Supabase."})
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -769,10 +869,10 @@ def get_feedbacks():
         return jsonify({"success": False, "message": "Unauthorized"}), 401
         
     try:
-        if os.path.exists('feedback_db.json'):
-            with open('feedback_db.json', 'r', encoding='utf-8') as f:
-                return jsonify(json.load(f))
-        return jsonify([])
+        from db.supabase_client import get_supabase_client
+        supabase = get_supabase_client()
+        response = supabase.table('feedbacks').select('*').order('created_at', desc=True).execute()
+        return jsonify(response.data)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -784,11 +884,23 @@ UPLOAD_DIR = os.path.join(os.path.dirname(__file__), 'reports', 'weekly', 'uploa
 MANIFEST_FILE = os.path.join(UPLOAD_DIR, 'manifest.json')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'heic', 'pdf'}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+gcs_bucket = os.environ.get('GCS_BUCKET_NAME', 'jinyang-hub-documents')
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def load_manifest():
+    if gcs_bucket:
+        try:
+            from google.cloud import storage
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            blob = bucket.blob("reports/weekly/uploads/manifest.json")
+            if blob.exists():
+                blob.download_to_filename(MANIFEST_FILE)
+        except Exception as e:
+            print(f"GCS manifest load error: {e}")
+            
     if os.path.exists(MANIFEST_FILE):
         with open(MANIFEST_FILE, 'r', encoding='utf-8') as f:
             try:
@@ -804,9 +916,24 @@ def save_manifest(data):
         fcntl.flock(f, fcntl.LOCK_EX)
         json.dump(data, f, ensure_ascii=False, indent=2)
         fcntl.flock(f, fcntl.LOCK_UN)
+        
+    if gcs_bucket:
+        try:
+            from google.cloud import storage
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            blob = bucket.blob("reports/weekly/uploads/manifest.json")
+            blob.upload_from_filename(MANIFEST_FILE)
+        except Exception as e:
+            print(f"GCS manifest save error: {e}")
 
 @app.route('/api/upload', methods=['POST'])
 def upload_images():
+    print(f"[DEBUG] upload_images called")
+    print(f"[DEBUG] request.headers: {request.headers}")
+    print(f"[DEBUG] request.files: {request.files}")
+    print(f"[DEBUG] request.form: {request.form}")
+    
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
 
@@ -819,9 +946,12 @@ def upload_images():
 
     uploader = session.get('user_name', 'Unknown')
     now = datetime.datetime.now()
-    year, week_num, _ = now.isocalendar()
-    week_folder = f"{year}-W{week_num:02d}"
-    save_dir = os.path.join(UPLOAD_DIR, week_folder)
+    biz_date = get_business_date(now)
+    week_num = biz_date.isocalendar()[1]
+    week_folder = f"{biz_date.year}_{biz_date.month:02d}_W{week_num}"
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    base_dir = '/tmp/uploads' if is_cloud_run else UPLOAD_DIR
+    save_dir = os.path.join(base_dir, week_folder)
     os.makedirs(save_dir, exist_ok=True)
 
     manifest = load_manifest()
@@ -844,17 +974,37 @@ def upload_images():
         ext = f.filename.rsplit('.', 1)[1].lower()
         safe_name = f"{uuid.uuid4().hex[:8]}_{len(uploaded)+1}.{ext}"
         save_path = os.path.join(save_dir, safe_name)
-        f.save(save_path)
+        
+        try:
+            f.save(save_path)
+            gcs_url = None
+            if gcs_bucket:
+                from google.cloud import storage
+                try:
+                    storage_client = storage.Client()
+                    bucket = storage_client.bucket(gcs_bucket)
+                    blob_name = f"reports/weekly/uploads/{week_folder}/{safe_name}"
+                    blob = bucket.blob(blob_name)
+                    blob.upload_from_filename(save_path)
+                    gcs_url = f"https://storage.googleapis.com/{gcs_bucket}/{blob_name}"
+                except Exception as e:
+                    print(f"GCS Upload Error: {e}")
+        except Exception as e:
+            import traceback
+            print(f"File save error: {traceback.format_exc()}")
+            return jsonify({"success": False, "message": f"파일 저장 중 오류가 발생했습니다: {str(e)}"}), 500
 
         entry = {
             "id": hashlib.md5(f"{now.isoformat()}{safe_name}".encode()).hexdigest()[:8],
             "filename": safe_name,
             "original_name": f.filename,
             "uploader": uploader,
+            "department": session.get('department', '미지정본부'),
             "timestamp": now.strftime("%Y-%m-%d %H:%M:%S"),
             "week": week_folder,
             "size": size,
             "path": f"reports/weekly/uploads/{week_folder}/{safe_name}",
+            "gcs_url": gcs_url,
             "status": "pending",
             "ocr_text": None,
             "approved_by": None,
@@ -863,6 +1013,20 @@ def upload_images():
         }
         manifest.append(entry)
         uploaded.append(entry)
+        
+        # [백그라운드 처리 예약] 업로드 즉시 백그라운드 큐 전송
+        # user_credentials에서 부서 정보를 가져오는 대신 session에서 부서 정보를 가져와야 합니다.
+        department = session.get('department', '미지정본부')
+        if process_and_save_upload:
+            executor.submit(
+                process_and_save_upload, 
+                entry["id"], 
+                save_path, 
+                uploader, 
+                f.filename,
+                department,
+                week_folder
+            )
 
     save_manifest(manifest)
 
@@ -879,6 +1043,16 @@ def get_uploads():
 
     week = request.args.get('week', None)
     manifest = load_manifest()
+    
+    # Auto-heal legacy status strings
+    changed = False
+    for m in manifest:
+        if m.get('status') == '승인 대기중':
+            m['status'] = 'pending'
+            changed = True
+            
+    if changed:
+        save_manifest(manifest)
 
     if week:
         manifest = [m for m in manifest if m.get('week') == week]
@@ -887,17 +1061,148 @@ def get_uploads():
     manifest.sort(key=lambda x: x.get('timestamp', ''), reverse=True)
     return jsonify(manifest)
 
+@app.route('/api/weekly_reports', methods=['GET'])
+def get_weekly_reports():
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+    
+    week = request.args.get('week', None)
+    
+    try:
+        manifest = load_manifest()
+        if week:
+            # 주차로 필터링
+            filtered = [m for m in manifest if m.get('week') == week]
+        else:
+            filtered = manifest
+            
+        # 최신 순 정렬
+        filtered.sort(key=lambda x: x.get('timestamp', ''), reverse=True)
+        # 상위 50개 리턴
+        return jsonify(filtered[:50])
+    except Exception as e:
+        print(f"Weekly reports fetch error: {e}")
+        return jsonify([])
+
+@app.route('/api/latest_weekly_report', methods=['GET'])
+def get_latest_weekly_report():
+    import glob
+    reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
+    # 보고서 디렉토리 내의 HTML 파일들을 검색 (예: 2026년 7월 5주차 주간 보고.html)
+    html_files = glob.glob(os.path.join(reports_dir, '*.html'))
+    if not html_files:
+        return jsonify({"success": False, "message": "보고서가 없습니다."})
+        
+    # 최근 수정된 순으로 정렬
+    html_files.sort(key=os.path.getmtime, reverse=True)
+    latest_file = os.path.basename(html_files[0])
+    
+    return jsonify({
+        "success": True, 
+        "url": f"./reports/{latest_file}?v={int(os.path.getmtime(html_files[0]))}"
+    })
+
 @app.route('/api/uploads/<path:filepath>')
 def serve_upload(filepath):
     if not session.get('logged_in'):
         return "Unauthorized", 401
-    upload_base = os.path.join(os.path.dirname(__file__), 'reports', 'weekly', 'uploads')
+    
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    if is_cloud_run:
+        # Extract week and filename from filepath (e.g. 2026_07_W31/file.jpg)
+        fpath = os.path.join('/tmp/uploads', filepath)
+        upload_base = '/tmp/uploads'
+    else:
+        upload_base = os.path.join(os.path.dirname(__file__), 'reports', 'weekly', 'uploads')
+        fpath = os.path.join(upload_base, filepath)
+        
+    if not os.path.exists(fpath) and gcs_bucket:
+        try:
+            from google.cloud import storage
+            import sys
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            blob = bucket.blob(f"reports/weekly/uploads/{filepath}")
+            if blob.exists():
+                os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                blob.download_to_filename(fpath)
+                print(f"Downloaded {filepath} from GCS to {fpath}", file=sys.stderr)
+            else:
+                print(f"Blob reports/weekly/uploads/{filepath} does not exist in GCS bucket {gcs_bucket}", file=sys.stderr)
+        except Exception as e:
+            import sys
+            print(f"GCS download error in serve_upload: {e}", file=sys.stderr)
+            
     return send_from_directory(upload_base, filepath)
+
+@app.route('/api/upload/ocr_fix_all', methods=['POST'])
+def run_ocr_fix_all():
+    manifest = load_manifest()
+    
+    if not manifest:
+        return jsonify({"success": False, "message": "매니페스트가 비어있습니다."}), 404
+        
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    changed = False
+    results = []
+    
+    from scripts.weekly_parser import extract_text_from_image
+    
+    for target_entry in manifest:
+        if not target_entry.get('ocr_text'):
+            if is_cloud_run:
+                fpath = os.path.join('/tmp/uploads', target_entry.get('week', ''), target_entry.get('filename', ''))
+            else:
+                fpath = os.path.join(os.path.dirname(__file__), target_entry.get('path', ''))
+            
+            if not os.path.exists(fpath) and gcs_bucket:
+                try:
+                    from google.cloud import storage
+                    import sys
+                    storage_client = storage.Client()
+                    bucket = storage_client.bucket(gcs_bucket)
+                    blob_path = target_entry.get('path')
+                    if blob_path:
+                        blob = bucket.blob(blob_path)
+                        if blob.exists():
+                            os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                            blob.download_to_filename(fpath)
+                except Exception as e:
+                    print(f"GCS download error: {e}", file=sys.stderr)
+                    continue
+                    
+            if not os.path.exists(fpath):
+                continue
+                
+            try:
+                import time
+                time.sleep(4)
+                if fpath.lower().endswith(".pdf"):
+                    from scripts.weekly_parser import extract_text_from_pdf
+                    extracted_text = extract_text_from_pdf(fpath)
+                else:
+                    extracted_text = extract_text_from_image(fpath)
+                
+                if extracted_text and not extracted_text.startswith("[Error]"):
+                    target_entry['ocr_text'] = extracted_text
+                    target_entry['status'] = 'pending'
+                    changed = True
+                    results.append({"filename": target_entry['filename'], "status": "success"})
+                else:
+                    results.append({"filename": target_entry['filename'], "status": "error", "message": extracted_text})
+            except Exception as e:
+                results.append({"filename": target_entry['filename'], "status": "error", "message": str(e)})
+                
+    if changed:
+        save_manifest(manifest)
+        
+    return jsonify({"success": True, "results": results})
 
 @app.route('/api/upload/ocr', methods=['POST'])
 def run_ocr_on_upload():
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "권한이 없습니다."}), 401
+
 
     data = request.get_json()
     file_id = data.get('id', '')
@@ -907,7 +1212,29 @@ def run_ocr_on_upload():
     if not target_entry:
         return jsonify({"success": False, "message": "파일을 찾을 수 없습니다."}), 404
         
-    fpath = os.path.join(os.path.dirname(__file__), target_entry.get('path', ''))
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    if is_cloud_run:
+        fpath = os.path.join('/tmp/uploads', target_entry.get('week', ''), target_entry.get('filename', ''))
+    else:
+        fpath = os.path.join(os.path.dirname(__file__), target_entry.get('path', ''))
+    
+    if not os.path.exists(fpath) and gcs_bucket:
+        try:
+            from google.cloud import storage
+            import sys
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            blob = bucket.blob(target_entry.get('path', ''))
+            if blob.exists():
+                os.makedirs(os.path.dirname(fpath), exist_ok=True)
+                blob.download_to_filename(fpath)
+                print(f"Downloaded {target_entry.get('path')} from GCS to {fpath}", file=sys.stderr)
+            else:
+                print(f"Blob {target_entry.get('path')} does not exist in GCS bucket {gcs_bucket}", file=sys.stderr)
+        except Exception as e:
+            import sys
+            print(f"GCS download error in run_ocr_on_upload: {e}", file=sys.stderr)
+            
     if not os.path.exists(fpath):
         return jsonify({"success": False, "message": "실제 파일이 서버에 없습니다."}), 404
 
@@ -924,6 +1251,8 @@ def run_ocr_on_upload():
         extracted_text = result.stdout.strip()
         
         target_entry['ocr_text'] = extracted_text
+        if target_entry.get('status') == '승인 대기중':
+            target_entry['status'] = 'pending'
         save_manifest(manifest)
         
         return jsonify({"success": True, "text": extracted_text})
@@ -949,6 +1278,20 @@ def update_ocr_text():
     target_entry['ocr_text'] = new_text
     save_manifest(manifest)
     return jsonify({"success": True})
+
+@app.route('/api/parse_approved', methods=['POST'])
+def parse_approved_items():
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "권한이 없습니다."}), 401
+        
+    import subprocess
+    script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
+    try:
+        # 동기적으로 실행
+        result = subprocess.run(['python3', script], cwd=os.path.dirname(__file__), capture_output=True, text=True)
+        return jsonify({"success": True, "log": result.stdout})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
 
 @app.route('/api/upload/status', methods=['POST'])
 def change_upload_status():
@@ -982,16 +1325,228 @@ def change_upload_status():
         import subprocess as _sp
         import threading as _th
         def _auto_inject():
-            script = os.path.join(os.path.dirname(__file__), 'scripts', 'inject_approved_text.py')
+            script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
             try:
                 _sp.run(['python3', script], cwd=os.path.dirname(__file__),
                         capture_output=True, text=True, check=True)
-                print("✅ [AUTO-INJECT] 승인 후 자동 주입 완료")
+                print("✅ [AUTO-PARSE] 승인 후 자동 파싱 완료")
             except Exception as e:
-                print(f"⚠️ [AUTO-INJECT] 자동 주입 실패: {e}")
+                print(f"⚠️ [AUTO-PARSE] 자동 파싱 실패: {e}")
         _th.Thread(target=_auto_inject, daemon=True).start()
 
     return jsonify({"success": True})
+
+@app.route('/api/upload/revert_all_approved', methods=['POST'])
+def revert_all_approved():
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+        
+    manifest = load_manifest()
+    success_count = 0
+    for target_entry in manifest:
+        if target_entry.get('status') == 'approved':
+            target_entry['status'] = 'pending'
+            target_entry['approved_by'] = None
+            target_entry['approved_at'] = None
+            success_count += 1
+            
+    if success_count == 0:
+        return jsonify({"success": False, "message": "승인대기로 전환할 완료건이 없습니다."})
+        
+    save_manifest(manifest)
+    return jsonify({"success": True, "message": f"기존 승인건 {success_count}건을 모두 '승인대기' 상태로 전환했습니다."})
+
+@app.route('/api/upload/approve_all', methods=['POST'])
+def approve_all_pending():
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+        
+    manifest = load_manifest()
+    
+    success_count = 0
+    failed_count = 0
+    approved_ids = []
+    
+    # 1. Update status to approved for all pending with ocr_text
+    for target_entry in manifest:
+        if target_entry.get('status') == 'pending' and target_entry.get('ocr_text'):
+            target_entry['status'] = 'approved'
+            target_entry['approved_by'] = session.get('user_name', '대표이사')
+            target_entry['approved_at'] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            target_entry['reject_reason'] = None
+            success_count += 1
+            approved_ids.append(target_entry.get('id'))
+    
+    if success_count == 0:
+        return jsonify({"success": False, "message": "승인할 대기건이 없습니다."})
+        
+    save_manifest(manifest)
+    
+    # 2. Run parser asynchronously
+    import subprocess as _sp
+    import threading as _th
+    def _auto_parse():
+        script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
+        try:
+            _sp.run(['python3', script], cwd=os.path.dirname(__file__),
+                    capture_output=True, text=True, check=True)
+            print(f"✅ [AUTO-PARSE] 일괄 승인 ({success_count}건) 후 자동 파싱 완료")
+        except Exception as e:
+            print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {e}")
+            
+    _th.Thread(target=_auto_parse, daemon=True).start()
+    
+    return jsonify({
+        "success": True, 
+        "success_count": success_count, 
+        "failed_count": failed_count
+    })
+
+@app.route('/api/approved_content', methods=['GET'])
+def get_approved_content():
+    """승인 완료된 OCR 텍스트를 본부별로 그룹핑하여 반환."""
+    if not session.get('logged_in'):
+        return jsonify({"success": False}), 401
+
+    manifest = load_manifest()
+    week = request.args.get('week', None)
+
+    approved = [
+        item for item in manifest
+        if item.get('status') == 'approved'
+        and (
+            (item.get('ocr_text') and item.get('ocr_text', '').strip())
+            or item.get('parsed_data')
+            or item.get('text')
+        )
+    ]
+
+    if week:
+        approved = [a for a in approved if a.get('week') == week]
+
+    # ── 본부명 추론 로직 ──
+    # 대표이사(임원)가 업로드한 파일은 department='임원'으로 저장되지만
+    # 파일명에 실제 본부명이 포함되어 있으므로 파일명에서 추론한다.
+    DEPT_KEYWORDS = {
+        '디자인': '디자인본부',
+        '도시개발': '도시개발본부',
+        '도시재생': '도시재생본부',
+        '전략계획': '전략계획본부',
+        '전략기획': '전략기획본부',
+        '삼정': '삼정건축',
+        '도시계획': '도시계획본부',
+        'QC': 'QC팀',
+        'CM': 'CM및감리본부',
+        '감리': 'CM및감리본부',
+        '경영관리': '경영관리본부',
+        '경영': '경영관리본부',
+    }
+    # 회의록 키워드
+    MEETING_KEYWORDS = ['회의록', '업무회의', '미팅', 'meeting']
+
+    def infer_department(item):
+        """파일명 + OCR 텍스트에서 본부명 추론."""
+        dept = item.get('department', '')
+        # 이미 유효한 본부명이면 그대로 사용
+        if dept and dept not in ('임원', '대표이사', '미지정본부', '기타'):
+            return dept
+
+        fname = item.get('original_name', item.get('filename', ''))
+        ocr = item.get('ocr_text', '') or ''
+
+        # 파일명에서 본부 키워드 검색 (우선)
+        for keyword, dept_name in DEPT_KEYWORDS.items():
+            if keyword in fname:
+                return dept_name
+
+        # OCR 텍스트 첫 200자에서 검색 (보조)
+        ocr_head = ocr[:200]
+        for keyword, dept_name in DEPT_KEYWORDS.items():
+            if keyword in ocr_head:
+                return dept_name
+
+        # 회의록인지 확인
+        for mk in MEETING_KEYWORDS:
+            if mk in fname:
+                return '회의록'
+
+        return dept if dept else '기타'
+
+    # 본부별 그룹핑
+    groups = {}
+    for item in approved:
+        dept = infer_department(item)
+        if dept not in groups:
+            groups[dept] = []
+        groups[dept].append({
+            'id': item.get('id'),
+            'filename': item.get('original_name', item.get('filename', '')),
+            'uploader': item.get('uploader', ''),
+            'department': dept,
+            'category': item.get('category', ''),
+            'text': item.get('ocr_text') or item.get('text') or '',
+            'parsed_data': item.get('parsed_data'),
+            'approved_at': item.get('approved_at', ''),
+            'approved_by': item.get('approved_by', ''),
+        })
+
+    return jsonify({
+        "success": True,
+        "departments": groups,
+        "total_count": len(approved)
+    })
+
+
+@app.route('/api/debug/manifest_status', methods=['GET'])
+def debug_manifest_status():
+    """디버그용: manifest.json의 실제 데이터 상태를 확인."""
+    manifest = load_manifest()
+    
+    status_items = []
+    approved_count = 0
+    has_parsed = 0
+    has_html_table = 0
+    has_ocr_text = 0
+    
+    for item in manifest:
+        is_approved = item.get('status') == 'approved'
+        pd = item.get('parsed_data')
+        pd_is_dict = isinstance(pd, dict)
+        has_ht = pd_is_dict and bool(pd.get('html_table'))
+        has_ocr = bool(item.get('ocr_text', '').strip()) if item.get('ocr_text') else False
+        
+        if is_approved:
+            approved_count += 1
+            if pd:
+                has_parsed += 1
+            if has_ht:
+                has_html_table += 1
+            if has_ocr:
+                has_ocr_text += 1
+            
+            status_items.append({
+                'id': item.get('id', '')[:8],
+                'filename': item.get('original_name', item.get('filename', '')),
+                'department': item.get('department', ''),
+                'status': item.get('status'),
+                'has_ocr_text': has_ocr,
+                'has_parsed_data': pd is not None,
+                'parsed_data_type': type(pd).__name__ if pd else None,
+                'has_html_table': has_ht,
+                'parsed_data_keys': list(pd.keys()) if pd_is_dict else None,
+                'html_table_preview': str(pd.get('html_table', ''))[:100] if has_ht else None,
+            })
+    
+    return jsonify({
+        "total_manifest_items": len(manifest),
+        "approved_count": approved_count,
+        "has_parsed_data": has_parsed,
+        "has_html_table": has_html_table,
+        "has_ocr_text": has_ocr_text,
+        "gcs_bucket": gcs_bucket,
+        "manifest_file_path": MANIFEST_FILE,
+        "items": status_items
+    })
 
 
 @app.route('/api/upload/delete', methods=['POST'])
@@ -1036,25 +1591,114 @@ def _run_pipeline():
     _publish_status["result"] = None
     _publish_status["timestamp"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    script_path = os.path.join(os.path.dirname(__file__), 'scripts', 'run_daily_sync.sh')
+    scripts_dir = os.path.join(os.path.dirname(__file__), 'scripts')
+    project_root = os.path.dirname(__file__)
+
     try:
-        proc = subprocess.Popen(
-            ['bash', script_path],
-            cwd=os.path.dirname(__file__),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True
-        )
-        for line in proc.stdout:
-            _publish_status["log"] += line
-        proc.wait()
-        _publish_status["result"] = "success" if proc.returncode == 0 else "error"
-        _publish_status["log"] += f"\n{'✅ 완료' if proc.returncode == 0 else '❌ 실패'} (exit: {proc.returncode})\n"
+        # Step 1: 이번 주 보고서 자동 생성 (없으면 이전 주차 복제)
+        _publish_status["log"] += "\n[1/3] 🚀 주간 보고서 생성 중...\n"
+        gen_script = os.path.join(scripts_dir, 'generate_weekly_report.py')
+        if os.path.exists(gen_script):
+            proc1 = subprocess.run(
+                ['python3', gen_script],
+                cwd=project_root,
+                capture_output=True, text=True
+            )
+            _publish_status["log"] += proc1.stdout + (proc1.stderr or "")
+        else:
+            _publish_status["log"] += "  ⚠️ generate_weekly_report.py 없음 — 건너뜀\n"
+
+        # Step 2: 승인된 OCR 텍스트를 보고서에 주입
+        _publish_status["log"] += "\n[2/3] 💉 승인 텍스트 주입 중...\n"
+        inject_script = os.path.join(scripts_dir, 'inject_approved_text.py')
+        if os.path.exists(inject_script):
+            proc2 = subprocess.run(
+                ['python3', inject_script],
+                cwd=project_root,
+                capture_output=True, text=True
+            )
+            _publish_status["log"] += proc2.stdout + (proc2.stderr or "")
+        else:
+            _publish_status["log"] += "  ⚠️ inject_approved_text.py 없음 — 건너뜀\n"
+
+        # Step 3: 기존 동기화 스크립트 (크롤링 + 포털 갱신)
+        _publish_status["log"] += "\n[3/3] 🔄 동기화 스크립트 실행 중...\n"
+        sync_script = os.path.join(scripts_dir, 'run_daily_sync.sh')
+        if os.path.exists(sync_script):
+            proc3 = subprocess.Popen(
+                ['bash', sync_script],
+                cwd=project_root,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True
+            )
+            for line in proc3.stdout:
+                _publish_status["log"] += line
+            proc3.wait()
+            _publish_status["result"] = "success" if proc3.returncode == 0 else "error"
+            _publish_status["log"] += f"\n{'✅ 완료' if proc3.returncode == 0 else '❌ 실패'} (exit: {proc3.returncode})\n"
+        else:
+            _publish_status["log"] += "  ⚠️ run_daily_sync.sh 없음 — 건너뜀\n"
+            _publish_status["result"] = "success"
+
     except Exception as e:
         _publish_status["result"] = "error"
         _publish_status["log"] += f"\n🚨 예외 발생: {e}\n"
     finally:
         _publish_status["running"] = False
+
+
+# ═══════════════════════════════════════════════════════════
+# 패치 ②: 개별 항목 재파싱 API
+# ═══════════════════════════════════════════════════════════
+
+@app.route('/api/reparse/<item_id>', methods=['POST'])
+def reparse_item(item_id):
+    """특정 승인 항목을 Gemini LLM으로 재파싱하여 parsed_data를 갱신."""
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+
+    manifest = load_manifest()
+
+    target_entry = None
+    target_idx = -1
+    for idx, item in enumerate(manifest):
+        if item.get('id') == item_id:
+            target_entry = item
+            target_idx = idx
+            break
+
+    if not target_entry:
+        return jsonify({"success": False, "message": f"항목 '{item_id}'을 찾을 수 없습니다."}), 404
+
+    ocr_text = target_entry.get('ocr_text') or target_entry.get('text', '')
+    if not ocr_text.strip():
+        return jsonify({"success": False, "message": "OCR 텍스트가 없습니다."}), 400
+
+    # parse_to_template.py의 parse_text_with_gemini 함수를 직접 임포트
+    try:
+        import importlib.util
+        script_path = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
+        spec = importlib.util.spec_from_file_location("parse_to_template", script_path)
+        parser_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(parser_module)
+
+        parsed = parser_module.parse_text_with_gemini(ocr_text, target_entry.get('original_name', ''))
+
+        if "error" not in parsed:
+            manifest[target_idx]['parsed_data'] = parsed
+            save_manifest(manifest)
+            return jsonify({
+                "success": True,
+                "message": f"재파싱 성공 (type: {parsed.get('type', 'html_table')})",
+                "parsed_type": parsed.get('type', 'html_table')
+            })
+        else:
+            return jsonify({"success": False, "message": f"파싱 실패: {parsed.get('error')}"}), 500
+
+    except Exception as e:
+        return jsonify({"success": False, "message": f"재파싱 오류: {str(e)}"}), 500
+
 
 @app.route('/api/publish', methods=['POST'])
 def publish_weekly():
@@ -1085,6 +1729,55 @@ def publish_status():
     })
 
 
+# ======================================================
+# 외부 웹훅 API (Cloud Scheduler 등에서 크롤링 강제 실행)
+# ======================================================
+import subprocess
+
+@app.route('/api/trigger-sync', methods=['POST'])
+def trigger_daily_sync():
+    # 보안 토큰 확인
+    token = request.headers.get('Authorization')
+    expected_token = f"Bearer {os.environ.get('SYNC_TOKEN', 'jinyang-default-sync-token')}"
+    
+    if token != expected_token:
+        return jsonify({"success": False, "message": "Unauthorized"}), 401
+        
+    print("🚀 [Webhook] Running run_daily_sync.sh...")
+    script_path = os.path.join(os.path.dirname(__file__), 'scripts', 'run_daily_sync.sh')
+    if os.path.exists(script_path):
+        try:
+            subprocess.Popen(['bash', script_path], cwd=os.path.dirname(__file__))
+            return jsonify({"success": True, "message": "동기화 스크립트가 백그라운드에서 시작되었습니다."})
+        except Exception as e:
+            return jsonify({"success": False, "message": f"실행 실패: {str(e)}"}), 500
+    else:
+        return jsonify({"success": False, "message": "스크립트를 찾을 수 없습니다."}), 404
+
+# ═══════════════════════════════════════════════════════════
+# FEEDBACK & DEPARTMENT UPDATES API
+# ═══════════════════════════════════════════════════════════
+
+
+@app.route('/api/dept_update', methods=['POST'])
+def api_dept_update():
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+        
+    data = request.get_json()
+    if not data or 'content' not in data:
+        return jsonify({"success": False, "message": "내용을 입력해주세요."}), 400
+        
+    import user_db
+    user_name = session.get('user_name', '알수없음')
+    department = session.get('department', '미지정본부')
+    
+    success = user_db.insert_department_update(user_name, department, data['content'])
+    if success:
+        return jsonify({"success": True})
+    else:
+        return jsonify({"success": False, "message": "업데이트 저장에 실패했습니다."}), 500
+
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 15000))
+    port = int(os.environ.get('PORT', 8080))
     app.run(host='0.0.0.0', port=port)

@@ -58,7 +58,59 @@ do {
 } catch {
     print("Error: \\(error.localizedDescription)")
 }
+}
 """
+
+import base64
+import requests
+
+def extract_text_gemini(image_path: str) -> str:
+    """Gemini API (1.5 Flash)를 사용하여 텍스트 추출"""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        print("Error: GEMINI_API_KEY 환경변수가 설정되지 않았습니다.", file=sys.stderr)
+        sys.exit(1)
+        
+    try:
+        with open(image_path, "rb") as image_file:
+            base64_image = base64.b64encode(image_file.read()).decode('utf-8')
+    except Exception as e:
+        print(f"이미지 읽기 실패: {e}", file=sys.stderr)
+        sys.exit(1)
+        
+    ext = image_path.rsplit('.', 1)[-1].lower()
+    mime_type = "image/png"
+    if ext in ['jpg', 'jpeg']:
+        mime_type = "image/jpeg"
+        
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={api_key}"
+    headers = {"Content-Type": "application/json"}
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": "이 이미지에 있는 모든 텍스트를 그대로 추출해줘. 마크다운 없이 순수 텍스트만 출력해."},
+                    {
+                        "inline_data": {
+                            "mime_type": mime_type,
+                            "data": base64_image
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    
+    try:
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+        response.raise_for_status()
+        result = response.json()
+        return result['candidates'][0]['content']['parts'][0]['text'].strip()
+    except Exception as e:
+        print(f"Gemini API 실패: {e}", file=sys.stderr)
+        if hasattr(e, 'response') and e.response is not None:
+            print(f"Response: {e.response.text}", file=sys.stderr)
+        sys.exit(1)
 
 def extract_text_vision(image_path: str) -> str:
     """macOS Vision 프레임워크를 사용하여 텍스트 추출"""
@@ -96,8 +148,24 @@ if __name__ == "__main__":
     
     # PDF는 향후 변환 로직 추가 필요, 현재는 이미지 위주
     if image_path.lower().endswith('.pdf'):
-        print("[PDF 지원 안됨] 현재 버전에서는 이미지 파일만 지원합니다.")
-        sys.exit(1)
+        try:
+            import pypdf
+            reader = pypdf.PdfReader(image_path)
+            text_chunks = []
+            for page in reader.pages:
+                chunk = page.extract_text()
+                if chunk:
+                    text_chunks.append(chunk)
+            print("\n".join(text_chunks))
+            sys.exit(0)
+        except Exception as e:
+            print(f"[PDF Extract Error] {e}", file=sys.stderr)
+            sys.exit(1)
         
-    text = extract_text_vision(image_path)
+    import shutil
+    if shutil.which("swift"):
+        text = extract_text_vision(image_path)
+    else:
+        text = extract_text_gemini(image_path)
+        
     print(text)

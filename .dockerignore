@@ -1,0 +1,11 @@
+# 1대 원칙: 하이브리드 격리 (로컬 기밀 데이터 및 개인 정보 제외)
+# *.db
+# *.sqlite
+# *.sqlite3
+*.env
+# data/
+uploads/
+private/
+.agents/
+scratch/
+brain/

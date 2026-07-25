@@ -1,1 +1,53 @@
-[]
+[
+  {
+    "id": "test001",
+    "filename": "abc1_1.jpg",
+    "original_name": "디자인본부_주간보고_20260725.jpg",
+    "uploader": "김중일",
+    "department": "대표이사",
+    "timestamp": "2026-07-25 14:00:00",
+    "week": "2026_07_W31",
+    "size": 512000,
+    "path": "reports/weekly/uploads/2026_07_W31/abc1_1.jpg",
+    "gcs_url": null,
+    "status": "approved",
+    "ocr_text": "디자인본부 주간 업무 보고서\n■ 프로젝트: A-1구역 재개발 - 설계 도면 작성 진행 중 (진행율 80%)\n■ 프로젝트: B-2구역 디자인 심의 - 서울시 건축심의 접수 완료\n■ 위험사항: A-1 구역 일조권 분석 지연 (인력 부족으로 1주일 지연 예상)\n■ 다음주 계획: B-2구역 심의 대응 자료 준비, C-3구역 기본설계 착수",
+    "approved_by": "김중일",
+    "approved_at": "2026-07-26 06:19:43",
+    "reject_reason": null
+  },
+  {
+    "id": "test002",
+    "filename": "abc2_2.jpg",
+    "original_name": "도시개발본부_주간보고_20260725.jpg",
+    "uploader": "김중일",
+    "department": "대표이사",
+    "timestamp": "2026-07-25 14:05:00",
+    "week": "2026_07_W31",
+    "size": 480000,
+    "path": "reports/weekly/uploads/2026_07_W31/abc2_2.jpg",
+    "gcs_url": null,
+    "status": "approved",
+    "ocr_text": "도시개발본부 주간 업무 보고서\n■ 프로젝트: D-4구역 재건축 - 안전진단 결과 D등급 확정\n■ 프로젝트: E-5구역 도심복합 - 사업시행인가 신청서 작성 중\n■ 주의사항: D-4 조합설립인가 신청 기한 임박 (2026-08-15)\n■ 다음주 계획: E-5 사업시행인가 서류 제출, F-6 정비구역 지정 자문",
+    "approved_by": "김중일",
+    "approved_at": "2026-07-26 06:19:43",
+    "reject_reason": null
+  },
+  {
+    "id": "test003",
+    "filename": "abc3_3.jpg",
+    "original_name": "업무회의록_20260725.jpg",
+    "uploader": "김중일",
+    "department": "대표이사",
+    "timestamp": "2026-07-25 14:10:00",
+    "week": "2026_07_W31",
+    "size": 350000,
+    "path": "reports/weekly/uploads/2026_07_W31/abc3_3.jpg",
+    "gcs_url": null,
+    "status": "approved",
+    "ocr_text": "주간 업무 회의록\n일시: 2026년 7월 25일 14:00\n장소: 본사 대회의실\n참석자: 김중일 대표이사, 각 본부장\n안건: 하반기 수주 전략 및 신규 프로젝트 배정\n내용: \n1. A-1구역 재개발 일정 지연건 논의 → 인력 재배치로 해결\n2. 하반기 입찰 대상지 3곳 선정 완료\n3. QC팀 품질 점검 체계 강화 방안 의결\n결정사항: 8월 1일까지 하반기 수주 전략 보고서 제출",
+    "approved_by": "김중일",
+    "approved_at": "2026-07-26 06:19:43",
+    "reject_reason": null
+  }
+]

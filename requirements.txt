@@ -2,3 +2,9 @@ Flask==3.0.0
 gunicorn
 requests
 beautifulsoup4
+supabase
+openai
+pypdf
+python-dotenv
+apscheduler
+google-cloud-storage==2.14.0

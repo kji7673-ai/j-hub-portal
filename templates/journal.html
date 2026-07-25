@@ -5,16 +5,24 @@
 <style>
     /* Journal Mosaic (Apple-aesthetic grayscale) */
     .grid-mosaic {
-        display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
-        padding: 0; background: transparent; border: none;
+        display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory;
+        padding: 0 0 12px 0; background: transparent; border: none;
+        -ms-overflow-style: none; scrollbar-width: none;
     }
-    .mosaic-group-divider { grid-column: 1 / -1; height: 1px; background: #e0e0e0; margin: 4px 0; }
+    .grid-mosaic::-webkit-scrollbar { display: none; }
+    .mosaic-group-divider { display: none; }
     .mosaic-block {
+        flex: 0 0 44px; /* 최소 터치 크기 강제 */
+        height: 44px;
+        scroll-snap-align: start;
         cursor: pointer; transition: filter 0.3s, transform 0.3s;
-        aspect-ratio: 1/1; border-radius: 0; box-shadow: none;
+        border-radius: 4px; box-shadow: none;
         display: flex; align-items: center; justify-content: center;
         font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.9);
         filter: grayscale(100%);
+    }
+    @media (min-width: 641px) {
+        .mosaic-block { flex: 0 0 calc(10% - 4px); height: auto; aspect-ratio: 1/1; }
     }
     .mosaic-block:hover { filter: grayscale(0%); transform: scale(1.02); z-index: 10; border: 1px solid #000; }
     .mosaic-block.read { background-color: #f0f0f0 !important; color: #999 !important; transform: scale(0.95); filter: none; }
@@ -25,16 +33,19 @@
     /* Badge Bar */
     .badge-bar {
         display: flex; gap: 6px; align-items: center; padding: 16px 20px;
-        background: var(--surface); border: 1px solid var(--accent); margin-bottom: 24px; flex-wrap: wrap;
+        background: var(--surface); border: 1px solid var(--accent); margin-bottom: 24px;
+        flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
     }
+    .badge-bar::-webkit-scrollbar { display: none; }
     .badge-slot {
+        flex-shrink: 0;
         width: 36px; height: 36px; border-radius: 50%; background: #f0f0f0;
         border: 1.5px solid #e0e0e0; display: flex; align-items: center;
         justify-content: center; font-size: 16px; transition: all 0.3s;
     }
     .badge-slot.earned { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .badge-label { font-size: 13px; color: var(--text-secondary); margin-left: 8px; font-weight: 500; }
-    .badge-count { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-left: auto; }
+    .badge-label { flex-shrink: 0; font-size: 13px; color: var(--text-secondary); margin-left: 8px; font-weight: 500; }
+    .badge-count { flex-shrink: 0; font-size: 14px; font-weight: 700; color: var(--text-primary); margin-left: auto; padding-left: 10px; }
 
     /* Analects */
     #analects-widget {
@@ -82,10 +93,14 @@
 </div>
 
 <!-- 히어로 -->
-<div class="hero" style="position:relative;">
-    <h1>오늘의 읽을거리 100선</h1>
-    <p>10개를 읽을 때마다 뱃지 1개가 부여됩니다. 오늘 하루 최대 10개의 뱃지를 획득해 보세요!</p>
-    <button onclick="resetMosaicProgress()" style="position:absolute; right:0; bottom:20px; background:transparent; border:1px solid var(--accent); padding:6px 14px; font-size:12px; cursor:pointer;">↻ 초기화</button>
+<div class="hero">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+        <div style="flex: 1; min-width: 250px;">
+            <h1 style="margin-top:0;">오늘의 읽을거리 100선</h1>
+            <p>10개를 읽을 때마다 뱃지 1개가 부여됩니다. 오늘 하루 최대 10개의 뱃지를 획득해 보세요!</p>
+        </div>
+        <button onclick="resetMosaicProgress()" style="flex-shrink: 0; background:transparent; border:1px solid var(--accent); padding:6px 14px; font-size:12px; cursor:pointer; border-radius: 4px;">↻ 초기화</button>
+    </div>
 </div>
 
 <!-- 상세 패널 -->
@@ -117,6 +132,31 @@
 
 <!-- 모자이크 그리드 -->
 <div class="grid-mosaic" id="mosaic-grid"></div>
+
+<!-- 본부별 현황 타임라인 -->
+<div style="margin-top: 40px; margin-bottom: 40px;">
+    <h3 style="margin: 0 0 16px 0; font-size: 18px; font-weight: 700; border-bottom: 2px solid var(--accent); padding-bottom: 8px;">전사 본부별 현황 및 일정</h3>
+    {% if dept_updates %}
+        <div style="display: flex; flex-direction: column; gap: 12px; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+            {% for update in dept_updates %}
+            <div style="background: var(--surface); border: 1px solid #e0e0e0; border-radius: 8px; padding: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+                    <div>
+                        <span style="background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-right: 6px;">{{ update.department }}</span>
+                        <span style="font-weight: 600; font-size: 14px;">{{ update.user_name }}</span>
+                    </div>
+                    <div style="font-size: 12px; color: var(--text-secondary);">{{ update.created_at[:16] }}</div>
+                </div>
+                <div style="font-size: 14px; color: #333; line-height: 1.5; white-space: pre-line;">{{ update.content }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="padding: 32px; text-align: center; color: var(--text-secondary); background: #fafafc; border: 1px dashed #ccc; border-radius: 8px;">
+            아직 등록된 현황 업데이트가 없습니다.<br>우측 하단의 [➕] 버튼을 눌러 본부 현황을 남겨주세요.
+        </div>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block extra_js %}
@@ -168,7 +208,6 @@ function renderMosaic(){
     const g=document.getElementById('mosaic-grid');if(!g||typeof articlesData==='undefined')return;
     g.innerHTML='';const rl=getReadList();
     articlesData.forEach((a,i)=>{
-        if(i>0&&i%10===0)g.innerHTML+='<div class="mosaic-group-divider"></div>';
         const bg=getCategoryColor(a.category||''),ir=rl.includes(i),cc=ir?"mosaic-block read":"mosaic-block";
         let ca=i===window.bombIndex?`triggerEasterEgg(${i})`:`openDetail(${i})`;
         g.innerHTML+=`<div class="${cc}" id="mosaic-card-${i}" style="background-color:${bg};" onclick="${ca}" title="${escJ(a.category)}: ${escJ(a.title)}"><div class="mosaic-check">${ir?'✓':i+1}</div></div>`;
@@ -197,7 +236,35 @@ function openDetail(i){
     document.getElementById('detail-content').style.display='block';
     document.getElementById('detail-category').textContent=a.category||'';
     document.getElementById('detail-title').textContent=a.title||'';
-    document.getElementById('detail-excerpt').textContent=a.excerpt||'';
+    // 본문 10줄 제한 로직
+    const excerptEl = document.getElementById('detail-excerpt');
+    const fullText = a.excerpt || '';
+    const lines = fullText.split('\n');
+    if (lines.length > 10) {
+        const preview = lines.slice(0, 10).join('\n');
+        excerptEl.innerHTML = '';
+        const previewSpan = document.createElement('span');
+        previewSpan.textContent = preview;
+        excerptEl.appendChild(previewSpan);
+
+        const moreBtn = document.createElement('button');
+        moreBtn.textContent = '▼ 더보기';
+        moreBtn.style.cssText = 'display:block; margin-top:12px; background:none; border:1px solid #d2d2d7; color:#0066cc; padding:8px 20px; font-size:13px; font-weight:600; cursor:pointer; border-radius:20px;';
+        moreBtn.onclick = function() {
+            if (this.dataset.expanded === 'true') {
+                previewSpan.textContent = preview;
+                this.textContent = '▼ 더보기';
+                this.dataset.expanded = 'false';
+            } else {
+                previewSpan.textContent = fullText;
+                this.textContent = '▲ 접기';
+                this.dataset.expanded = 'true';
+            }
+        };
+        excerptEl.appendChild(moreBtn);
+    } else {
+        excerptEl.textContent = fullText;
+    }
     document.getElementById('detail-meta').textContent=a.meta||'';
 
     // 📖 용어 해설 렌더링

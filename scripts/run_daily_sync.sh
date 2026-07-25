@@ -12,6 +12,19 @@ echo "==========================================" >> "$LOG_FILE"
 echo "🔄 J-Hub Daily Sync v2.0 Started at $(date)" >> "$LOG_FILE"
 
 # ======================================================
+# STEP 0: 이번 주 주간 보고서 자동 생성 (NEW)
+# ======================================================
+echo "[0/7] 이번 주 주간 보고서 템플릿 생성 중..."
+python3 "$SCRIPT_DIR/generate_weekly_report.py" >> "$LOG_FILE" 2>&1
+GEN_RC=$?
+
+if [ $GEN_RC -ne 0 ]; then
+    echo "❌ generate_weekly_report.py 실패 (exit: $GEN_RC)" >> "$LOG_FILE"
+else
+    echo "✅ 주간 보고서 생성/복제 성공" >> "$LOG_FILE"
+fi
+
+# ======================================================
 # STEP 1: 법규/정책 동향 자동 크롤링 (NEW)
 # ======================================================
 echo "[1/6] 법규/정책 동향 크롤링 중..."
@@ -131,15 +144,30 @@ else
 fi
 
 # ======================================================
+# STEP 6: Supabase 클라우드 실시간 동기화 (NEW)
+# ======================================================
+echo "[6/6] Supabase 클라우드 데이터베이스 동기화 중..."
+python3 "$SCRIPT_DIR/sync_workspace_to_supabase.py" >> "$LOG_FILE" 2>&1
+SYNC_RC=$?
+
+if [ $SYNC_RC -ne 0 ]; then
+    echo "❌ Supabase 동기화 실패 (exit: $SYNC_RC)" >> "$LOG_FILE"
+else
+    echo "✅ Supabase 동기화 성공" >> "$LOG_FILE"
+fi
+
+# ======================================================
 # 결과 요약
 # ======================================================
 echo "" >> "$LOG_FILE"
 echo "📊 파이프라인 결과 요약:" >> "$LOG_FILE"
+echo "   보고서생성: $([ ${GEN_RC:-1} -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
 echo "   법규 크롤링: $([ $LAW_RC -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
 echo "   OCR 주입:   $([ ${INJECT_RC:-1} -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
 echo "   주간보고서:  $([ -f "$REPORT_FILE" ] && echo "$([ ${PARSE_RC:-1} -eq 0 ] && echo '✅' || echo '❌')" || echo '⏭️ 건너뜀')" >> "$LOG_FILE"
 echo "   기사 100선:  $([ $DAILY_RC -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
 echo "   기사 컴파일: $([ $COMPILE_RC -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
+echo "   클라우드동기화: $([ $SYNC_RC -eq 0 ] && echo '✅' || echo '❌')" >> "$LOG_FILE"
 echo "" >> "$LOG_FILE"
 echo "✅ J-Hub Daily Sync v2.0 Finished at $(date)" >> "$LOG_FILE"
 echo "==========================================" >> "$LOG_FILE"
