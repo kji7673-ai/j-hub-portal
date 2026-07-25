@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784936839">
+    <link rel="manifest" href="manifest.json?v=1784940977">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -386,6 +386,55 @@
     .gated-content.unlocked::after { display: none; }
     .gated-content.unlocked .lead-magnet-overlay { display: none; }
 
+    
+    /* RAG CHATBOT UI */
+    .rag-btn {
+        position: fixed; bottom: 30px; right: 30px; width: 56px; height: 56px;
+        background: var(--primary); color: white; border: none; border-radius: 50%;
+        font-size: 24px; cursor: pointer; box-shadow: 0 4px 16px rgba(0,102,204,0.3);
+        z-index: 10000; display: flex; align-items: center; justify-content: center;
+        transition: transform 0.2s;
+    }
+    .rag-btn:hover { transform: scale(1.05); }
+    
+    .rag-chat-window {
+        position: fixed; bottom: 100px; right: 30px; width: 340px; height: 480px;
+        background: var(--canvas); border: 1px solid var(--hairline); border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.15); z-index: 10000;
+        display: none; flex-direction: column; overflow: hidden;
+    }
+    .rag-chat-window.active { display: flex; }
+    
+    .rag-header {
+        background: var(--primary); color: white; padding: 16px; font-weight: 600;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .rag-close { background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+    
+    .rag-body {
+        flex: 1; padding: 16px; overflow-y: auto; background: var(--canvas-parchment);
+        display: flex; flex-direction: column; gap: 12px;
+    }
+    .rag-bubble { padding: 12px 16px; border-radius: 16px; max-width: 85%; font-size: 14px; line-height: 1.5; }
+    .rag-bubble.ai { background: var(--canvas); color: var(--ink); border: 1px solid var(--hairline); align-self: flex-start; border-top-left-radius: 4px; }
+    .rag-bubble.user { background: var(--primary); color: white; align-self: flex-end; border-top-right-radius: 4px; }
+    
+    .rag-footer {
+        padding: 12px; background: var(--canvas); border-top: 1px solid var(--hairline);
+        display: flex; gap: 8px;
+    }
+    .rag-input {
+        flex: 1; padding: 10px 14px; border: 1px solid var(--hairline); border-radius: 20px;
+        outline: none; font-size: 14px; background: var(--canvas-parchment); color: var(--ink);
+    }
+    .rag-submit {
+        background: var(--primary); color: white; border: none; border-radius: 50%;
+        width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+
+    /* Mermaid Mobile Zoom */
+    .mermaid { overflow: auto; touch-action: pan-x pan-y; max-width: 100%; }
+
     /* RESPONSIVE */
 
     .md-content pre { position: relative; }
@@ -425,7 +474,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784936839"></script>
+    <script src="search_index.js?v=1784940977"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -1095,5 +1144,95 @@
             });
         });
     </script>
+
+    <!-- RAG Chatbot UI & Logic -->
+    <button class="rag-btn" onclick="toggleRag()">💬</button>
+    <div class="rag-chat-window" id="ragWindow">
+        <div class="rag-header">
+            <span>AI 독서 도우미</span>
+            <button class="rag-close" onclick="toggleRag()">×</button>
+        </div>
+        <div class="rag-body" id="ragBody">
+            <div class="rag-bubble ai">안녕하세요! 실무 중 궁금한 점을 질문해 주시면 관련된 매뉴얼 내용을 찾아 드릴게요. (예: 용적률 산출은 어떻게 해?)</div>
+        </div>
+        <div class="rag-footer">
+            <input type="text" class="rag-input" id="ragInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key === 'Enter') submitRag()">
+            <button class="rag-submit" onclick="submitRag()">↑</button>
+        </div>
+    </div>
+    
+    <script>
+        function toggleRag() {
+            const w = document.getElementById('ragWindow');
+            w.classList.toggle('active');
+            if (w.classList.contains('active')) document.getElementById('ragInput').focus();
+        }
+        
+        function appendMsg(text, isAi) {
+            const b = document.getElementById('ragBody');
+            const d = document.createElement('div');
+            d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
+            d.innerHTML = text;
+            b.appendChild(d);
+            b.scrollTop = b.scrollHeight;
+        }
+        
+        function submitRag() {
+            const inp = document.getElementById('ragInput');
+            const q = inp.value.trim();
+            if (!q) return;
+            inp.value = '';
+            appendMsg(q, false);
+            
+            // 유사 RAG 검색 알고리즘 (searchIndex 활용)
+            setTimeout(() => {
+                const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+                let bestMatch = null;
+                let maxScore = 0;
+                
+                if (typeof searchIndex !== 'undefined') {
+                    searchIndex.forEach(item => {
+                        let score = 0;
+                        const text = (item.title + " " + item.content).toLowerCase();
+                        words.forEach(w => {
+                            const matches = text.split(w).length - 1;
+                            score += matches;
+                        });
+                        if (score > maxScore) {
+                            maxScore = score;
+                            bestMatch = item;
+                        }
+                    });
+                }
+                
+                if (bestMatch && maxScore > 0) {
+                    const snippet = bestMatch.content.substring(0, 150) + "...";
+                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
+                    appendMsg(reply, true);
+                } else {
+                    appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
+                }
+            }, 500);
+        }
+
+        // openSearch 기능 확장 (매개변수로 검색어 받기)
+        const origOpenSearch = window.openSearch;
+        window.openSearch = function(query) {
+            const overlay = document.getElementById('searchOverlay');
+            if(overlay) {
+                overlay.classList.add('active');
+                const inp = document.getElementById('searchInput');
+                if(inp) {
+                    inp.focus();
+                    if(typeof query === 'string') {
+                        inp.value = query;
+                        // Trigger search event
+                        inp.dispatchEvent(new Event('input'));
+                    }
+                }
+            }
+        };
+    </script>
+
 </body>
 </html>
