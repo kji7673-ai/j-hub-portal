@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784940977">
+    <link rel="manifest" href="manifest.json?v=1784941898">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -474,7 +474,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784940977"></script>
+    <script src="search_index.js?v=1784941898"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -1106,6 +1106,7 @@
         });
     </script>
 
+
     <!-- RAG Chatbot UI & Logic -->
     <button class="rag-btn" onclick="toggleRag()">💬</button>
     <div class="rag-chat-window" id="ragWindow">
@@ -1175,24 +1176,6 @@
                 }
             }, 500);
         }
-
-        // openSearch 기능 확장 (매개변수로 검색어 받기)
-        const origOpenSearch = window.openSearch;
-        window.openSearch = function(query) {
-            const overlay = document.getElementById('searchOverlay');
-            if(overlay) {
-                overlay.classList.add('active');
-                const inp = document.getElementById('searchInput');
-                if(inp) {
-                    inp.focus();
-                    if(typeof query === 'string') {
-                        inp.value = query;
-                        // Trigger search event
-                        inp.dispatchEvent(new Event('input'));
-                    }
-                }
-            }
-        };
     </script>
 
 </body>

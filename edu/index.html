@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="J-Hub">
     <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784940977">
+    <link rel="manifest" href="manifest.json?v=1784941898">
     
     <!-- Cache Busting Meta Tags -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -473,7 +473,7 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784940977"></script>
+    <script src="search_index.js?v=1784941898"></script>
     <script>
         // Dark Mode Logic
         function initTheme() {
@@ -1696,6 +1696,7 @@
         }
     </script>
 
+
     <!-- RAG Chatbot UI & Logic -->
     <button class="rag-btn" onclick="toggleRag()">💬</button>
     <div class="rag-chat-window" id="ragWindow">
@@ -1713,22 +1714,22 @@
     </div>
     
     <script>
-        function toggleRag() {{
+        function toggleRag() {
             const w = document.getElementById('ragWindow');
             w.classList.toggle('active');
             if (w.classList.contains('active')) document.getElementById('ragInput').focus();
-        }}
+        }
         
-        function appendMsg(text, isAi) {{
+        function appendMsg(text, isAi) {
             const b = document.getElementById('ragBody');
             const d = document.createElement('div');
             d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
             d.innerHTML = text;
             b.appendChild(d);
             b.scrollTop = b.scrollHeight;
-        }}
+        }
         
-        function submitRag() {{
+        function submitRag() {
             const inp = document.getElementById('ragInput');
             const q = inp.value.trim();
             if (!q) return;
@@ -1736,53 +1737,35 @@
             appendMsg(q, false);
             
             // 유사 RAG 검색 알고리즘 (searchIndex 활용)
-            setTimeout(() => {{
+            setTimeout(() => {
                 const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
                 let bestMatch = null;
                 let maxScore = 0;
                 
-                if (typeof searchIndex !== 'undefined') {{
-                    searchIndex.forEach(item => {{
+                if (typeof searchIndex !== 'undefined') {
+                    searchIndex.forEach(item => {
                         let score = 0;
                         const text = (item.title + " " + item.content).toLowerCase();
-                        words.forEach(w => {{
+                        words.forEach(w => {
                             const matches = text.split(w).length - 1;
                             score += matches;
-                        }});
-                        if (score > maxScore) {{
+                        });
+                        if (score > maxScore) {
                             maxScore = score;
                             bestMatch = item;
-                        }}
-                    }});
-                }}
+                        }
+                    });
+                }
                 
-                if (bestMatch && maxScore > 0) {{
+                if (bestMatch && maxScore > 0) {
                     const snippet = bestMatch.content.substring(0, 150) + "...";
-                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${{bestMatch.title}}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${{snippet}}</span><br><br><a href="${{bestMatch.url}}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
+                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
                     appendMsg(reply, true);
-                }} else {{
+                } else {
                     appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
-                }}
-            }}, 500);
-        }}
-
-        // openSearch 기능 확장 (매개변수로 검색어 받기)
-        const origOpenSearch = window.openSearch;
-        window.openSearch = function(query) {{
-            const overlay = document.getElementById('searchOverlay');
-            if(overlay) {{
-                overlay.classList.add('active');
-                const inp = document.getElementById('searchInput');
-                if(inp) {{
-                    inp.focus();
-                    if(typeof query === 'string') {{
-                        inp.value = query;
-                        // Trigger search event
-                        inp.dispatchEvent(new Event('input'));
-                    }}
-                }}
-            }}
-        }};
+                }
+            }, 500);
+        }
     </script>
 
 </body>
