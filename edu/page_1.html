@@ -2,22 +2,12 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    
-    <!-- PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="J-Hub">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784951782">
-    
-    <!-- Cache Busting Meta Tags -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    
-    <!-- PWA Meta Tags -->
-    <title>01 진양 AI 마인드셋 및 보안규정 - 진양엔지니어링 AI 교육 플랫폼</title>
+    <link rel="manifest" href="manifest.json">
+    <title>01 진양 AI 마인드셋 및 보안규정</title>
     <style>
     :root {
         --primary: #0066cc;
@@ -350,8 +340,7 @@
     .quiz-exp { margin-top: 16px; padding: 16px; background: #e3f2fd; border-radius: 8px; font-size: 14px; color: #0d47a1; display: none; line-height: 1.5; }
     
     .badge-done { position: absolute; top: 16px; right: 16px; background: #2e7d32; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; opacity: 0.9; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-
-
+\n
     /* LEAD MAGNET GATE */
     .gated-content { overflow: hidden; position: relative; transition: max-height 0.5s ease; }
     .gated-content::after {
@@ -474,127 +463,126 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784951782"></script>
-    <script>
-        // Dark Mode Logic
-        function initTheme() {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        }
-        initTheme();
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            if (current === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-    </script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true});</script>
+    <!-- Katex -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
 </head>
 <body>
-    <div id="securityToast" class="security-toast">🚨 보안 규정: 외부 유출 방지를 위해 인쇄/저장이 차단되었습니다.</div>
-    <div class="progress-container">
-        <div class="progress-bar" id="myBar"></div>
-    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     
-    <div class="global-nav">
-        (주)진양엔지니어링 건축사사무소
-    </div>
     
-    <div class="sub-nav">
-        <a href="index.html" class="sub-nav-brand">J-Hub Portal</a>
-        <div class="nav-actions">
-            <button class="action-btn" id="favBtn" onclick="toggleFavorite()" title="즐겨찾기">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" id="favIcon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </button>
-            <a href="index.html" class="action-btn" title="대시보드(홈)로 가기">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-            </a>
-            <button class="action-btn" onclick="toggleTheme()" title="다크모드 토글">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            </button>
-            <button class="action-btn" onclick="masterLogin()" title="직원 인증">
-                <span style="font-size:16px;">🔐</span>
-            </button>
-            <button class="action-btn" onclick="openSearch()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <span class="desktop-only" style="display:none;">검색</span>
-            </button>
-            <button class="action-btn" onclick="toggleMenu()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                <span class="desktop-only" style="display:none;">목차</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar" id="desktopSidebar">
+    <!-- Sidebar Items (Jinja) -->
+    
         <div class="toc-category">📚 공통 모듈</div>
-        <div class="toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_0.html" >전체 목차 및 학습 로드맵</a></div>
+        
+    
         <div class="toc-category">📘 실전 가이드</div>
-        <div class="toc-item active"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_1.html" class="active">01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="toc-item"><a href="page_2.html" >02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="toc-item"><a href="page_3.html" >03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="toc-item"><a href="page_4.html" >04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_5.html" >05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+    
         <div class="toc-category">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_6.html" >일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="toc-item"><a href="page_8.html" >통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="toc-item"><a href="page_13.html" >레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="toc-item"><a href="page_14.html" >레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+    
         <div class="toc-category">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+        <div class="toc-item"><a href="page_7.html" >서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="toc-item"><a href="page_10.html" >SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="toc-item"><a href="page_11.html" >SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_12.html" >SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
+        <div class="toc-item"><a href="page_17.html" >SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+    
         <div class="toc-category">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
-    </div>
+        
+        <div class="toc-item"><a href="page_9.html" >1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="toc-item"><a href="page_15.html" >📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="toc-item"><a href="page_16.html" >📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+    
+    </div> <!-- end desktop-sidebar -->
 
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
-        <div style="margin-bottom: 40px; font-size: 14px; color: var(--ink-muted); font-weight: 600;">J-Hub Portal 목차</div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📚 공통 모듈</div>
-        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📘 실전 가이드</div>
-        <div class="mobile-toc-item active"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
+        <div style="margin-bottom: 40px; font-size: 14px; color: #7a7a7a; font-weight: 600;">J-Hub Portal 목차</div>
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📚 공통 모듈</div>
+        
+        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📘 실전 가이드</div>
+        
+        <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
+        
+        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
+        
+        <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
         <div class="mobile-toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
+        
+        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+        
     </div>
     
     <!-- Search Overlay -->
@@ -606,25 +594,26 @@
         </div>
     </div>
 
-    <div class="main-content-wrapper" id="mainWrapper">
-        <div class="main-content">
-            <div class="viewer-card">
-<div class="article-toc">
-<strong>본문 목차</strong>
-<a href="#건축의-미래를-준비하며-인간의-온기와-AI의-만남">&nbsp;&nbsp;· 건축의 미래를 준비하며: 인간의 온기와 AI의 만남</a>
-<a href="#끊임없는-발전-J-Hub-플랫폼의-진화-단계">&nbsp;&nbsp;· 끊임없는 발전, J-Hub 플랫폼의 진화 단계</a>
-<a href="#진양-AI-통합-플랫폼-설계-전-생애주기-Life-Cycle-7대-비전">&nbsp;&nbsp;· 진양 AI 통합 플랫폼: 설계 전 생애주기(Life-Cycle) 7대 비전</a>
-<a href="#AI의-사고방식과-소통의-문법-16가지-핵심-키워드-">&nbsp;&nbsp;· AI의 사고방식과 소통의 문법 (16가지 핵심 키워드)</a>
-<a href="#개인-플랫폼의-가치와-위험한-함정">&nbsp;&nbsp;· 개인 플랫폼의 가치와 위험한 함정</a>
-<a href="#플랫폼-구축은-끝이-아니라-시작입니다">&nbsp;&nbsp;· 플랫폼 구축은 끝이 아니라 시작입니다</a>
-<a href="#데이터-보안-및-프라이버시-보호">&nbsp;&nbsp;· 데이터 보안 및 프라이버시 보호</a>
-</div>
-                <div class="breadcrumb"><a href="index.html">홈</a> > 📘 실전 가이드 > <span>현재 문서</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-1">🌱 Lv.1 입문</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 35분</span></div>
-                <h1 class="page-title" style="margin-top: 0;">01 진양 AI 마인드셋 및 보안규정</h1>
+    <!-- Main Content Block -->
+    
+<div class="main-content-wrapper" id="mainWrapper">
+    <div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden;">
+        <div class="doc-meta-header">
+            <span class="level-tag level-1">🌱 Lv.1 입문</span>
+            <span class="doc-date">2026-07-25</span>
+            <span class="doc-id-badge">ID: 1</span>
+        </div>
+        <h1 class="page-title">01 진양 AI 마인드셋 및 보안규정</h1>
+        
+        <div style="margin-bottom: 40px;">
+            <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px;">이 문서가 다루는 내용</div>
+            <div style="font-size: 16px; color: var(--ink); line-height: 1.5; padding: 16px; background: var(--canvas); border-radius: 12px; border: 1px solid var(--hairline);">
+                01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.
+            </div>
+        </div>
 
-                <div class="md-content gated-content" id="mdContentWrapper">
-                    <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br/>---json
+        <div class="markdown-body">
+            <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>---json
 {
   "id": 1,
   "title": "통합본 1. 진양 AI 여정과 7대 비전",
@@ -634,36 +623,43 @@
   "date": "2026-07-24",
   "summary": "AI 시대 건축의 미래, 진양의 7대 비전과 플랫폼 진화 연대기"
 }</div>
-<hr/>
+<hr />
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 수백억을 날릴 뻔한 15%의 오차</span><span class="ep-tag">실패</span></div>
-<p>2024년 1월, 엑셀 수작업으로 용적률을 산정하다 15%를 과다 산정하는 사고가 발생했습니다. 이는 AI 플랫폼 도입의 결정적 계기가 되었습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 수백억을 날릴 뻔한 15%의 오차</span><span class="ep-tag">실패</span></div>
+  <p>2024년 1월, 엑셀 수작업으로 용적률을 산정하다 15%를 과다 산정하는 사고가 발생했습니다. 이는 AI 플랫폼 도입의 결정적 계기가 되었습니다.</p>
 </div>
-<h3 id="건축의-미래를-준비하며-인간의-온기와-AI의-만남">건축의 미래를 준비하며: 인간의 온기와 AI의 만남</h3>
+
+<h3>건축의 미래를 준비하며: 인간의 온기와 AI의 만남</h3>
 <p>요즘 저는 진양엔지니어링의 미래를 두고 깊은 고민을 하고 있습니다. 한 가지 분명한 사실은, 지금까지 우리가 해왔던 전통적인 건축 설계 방식에 거대한 패러다임의 변화가 다가오고 있다는 점입니다.</p>
 <p>앞으로는 도면과 산출물을 빚어내는 과정 자체가 고도화된 AI 플랫폼 위에서 진행될 것입니다. 하지만, 아무리 뛰어난 기술과 알고리즘이 도입되더라도 <strong>그 차가운 플랫폼 속에 '인간의 따뜻한 온기'와 '건축적 철학'을 불어넣는 것은 영원히 우리 건축사들의 몫입니다.</strong></p>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">한 사람의 품질을 넘어, '집단 지성'의 체계로</h4>
 <p>오늘 저는 직원 여러분께 통합 사업성 검토 플랫폼을 브리핑하며 이런 이야기를 했습니다. 제가 이 플랫폼을 만든 진짜 이유는, 그동안 제가 실무를 하며 머릿속으로 거쳤던 <strong>'생각의 순서와 판단의 체계'를 밖으로 꺼내어 정립하기 위함</strong>입니다.</p>
+
 <div class="alert alert-info">
-<p>앞으로 진양엔지니어링의 품질은 뛰어나고 경험 많은 '어떤 한 사람'에게 전적으로 의존해서는 안 됩니다. 규모 검토뿐만이 아닙니다. 도면을 치고, 디자인을 할 때도 우리는 저마다 "왜 이것이 좋은 디자인인지" 논리적으로 이해하고 풀이하는 각자의 방식을 가지고 있습니다.</p>
-<p style="margin-bottom: 0;">우리 머릿속에 흩어져 있던 그 <strong>'생각의 순서'를 하나의 플랫폼과 체계(System)로 정립해 둔다면, 앞으로 우리 진양의 여러 구성원들이 그 뼈대 위에 각자의 생각과 아이디어를 보태어 끝없이 발전시켜 나갈 수 있습니다.</strong> 이것이 우리가 지금 설계 철학을 시스템화하고 있는 진짜 이유입니다.</p>
+    <p>앞으로 진양엔지니어링의 품질은 뛰어나고 경험 많은 '어떤 한 사람'에게 전적으로 의존해서는 안 됩니다. 규모 검토뿐만이 아닙니다. 도면을 치고, 디자인을 할 때도 우리는 저마다 "왜 이것이 좋은 디자인인지" 논리적으로 이해하고 풀이하는 각자의 방식을 가지고 있습니다.</p>
+    <p style="margin-bottom: 0;">우리 머릿속에 흩어져 있던 그 <strong>'생각의 순서'를 하나의 플랫폼과 체계(System)로 정립해 둔다면, 앞으로 우리 진양의 여러 구성원들이 그 뼈대 위에 각자의 생각과 아이디어를 보태어 끝없이 발전시켜 나갈 수 있습니다.</strong> 이것이 우리가 지금 설계 철학을 시스템화하고 있는 진짜 이유입니다.</p>
 </div>
+
 <h4 style="margin-top: 30px; color: #e53e3e;">비판적 성찰: '집단 지성'의 환상과 우리가 넘어야 할 벽</h4>
 <p>하지만 플랫폼이 모든 것을 해결해 주지 않습니다. 화려한 비전 이면에는 우리가 반드시 경계하고 극복해야 할 냉혹한 현실의 함정들이 도사리고 있습니다.</p>
 <div class="alert alert-secondary" style="border-left-color: #e53e3e; background-color: #fff5f5;">
-<ul>
-<li><strong>'하향 평준화(De-skilling)'의 경계:</strong> 직원들이 이 플랫폼을 '생각을 멈추는 자판기'로 써서는 안 됩니다. 버튼만 누르면 결과가 나오기 때문에, 오히려 "왜 이런 결과가 나오는지" 고민하는 훈련을 멈추게 될 위험이 가장 무섭습니다. 기계에 의존하기 전에 반드시 <strong>"나의 가설과 직관"</strong>을 먼저 세우는 습관을 잃지 말아야 합니다.</li>
-<li><strong>쓰레기를 넣으면 쓰레기가 쌓인다 (Garbage In, Garbage Out):</strong> 엉터리 논리나 틀린 해석이 플랫폼에 올라오면 회사 전체의 지식이 오염됩니다. 집단 지성은 <strong>'치열한 상호 검증'</strong>이 동반될 때만 성립합니다.</li>
-<li><strong>플랫폼은 족쇄가 아닙니다:</strong> 제가 만든 이 생각의 뼈대(템플릿)가 여러분의 창의성을 가두는 감옥이 되어서는 안 됩니다. 시스템의 맹점을 발견하고 끊임없이 파괴하며 새롭게 구축하는 것, 그것이 여러분의 역할입니다.</li>
-</ul>
-<p style="margin-top: 10px; margin-bottom: 0;"><strong>[우리의 약속]</strong> 훌륭한 프롬프트를 발견하거나 치명적인 에러 방어 로직을 공유하여 <strong>'회사의 시스템을 진화시킨 직원'</strong>에게는 그에 걸맞은 명시적이고 파격적인 보상을 약속합니다.</p>
+    <ul>
+        <li><strong>'하향 평준화(De-skilling)'의 경계:</strong> 직원들이 이 플랫폼을 '생각을 멈추는 자판기'로 써서는 안 됩니다. 버튼만 누르면 결과가 나오기 때문에, 오히려 "왜 이런 결과가 나오는지" 고민하는 훈련을 멈추게 될 위험이 가장 무섭습니다. 기계에 의존하기 전에 반드시 <strong>"나의 가설과 직관"</strong>을 먼저 세우는 습관을 잃지 말아야 합니다.</li>
+        <li><strong>쓰레기를 넣으면 쓰레기가 쌓인다 (Garbage In, Garbage Out):</strong> 엉터리 논리나 틀린 해석이 플랫폼에 올라오면 회사 전체의 지식이 오염됩니다. 집단 지성은 <strong>'치열한 상호 검증'</strong>이 동반될 때만 성립합니다.</li>
+        <li><strong>플랫폼은 족쇄가 아닙니다:</strong> 제가 만든 이 생각의 뼈대(템플릿)가 여러분의 창의성을 가두는 감옥이 되어서는 안 됩니다. 시스템의 맹점을 발견하고 끊임없이 파괴하며 새롭게 구축하는 것, 그것이 여러분의 역할입니다.</li>
+    </ul>
+    <p style="margin-top: 10px; margin-bottom: 0;"><strong>[우리의 약속]</strong> 훌륭한 프롬프트를 발견하거나 치명적인 에러 방어 로직을 공유하여 <strong>'회사의 시스템을 진화시킨 직원'</strong>에게는 그에 걸맞은 명시적이고 파격적인 보상을 약속합니다.</p>
 </div>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">새로운 생태계로의 초대</h4>
 <p>앞으로 이어질 다음 장들에서는 우리가 나아갈 <strong>[설계 생애주기 7대 비전]</strong>과, AI를 다루기 위한 <strong>[15가지 핵심 사고방식]</strong>을 차례로 보여줄 것입니다.</p>
 <p>이 거대한 혁신은 단순한 도구의 변화가 아니라, 데이터를 다루는 새로운 생태계로 전환하려는 여러분의 깨어있는 의지 없이는 불가능합니다. 제가 겪은 치열한 고민의 과정과 해답을 담은 이 프로그램이, 진양의 새로운 미래를 여는 든든한 나침반이 되기를 바랍니다.</p>
-<p><br/></p>
+<p><br></p>
 <p style="text-align: right; font-weight: bold;">대표이사 김중일 드림</p>
-<hr/>
+
+<hr>
+
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 timeline
     title 플랫폼 진화의 연대기
@@ -673,112 +669,130 @@ timeline
     Phase 4 : 2026.01~2026.07 : 교육 플랫폼 및 지식 경영
     Phase 5 : 2026.08~2027 : 상용화 및 산업 확산
 </div>
-<h3 id="끊임없는-발전-J-Hub-플랫폼의-진화-단계">끊임없는 발전, J-Hub 플랫폼의 진화 단계</h3>
+
+<h3>끊임없는 발전, J-Hub 플랫폼의 진화 단계</h3>
 <p>현재 우리가 사용하고 있는 '정비사업 통합검토보고서'와 'J-Hub 교육 플랫폼'은 하루아침에 만들어진 것이 아닙니다. 기술의 발전과 레드팀의 치열한 비판, 그리고 실무진의 피드백이 결합되어 다음의 5단계를 거쳐 폭발적으로 진화해 왔습니다.</p>
+
 <h4>🚀 Phase 1: 태동기 (2024.01~2024.06 / 수작업과 엑셀의 시대)</h4>
 <p>모든 법규 검토와 대지면적 산출을 담당자의 경험과 수작업에 의존하던 시기입니다.</p>
 <table class="table">
-<thead><tr><th>항목</th><th>Before</th><th>After (Phase 2 전환 시)</th></tr></thead>
-<tbody>
-<tr><td>법규 검토</td><td>수작업 6~9일</td><td>AI 보조 3~4일</td></tr>
-<tr><td>면적 산출</td><td>엑셀 수식 오류 빈발</td><td>공식 템플릿 표준화</td></tr>
-<tr><td>보고서 작성</td><td>워드/PPT 수동 작성</td><td>반자동화 시작</td></tr>
-</tbody>
+  <thead><tr><th>항목</th><th>Before</th><th>After (Phase 2 전환 시)</th></tr></thead>
+  <tbody>
+    <tr><td>법규 검토</td><td>수작업 6~9일</td><td>AI 보조 3~4일</td></tr>
+    <tr><td>면적 산출</td><td>엑셀 수식 오류 빈발</td><td>공식 템플릿 표준화</td></tr>
+    <tr><td>보고서 작성</td><td>워드/PPT 수동 작성</td><td>반자동화 시작</td></tr>
+  </tbody>
 </table>
 <p><strong>전환 계기:</strong> [A구역] 프로젝트에서 엑셀 셀 참조 오류로 용적률을 15% 과다 산정하는 사건 발생. 이를 계기로 AI 도입을 본격 검토.</p>
+
 <h4>🚀 Phase 2: AI 도입 및 프롬프트 표준화 (2024.07~2025.03)</h4>
 <p>생성형 AI(ChatGPT, Gemini 등)를 실무에 도입하기 시작한 단계입니다.</p>
 <ul>
-<li><strong>도입 기술:</strong> ChatGPT-4, Google Gemini 1.5 Pro</li>
-<li><strong>핵심 성과:</strong> '마법의 프롬프트 템플릿' SOP 구축 → 누구나 일정 수준 이상의 법규 요약 가능</li>
-<li><strong>한계 발견:</strong> AI 환각(Hallucination) 문제 — 조례 수치를 틀리게 답변하는 사례 다수 발생</li>
+  <li><strong>도입 기술:</strong> ChatGPT-4, Google Gemini 1.5 Pro</li>
+  <li><strong>핵심 성과:</strong> '마법의 프롬프트 템플릿' SOP 구축 → 누구나 일정 수준 이상의 법규 요약 가능</li>
+  <li><strong>한계 발견:</strong> AI 환각(Hallucination) 문제 — 조례 수치를 틀리게 답변하는 사례 다수 발생</li>
 </ul>
 <p><strong>전환 계기:</strong> AI가 제2종일반주거지역 용적률을 200%로 답변했으나 실제 해당 구역 지구단위계획에서는 170%로 제한되어 있었던 위기 상황 발생. '교차 검증 매뉴얼' 수립의 직접적 계기.</p>
+
 <h4>🚀 Phase 3: 통합 플랫폼 구축 (2025.04~2025.12)</h4>
 <p>파편화된 AI 사용을 하나의 통합 시스템으로 결집한 단계입니다.</p>
 <ul>
-<li><strong>도입 기술:</strong> Python FastAPI, React, SQLite, VWorld API, 건축물대장 API</li>
-<li><strong>핵심 성과:</strong> 정비사업 통합검토보고서 자동생성 시스템 구축 → 법규검토 <strong>6~9일 → 1일</strong>로 단축</li>
-<li><strong>아키텍처:</strong> 3계층 구조 (프론트엔드 + 백엔드 + 외부 API) 확립</li>
+  <li><strong>도입 기술:</strong> Python FastAPI, React, SQLite, VWorld API, 건축물대장 API</li>
+  <li><strong>핵심 성과:</strong> 정비사업 통합검토보고서 자동생성 시스템 구축 → 법규검토 <strong>6~9일 → 1일</strong>로 단축</li>
+  <li><strong>아키텍처:</strong> 3계층 구조 (프론트엔드 + 백엔드 + 외부 API) 확립</li>
 </ul>
 <p><strong>전환 계기:</strong> 동시 3개 구역 검토 의뢰가 들어오면서 수작업으로는 물리적으로 대응 불가능한 상황 발생.</p>
+
 <h4>🚀 Phase 4: 교육 플랫폼 및 지식 경영 (2026.01~2026.07 현재)</h4>
 <p>축적된 노하우를 체계적으로 교육하고, 전사 지식 자산으로 관리하는 단계입니다.</p>
 <ul>
-<li><strong>도입 기술:</strong> J-Hub PWA(스마트폰 앱처럼 작동하는 웹사이트), GitHub Pages, Apple Design System, 이중 빌드(외부 공개용 + 사내 전용)</li>
-<li><strong>핵심 성과:</strong> 전 직원 대상 AI 교육 플랫폼 구축, 29편의 교육 문서 체계화, 오프라인 지원</li>
-<li><strong>조직 변화:</strong> 레드팀(Red Team) 프로토콜 도입 — 모든 시스템에 비판적 감사 적용</li>
+  <li><strong>도입 기술:</strong> J-Hub PWA(스마트폰 앱처럼 작동하는 웹사이트), GitHub Pages, Apple Design System, 이중 빌드(외부 공개용 + 사내 전용)</li>
+  <li><strong>핵심 성과:</strong> 전 직원 대상 AI 교육 플랫폼 구축, 29편의 교육 문서 체계화, 오프라인 지원</li>
+  <li><strong>조직 변화:</strong> 레드팀(Red Team) 프로토콜 도입 — 모든 시스템에 비판적 감사 적용</li>
 </ul>
+
 <h4>🚀 Phase 5: 상용화 및 산업 확산 (2026.08~2027 전망)</h4>
 <p>내부 시스템을 외부 건축사사무소에도 제공하는 SaaS 플랫폼으로 확장하는 비전입니다.</p>
 <ul>
-<li><strong>목표 기술:</strong> 구독형 SaaS, 퀴즈/수료 인증 시스템, 멀티 테넌시(하나의 시스템을 여러 회사가 독립 사용)</li>
-<li><strong>시장 기회:</strong> 한국 건축사사무소 약 7,500개소 + 건설 엔지니어링 기업 약 3,000개</li>
-<li><strong>전략:</strong> 4개 트랙(입문/실무/보안/개발) × 3레벨 학습 경로 + BIM 연동</li>
+  <li><strong>목표 기술:</strong> 구독형 SaaS, 퀴즈/수료 인증 시스템, 멀티 테넌시(하나의 시스템을 여러 회사가 독립 사용)</li>
+  <li><strong>시장 기회:</strong> 한국 건축사사무소 약 7,500개소 + 건설 엔지니어링 기업 약 3,000개</li>
+  <li><strong>전략:</strong> 4개 트랙(입문/실무/보안/개발) × 3레벨 학습 경로 + BIM 연동</li>
 </ul>
+
 <h4>📊 진화 단계별 생산성 변화</h4>
 <table class="table">
-<thead><tr><th>업무</th><th>Phase 1</th><th>Phase 2</th><th>Phase 3</th><th>Phase 4</th></tr></thead>
-<tbody>
-<tr><td>법규 검토</td><td>6~9일</td><td>3~4일</td><td>1일</td><td>0.5일</td></tr>
-<tr><td>보고서 작성</td><td>3일</td><td>2일</td><td>4시간</td><td>2시간</td></tr>
-<tr><td>신입 교육</td><td>3개월 OJT</td><td>2개월</td><td>1개월</td><td>2주 (J-Hub)</td></tr>
-<tr><td>오류 발생률</td><td>~15%</td><td>~8%</td><td>~3%</td><td>~1%</td></tr>
-</tbody>
+  <thead><tr><th>업무</th><th>Phase 1</th><th>Phase 2</th><th>Phase 3</th><th>Phase 4</th></tr></thead>
+  <tbody>
+    <tr><td>법규 검토</td><td>6~9일</td><td>3~4일</td><td>1일</td><td>0.5일</td></tr>
+    <tr><td>보고서 작성</td><td>3일</td><td>2일</td><td>4시간</td><td>2시간</td></tr>
+    <tr><td>신입 교육</td><td>3개월 OJT</td><td>2개월</td><td>1개월</td><td>2주 (J-Hub)</td></tr>
+    <tr><td>오류 발생률</td><td>~15%</td><td>~8%</td><td>~3%</td><td>~1%</td></tr>
+  </tbody>
 </table>
-<hr/>
+
+<hr>
+
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 flowchart LR
-    A((기획)) --&gt; B((심의))
-    B --&gt; C((인허가))
-    C --&gt; D((실시설계))
-    D --&gt; E((시공))
+    A((기획)) --> B((심의))
+    B --> C((인허가))
+    C --> D((실시설계))
+    D --> E((시공))
 
     F[진양 AI 코어]
-    F ===&gt;|사업성 엑셀| A
-    F ===&gt;|법규 검토| B
-    F ===&gt;|문서 비교| C
-    F ===&gt;|SOP 체크| D
-    F ===&gt;|도면 Q/A| E
+    F ===>|사업성 엑셀| A
+    F ===>|법규 검토| B
+    F ===>|문서 비교| C
+    F ===>|SOP 체크| D
+    F ===>|도면 Q/A| E
 
     style F fill:#0066cc,color:#fff,stroke:#fff
 
 </div>
-<h3 id="진양-AI-통합-플랫폼-설계-전-생애주기-Life-Cycle-7대-비전">진양 AI 통합 플랫폼: 설계 전 생애주기(Life-Cycle) 7대 비전</h3>
+<h3>진양 AI 통합 플랫폼: 설계 전 생애주기(Life-Cycle) 7대 비전</h3>
 <p>진양엔지니어링의 AI 플랫폼은 기획부터 설계, 검증에 이르는 건축 업무의 전 생애주기를 관통합니다. 단순 반복 업무의 자동화를 넘어, <strong>설계의 본질(논리와 수학)</strong>을 AI가 대체하고 <strong>휴먼 에러를 원천 차단</strong>하는 7대 통합 비전으로 재편됩니다.</p>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">[Phase 1. 기획 및 수주 단계 (Pre-Design)]</h4>
 <div class="alert alert-secondary">
-<dl style="margin: 0;">
-<dt>1. AI 수익 극대화 시뮬레이터 (ROI Optimizer)</dt>
-<dd style="border:none; padding-left:0; color:var(--ink);">단순한 면적 산출을 넘어, 실시간 공사비와 주변 분양가를 연동하여 건축주에게 가장 수익률이 높은 최적의 대안을 제안하는 디벨로퍼 수준의 금융 컨설팅 툴입니다.</dd>
-<dt>2. 심의 통과 및 입찰 '필승 확률' 예측 AI (Risk Manager)</dt>
-<dd style="border:none; padding-left:0; color:var(--ink);">수십 년간 축적된 타사 탈락 사례와 지자체 성향 데이터를 학습하여, 초기 도면의 심의 반려 리스크를 예측하고 방어 전략을 사전에 수립합니다.</dd>
-<dt>3. 건축주 참여형 '인터랙티브 쇼룸' (Interactive Client Portal)</dt>
-<dd style="border:none; padding-left:0; color:var(--ink);">건축주가 직접 태블릿으로 임대 비율이나 층수를 조작하며 실시간 수익 변화를 체감할 수 있게 하는 영업용 다이내믹 프레젠테이션 포털입니다.</dd>
-<dt>4. 법규 및 시장 동향 실시간 추적망 (Mega-Tracker)</dt>
-<dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">정비사업 정보몽땅, 지자체 고시 등 매일 쏟아지는 법규와 정책 변화를 크롤링하여 앞선 시스템들의 엔진에 최신 데이터를 주입합니다.</dd>
-</dl>
+    <dl style="margin: 0;">
+        <dt>1. AI 수익 극대화 시뮬레이터 (ROI Optimizer)</dt>
+        <dd style="border:none; padding-left:0; color:var(--ink);">단순한 면적 산출을 넘어, 실시간 공사비와 주변 분양가를 연동하여 건축주에게 가장 수익률이 높은 최적의 대안을 제안하는 디벨로퍼 수준의 금융 컨설팅 툴입니다.</dd>
+
+        <dt>2. 심의 통과 및 입찰 '필승 확률' 예측 AI (Risk Manager)</dt>
+        <dd style="border:none; padding-left:0; color:var(--ink);">수십 년간 축적된 타사 탈락 사례와 지자체 성향 데이터를 학습하여, 초기 도면의 심의 반려 리스크를 예측하고 방어 전략을 사전에 수립합니다.</dd>
+
+        <dt>3. 건축주 참여형 '인터랙티브 쇼룸' (Interactive Client Portal)</dt>
+        <dd style="border:none; padding-left:0; color:var(--ink);">건축주가 직접 태블릿으로 임대 비율이나 층수를 조작하며 실시간 수익 변화를 체감할 수 있게 하는 영업용 다이내믹 프레젠테이션 포털입니다.</dd>
+
+        <dt>4. 법규 및 시장 동향 실시간 추적망 (Mega-Tracker)</dt>
+        <dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">정비사업 정보몽땅, 지자체 고시 등 매일 쏟아지는 법규와 정책 변화를 크롤링하여 앞선 시스템들의 엔진에 최신 데이터를 주입합니다.</dd>
+    </dl>
 </div>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">[Phase 2. 설계 생성 단계 (Generative Design)]</h4>
 <div class="alert alert-info">
-<dl style="margin: 0;">
-<dt>5. AI 알고리즘 설계 엔진 (Auto-Generator)</dt>
-<dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">건축 업무의 80%를 차지하는 '논리와 수학'을 알고리즘화합니다. 모듈, 기둥 경간, 램프 회전 반경 등 규칙 기반으로 구성되는 지하 주차장 배치나 단위 세대 조합을 AI가 자동으로 생성하고 최적의 동선을 찾아냅니다. (외부 프롭테크 플러그인 연동 포함)</dd>
-</dl>
+    <dl style="margin: 0;">
+        <dt>5. AI 알고리즘 설계 엔진 (Auto-Generator)</dt>
+        <dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">건축 업무의 80%를 차지하는 '논리와 수학'을 알고리즘화합니다. 모듈, 기둥 경간, 램프 회전 반경 등 규칙 기반으로 구성되는 지하 주차장 배치나 단위 세대 조합을 AI가 자동으로 생성하고 최적의 동선을 찾아냅니다. (외부 프롭테크 플러그인 연동 포함)</dd>
+    </dl>
 </div>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">[Phase 3. 검증 및 품질 관리 단계 (Quality Assurance)]</h4>
 <div class="alert alert-secondary" style="border-left-color: #e53e3e; background-color: #fff5f5;">
-<dl style="margin: 0;">
-<dt>6. AI 정합성 교차 검증기 (Cross-Checker)</dt>
-<dd style="border:none; padding-left:0; color:var(--ink);">건축 도면과 구조 도면 간의 간섭, 구조 계산서 리스트와 실시 설계 도면 간의 불일치를 AI가 스캔하여 현장 시공 오류와 휴먼 에러를 원천 차단합니다.</dd>
-<dt>7. 실시간 데이터 연동 매트릭스 (Live Data Matrix)</dt>
-<dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">도면 상의 벽체를 움직이면 대지면적, 연면적, 주차대수 등 모든 건축 개요 수치가 엑셀 및 최종 보고서에 실시간으로 업데이트되는 BIM 기반의 '단일 진실 공급원(SSOT)'을 구축합니다.</dd>
-</dl>
+    <dl style="margin: 0;">
+        <dt>6. AI 정합성 교차 검증기 (Cross-Checker)</dt>
+        <dd style="border:none; padding-left:0; color:var(--ink);">건축 도면과 구조 도면 간의 간섭, 구조 계산서 리스트와 실시 설계 도면 간의 불일치를 AI가 스캔하여 현장 시공 오류와 휴먼 에러를 원천 차단합니다.</dd>
+
+        <dt>7. 실시간 데이터 연동 매트릭스 (Live Data Matrix)</dt>
+        <dd style="border:none; padding-left:0; margin-bottom:0; color:var(--ink);">도면 상의 벽체를 움직이면 대지면적, 연면적, 주차대수 등 모든 건축 개요 수치가 엑셀 및 최종 보고서에 실시간으로 업데이트되는 BIM 기반의 '단일 진실 공급원(SSOT)'을 구축합니다.</dd>
+    </dl>
 </div>
-<hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--hairline);"/>
+
+<hr style="margin: 40px 0; border: 0; border-top: 1px solid var(--hairline);">
 <p style="color: var(--body-muted); font-size: 14px;"><em>* <strong>비판적 전제조건:</strong> 6, 7번의 검증 AI가 작동하기 위해서는, 회사의 설계 환경이 선(Line) 중심의 2D CAD에서 속성 데이터를 가진 <strong>BIM(Building Information Modeling) 생태계로 100% 전환</strong>되는 뼈를 깎는 혁신이 선행되어야 합니다.</em></p>
-<hr/>
+
+<hr />
 <p>---json
 {
   "id": 3,
@@ -789,135 +803,149 @@ flowchart LR
   "date": "2026-07-14",
   "summary": "AI와 효과적으로 협업하기 위한 16가지 사고방식 정리"
 }</p>
-<hr/>
-<h3 id="AI의-사고방식과-소통의-문법-16가지-핵심-키워드-">AI의 사고방식과 소통의 문법 (16가지 핵심 키워드)</h3>
+<hr />
+<h3>AI의 사고방식과 소통의 문법 (16가지 핵심 키워드)</h3>
 <p>AI와 일하는 것은 단순히 컴퓨터를 다루는 것이 아니라, <strong>'지식은 방대하지만 우리 회사의 맥락은 모르는 외국인 신입사원'</strong>과 소통하는 것과 같습니다. 다음 16가지 용어를 통해 AI의 생각 패턴을 완벽히 이해해 보십시오.</p>
+
 <div class="row">
-<div class="col-md-6">
-<div class="alert alert-secondary">
-<h4>1. 프롬프트 (Prompt)</h4>
+    <div class="col-md-6">
+        <div class="alert alert-secondary">
+            <h4>1. 프롬프트 (Prompt)</h4>
+
 <div class="dialog">
-<div class="user">❌ 나쁜 프롬프트: 용적률 얼마야?</div>
-<div class="ai">용적률은 대지면적에 대한 연면적의 비율입니다... (동문서답)</div>
+  <div class="user">❌ 나쁜 프롬프트: 용적률 얼마야?</div>
+  <div class="ai">용적률은 대지면적에 대한 연면적의 비율입니다... (동문서답)</div>
 </div>
 <div class="dialog">
-<div class="user">✅ 좋은 프롬프트: 서울시 제2종일반주거지역의 법정 용적률 상한을 알려줘. 근거 조문 포함해서.</div>
-<div class="ai">서울시 제2종일반주거지역의 법정 용적률 상한은 200%입니다. (근거: 서울특별시 도시계획 조례 제55조 제1항 제2호)</div>
+  <div class="user">✅ 좋은 프롬프트: 서울시 제2종일반주거지역의 법정 용적률 상한을 알려줘. 근거 조문 포함해서.</div>
+  <div class="ai">서울시 제2종일반주거지역의 법정 용적률 상한은 200%입니다. (근거: 서울특별시 도시계획 조례 제55조 제1항 제2호)</div>
 </div>
-<p><strong>"천재적이지만 기억 상실증에 걸린 신입사원 다루기"</strong><br/>
+
+            <p><strong>"천재적이지만 기억 상실증에 걸린 신입사원 다루기"</strong><br>
             AI는 백지상태입니다. 프롬프트는 단순한 질문이 아니라, <strong>[역할 부여 ➔ 배경 설명 ➔ 명확한 지시]</strong>가 담긴 '완벽한 업무 지시서'여야 합니다.</p>
-</div>
-<div class="alert alert-info">
-<h4>2. 시스템 프롬프트 (System Prompt)</h4>
-<p><strong>"AI의 뇌에 심는 영구적인 최면"</strong><br/>
+        </div>
+        <div class="alert alert-info">
+            <h4>2. 시스템 프롬프트 (System Prompt)</h4>
+            <p><strong>"AI의 뇌에 심는 영구적인 최면"</strong><br>
             대화가 시작되기 전, <em>"너는 20년 차 서울시 도시계획 전문 건축사야"</em>라고 영구적인 정체성을 부여하여 엉뚱한 대답을 원천 차단하는 장치입니다.</p>
-</div>
-<div class="alert alert-secondary">
-<h4>3. 컨텍스트 (Context / 맥락)</h4>
-<p><strong>"AI의 시야(단기 기억) 통제하기"</strong><br/>
+        </div>
+        <div class="alert alert-secondary">
+            <h4>3. 컨텍스트 (Context / 맥락)</h4>
+            <p><strong>"AI의 시야(단기 기억) 통제하기"</strong><br>
             AI는 대화가 길어지면 앞서 말한 조건(예: 2종 일반주거)을 까먹습니다. 중요한 법적 제약사항은 대화 중간중간 지속적으로 상기시켜 주어야 합니다.</p>
-</div>
-<div class="alert alert-info">
-<h4>4. 토큰 (Token)</h4>
-<p><strong>"AI의 체력 게이지이자 밥그릇"</strong><br/>
+        </div>
+        <div class="alert alert-info">
+            <h4>4. 토큰 (Token)</h4>
+            <p><strong>"AI의 체력 게이지이자 밥그릇"</strong><br>
             AI는 글자를 '토큰' 단위로 읽습니다. 한 번에 읽을 수 있는 토큰(체력)에 한계가 있으므로, 500페이지짜리 법령집을 통째로 던져주면 과부하가 걸립니다. 핵심만 발췌해서 줘야 합니다.</p>
-</div>
-<div class="alert alert-secondary">
-<h4>5. 에이전트 (Agent)</h4>
-<p><strong>"손발이 달린 AI에게 미션 부여하기"</strong><br/>
+        </div>
+        <div class="alert alert-secondary">
+            <h4>5. 에이전트 (Agent)</h4>
+            <p><strong>"손발이 달린 AI에게 미션 부여하기"</strong><br>
             단순 챗봇이 입으로만 답한다면, 에이전트는 인터넷을 찾고 계산기를 두드리는 '손발'이 있습니다. <em>"지적도를 검색해서 면적을 알아내"</em>처럼 행동을 지시해야 합니다.</p>
-</div>
-<div class="alert alert-info">
-<h4>6. API (Application Programming Interface)</h4>
-<p><strong>"AI가 팩트(Fact)를 가져오는 직통 전화선"</strong><br/>
+        </div>
+        <div class="alert alert-info">
+            <h4>6. API (Application Programming Interface)</h4>
+            <p><strong>"AI가 팩트(Fact)를 가져오는 직통 전화선"</strong><br>
             AI의 기억에 의존하지 않고, 국토부나 지자체 서버에 실시간으로 전화를 걸어 "이 땅의 진짜 면적이 얼마야?"라고 물어보고 최신 팩트를 가져오는 통로입니다.</p>
-</div>
-<div class="alert alert-secondary">
-<h4>7. 마크다운 (Markdown / MD)</h4>
-<p><strong>"AI가 보고서를 그리는 마법의 펜"</strong><br/>
+        </div>
+        <div class="alert alert-secondary">
+            <h4>7. 마크다운 (Markdown / MD)</h4>
+            <p><strong>"AI가 보고서를 그리는 마법의 펜"</strong><br>
             AI는 마우스로 엑셀을 그릴 수 없습니다. 하지만 <em>"마크다운 표 형식으로 작성해"</em>라고 지시하면, 결과물이 우리 플랫폼 안에서 완벽하고 깔끔한 표로 자동 렌더링됩니다.</p>
-</div>
-<div class="alert alert-info">
-<h4>8. JSON</h4>
-<p><strong>"AI와 시스템이 주고받는 디지털 서류철"</strong><br/>
+        </div>
+        <div class="alert alert-info">
+            <h4>8. JSON</h4>
+            <p><strong>"AI와 시스템이 주고받는 디지털 서류철"</strong><br>
             사람이 읽기엔 복잡해 보이지만, AI가 건축 개요(용적률, 건폐율)를 정확한 숫자로 우리 플랫폼에 전달할 때 절대 에러가 나지 않게 규격화된 양식입니다.</p>
-</div>
-</div>
-<div class="col-md-6">
-<div class="alert alert-danger">
-<h4>9. 할루시네이션 (Hallucination / 환각)</h4>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="alert alert-danger">
+            <h4>9. 할루시네이션 (Hallucination / 환각)</h4>
+
 <div class="dialog">
-<div class="user">❌ 위험한 질문: 서울시 용적률 완화 특례법 제4조 내용을 알려줘.</div>
-<div class="ai">⚠️ 서울시 용적률 완화 특례법 제4조에 따르면... (존재하지 않는 가상의 법령을 자신 있게 답변)</div>
+  <div class="user">❌ 위험한 질문: 서울시 용적률 완화 특례법 제4조 내용을 알려줘.</div>
+  <div class="ai">⚠️ 서울시 용적률 완화 특례법 제4조에 따르면... (존재하지 않는 가상의 법령을 자신 있게 답변)</div>
 </div>
 <div class="dialog">
-<div class="user">✅ 안전한 질문: 이 PDF 원문 안에서만 근거를 찾아 답해줘. 문서에 없으면 "확인 불가"라고 해.</div>
-<div class="ai">첨부 문서에 해당 내용이 없습니다. 국가법령정보센터에서 직접 확인을 권장합니다.</div>
+  <div class="user">✅ 안전한 질문: 이 PDF 원문 안에서만 근거를 찾아 답해줘. 문서에 없으면 "확인 불가"라고 해.</div>
+  <div class="ai">첨부 문서에 해당 내용이 없습니다. 국가법령정보센터에서 직접 확인을 권장합니다.</div>
 </div>
-<p><strong>"모른다고 말하기 부끄러워하는 AI의 거짓말"</strong><br/>
+
+            <p><strong>"모른다고 말하기 부끄러워하는 AI의 거짓말"</strong><br>
             법규를 모를 때 유령 조례를 지어내는 본능입니다. 반드시 <em>"모르면 모른다고 대답해"</em>라는 방어막을 치고 교차 검증해야 합니다.</p>
-</div>
-<div class="alert alert-success">
-<h4>10. RAG (검색 증강 생성)</h4>
+        </div>
+        <div class="alert alert-success">
+            <h4>10. RAG (검색 증강 생성)</h4>
+
 <div class="dialog">
-<div class="user">❌ 맨손 질문: 이 구역의 노후도 현황을 분석해줘.</div>
-<div class="ai">일반적으로 노후 건축물은 30년 이상된 건축물을 말하며... (피상적 교과서 답변)</div>
+  <div class="user">❌ 맨손 질문: 이 구역의 노후도 현황을 분석해줘.</div>
+  <div class="ai">일반적으로 노후 건축물은 30년 이상된 건축물을 말하며... (피상적 교과서 답변)</div>
 </div>
 <div class="dialog">
-<div class="user">✅ RAG 활용: [첨부: 건축물대장 36필지 CSV] 이 데이터를 기반으로 노후도를 분석해줘.</div>
-<div class="ai">36필지 중 30년 이상 노후 건축물 28동(77.8%), 평균 준공연도 1987년. 정비구역 지정 기준(2/3 이상) 충족.</div>
+  <div class="user">✅ RAG 활용: [첨부: 건축물대장 36필지 CSV] 이 데이터를 기반으로 노후도를 분석해줘.</div>
+  <div class="ai">36필지 중 30년 이상 노후 건축물 28동(77.8%), 평균 준공연도 1987년. 정비구역 지정 기준(2/3 이상) 충족.</div>
 </div>
-<p><strong>"AI에게 전공 서적(법령집) 쥐여주기"</strong><br/>
+
+            <p><strong>"AI에게 전공 서적(법령집) 쥐여주기"</strong><br>
             할루시네이션을 막기 위해, 대답하기 전에 반드시 우리가 업로드한 '최신 건축법규 PDF'를 먼저 뒤져보고 그 안에서만 대답하게 강제하는 기술입니다.</p>
-</div>
-<div class="alert alert-success">
-<h4>11. 퓨샷 러닝 (Few-shot Learning)</h4>
-<p><strong>"개떡같이 말해도 찰떡같이 알아듣게 하는 예시의 힘"</strong><br/>
+        </div>
+        <div class="alert alert-success">
+            <h4>11. 퓨샷 러닝 (Few-shot Learning)</h4>
+            <p><strong>"개떡같이 말해도 찰떡같이 알아듣게 하는 예시의 힘"</strong><br>
             구구절절 설명하는 것보다, <em>"이런 양식으로 써줘"</em>라며 잘 쓴 보고서 예시(모범 답안)를 하나 던져주면 결과물의 품질이 100배 상승합니다.</p>
-</div>
-<div class="alert alert-success">
-<h4>12. 사고의 사슬 (Chain of Thought / CoT)</h4>
-<p><strong>"AI에게 수학 문제 풀이 과정 강제하기"</strong><br/>
+        </div>
+        <div class="alert alert-success">
+            <h4>12. 사고의 사슬 (Chain of Thought / CoT)</h4>
+
+            <p><strong>"AI에게 수학 문제 풀이 과정 강제하기"</strong><br>
             단순히 용적률 결과값만 묻지 말고, <em>"분자와 분모에 들어간 숫자와 계산 수식을 Step-by-Step으로 적어봐"</em>라고 지시하면 논리적 오류가 급격히 줄어듭니다.</p>
-</div>
-<div class="alert alert-warning">
-<h4>13. 온도 (Temperature / 파라미터)</h4>
-<p><strong>"AI의 창의성 조절 다이얼"</strong><br/>
+        </div>
+        <div class="alert alert-warning">
+            <h4>13. 온도 (Temperature / 파라미터)</h4>
+            <p><strong>"AI의 창의성 조절 다이얼"</strong><br>
             디자인 아이디어가 필요할 땐 온도를 높여 창의적으로 놔두고, 법규 검토나 숫자 계산을 할 땐 온도를 '0'으로 맞춰 엄격하고 딱딱한 로봇처럼 만들어야 합니다.</p>
-</div>
-<div class="alert alert-warning">
-<h4>14. 벡터 DB (Vector Database)</h4>
-<p><strong>"의미로 찾는 마법의 도서관"</strong><br/>
+        </div>
+        <div class="alert alert-warning">
+            <h4>14. 벡터 DB (Vector Database)</h4>
+            <p><strong>"의미로 찾는 마법의 도서관"</strong><br>
             단순 단어 검색이 아니라 '의미'를 이해합니다. "주차장 규제"라고 치면, 문서에 그 단어가 없어도 의미가 비슷한 "주차대수 완화 조례"를 스스로 찾아옵니다.</p>
-</div>
-<div class="alert alert-danger">
-<h4>15. 편향과 오버피팅 (Bias &amp; Overfitting)</h4>
-<p><strong>"특정 지자체 룰에 갇힌 AI"</strong><br/>
+        </div>
+        <div class="alert alert-danger">
+            <h4>15. 편향과 오버피팅 (Bias & Overfitting)</h4>
+            <p><strong>"특정 지자체 룰에 갇힌 AI"</strong><br>
             서울시 프로젝트만 계속 시키면, 나중에 부산 프로젝트를 맡겼을 때 무의식적으로 서울시 조례를 적용하려는 경향입니다. 지역 조건을 매번 명확히 리셋해야 합니다.</p>
-</div>
-<div class="alert alert-primary" style="border: 2px solid var(--blueprint-blue); background-color: #f0f7ff;">
-<h4 style="color: var(--blueprint-blue);">16. 게이트키퍼 (Gatekeeper) ★</h4>
+        </div>
+
+        <div class="alert alert-primary" style="border: 2px solid var(--blueprint-blue); background-color: #f0f7ff;">
+            <h4 style="color: var(--blueprint-blue);">16. 게이트키퍼 (Gatekeeper) ★</h4>
+
 <div class="dialog">
-<div class="user">❌ AI 맹신: AI가 산출한 용적률 250%가 맞겠지? 바로 보고서에 넣자.</div>
-<div class="ai">⚠️ 이 답변을 검증 없이 사용하면 위험합니다.</div>
+  <div class="user">❌ AI 맹신: AI가 산출한 용적률 250%가 맞겠지? 바로 보고서에 넣자.</div>
+  <div class="ai">⚠️ 이 답변을 검증 없이 사용하면 위험합니다.</div>
 </div>
 <div class="dialog">
-<div class="user">✅ 게이트키퍼 작동: AI가 250%라고 했는데, 서울시 조례 원문과 대조해서 맞는지 확인해줘.</div>
-<div class="ai">서울시 조례 기준 제2종일반주거지역은 200%입니다. AI의 250%는 국토계획법 상한값을 잘못 적용한 것입니다. 200%로 수정 필요.</div>
+  <div class="user">✅ 게이트키퍼 작동: AI가 250%라고 했는데, 서울시 조례 원문과 대조해서 맞는지 확인해줘.</div>
+  <div class="ai">서울시 조례 기준 제2종일반주거지역은 200%입니다. AI의 250%는 국토계획법 상한값을 잘못 적용한 것입니다. 200%로 수정 필요.</div>
 </div>
-<p><strong>"AI 결과물의 진위와 가치를 판별하는 최종 수문장"</strong><br/>
+
+            <p><strong>"AI 결과물의 진위와 가치를 판별하는 최종 수문장"</strong><br>
             아무리 플랫폼이 고도화되어도 책임은 인간의 몫입니다. AI가 뱉어낸 그럴싸한 오답을 걸러내고, 회사 집단 지성에 올라갈 로직이 오염되지 않도록 <strong>최종 승인과 교차 검증을 수행하는 우리 건축사들의 가장 중요하고 새로운 정체성</strong>입니다.</p>
+        </div>
+    </div>
 </div>
-</div>
-</div>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_13.html">문서 13. 즉시 복사해서 쓰는 마법의 프롬프트 템플릿</a></li><li><a href="page_32.html">💡 AI 활용 가이드북 — Ch.4 지금 바로 따라하기</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_13.html">문서 13. 즉시 복사해서 쓰는 마법의 프롬프트 템플릿</a></li><li><a href="page_32.html">💡 AI 활용 가이드북 — Ch.4 지금 바로 따라하기</a></li>
+    </ul>
 </div>
-<hr/>
+
+<hr />
 <p>---json
 {
   "id": 4,
@@ -928,8 +956,9 @@ flowchart LR
   "date": "2026-07-14",
   "summary": "개인 플랫폼과 전사 표준 플랫폼의 균형점 모색"
 }</p>
-<hr/>
-<h3 id="개인-플랫폼의-가치와-위험한-함정">개인 플랫폼의 가치와 위험한 함정</h3>
+<hr />
+<h3>개인 플랫폼의 가치와 위험한 함정</h3>
+
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 graph TD
     subgraph Core[진양 통합 플랫폼 - '틀리면 안 되는 팩트']
@@ -942,75 +971,81 @@ graph TD
         E[클라이언트 브리핑]
         F[특화 노하우]
     end
-    Core &lt;--&gt; Edge
+    Core <--> Edge
 </div>
+
 <p>우리 각자는 자신의 생각 체계를 정립하고 자신만의 설계, 디자인, 검토 플랫폼을 가질 수 있습니다. 인간이 만들었기에 그 플랫폼에는 개인의 체취와 성격, 지식, 그리고 고유한 판단 근거가 오롯이 담겨 있습니다. 자신만의 플랫폼을 지속적으로 업데이트하는 것은 곧 개인과 회사의 강력한 경쟁력이 됩니다.</p>
+
 <p><strong>하지만 남의 것을 함부로 가져와 합치는 것은 매우 위험합니다.</strong> 맥락이 거세된 타인의 판단 근거를 맹목적으로 차용하는 것은 치명적인 오류를 낳기 때문입니다. 나아가, 모든 직원이 파편화된 '1인 1플랫폼'만을 고집한다면 회사의 거대한 조직적 위기가 찾아옵니다.</p>
+
 <div class="row" style="margin-top: 30px;">
-<div class="col-md-6 mb-4">
-<div class="alert alert-danger" style="height: 100%;">
-<h4>🚨 개인화가 가져올 조직의 위기 4가지</h4>
-<ul style="margin-bottom: 0; padding-left: 20px;">
-<li style="margin-bottom: 20px;"><strong>① 사일로 현상과 품질 파편화</strong>
+    <div class="col-md-6 mb-4">
+        <div class="alert alert-danger" style="height: 100%;">
+            <h4>🚨 개인화가 가져올 조직의 위기 4가지</h4>
+            <ul style="margin-bottom: 0; padding-left: 20px;">
+                <li style="margin-bottom: 20px;"><strong>① 사일로 현상과 품질 파편화</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 설계팀 A의 산출표를 설계팀 B가 모른 채 새로 만든 사건</span><span class="ep-tag">실패</span></div>
-<p>설계팀 A가 이미 완성한 면적 산출표가 공유 서버에 있었지만, 설계팀 B는 이를 모른 채 처음부터 다시 작성. 두 팀의 산출 결과가 3%p 차이가 나서 조합 보고 직전에 혼란이 발생했습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 설계팀 A의 산출표를 설계팀 B가 모른 채 새로 만든 사건</span><span class="ep-tag">실패</span></div>
+  <p>설계팀 A가 이미 완성한 면적 산출표가 공유 서버에 있었지만, 설계팀 B는 이를 모른 채 처음부터 다시 작성. 두 팀의 산출 결과가 3%p 차이가 나서 조합 보고 직전에 혼란이 발생했습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 중앙 플랫폼의 단일 진실 공급원</span><span class="ep-tag">해결</span></div>
-<p>모든 면적 산출은 중앙 플랫폼에서 한 번만 수행하고, 각 팀은 이를 참조만 합니다. "내가 직접 만든 엑셀"이 아니라 "회사의 공인된 데이터"를 쓰는 문화가 핵심입니다.</p>
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 중앙 플랫폼의 단일 진실 공급원</span><span class="ep-tag">해결</span></div>
+  <p>모든 면적 산출은 중앙 플랫폼에서 한 번만 수행하고, 각 팀은 이를 참조만 합니다. "내가 직접 만든 엑셀"이 아니라 "회사의 공인된 데이터"를 쓰는 문화가 핵심입니다.</p>
 </div></li>
-<li style="margin-bottom: 20px;"><strong>② 바퀴의 재발명 (비효율)</strong>
+                <li style="margin-bottom: 20px;"><strong>② 바퀴의 재발명 (비효율)</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 표준 체크리스트가 있는데 각자 자기만의 엑셀을 만든 사건</span><span class="ep-tag">실패</span></div>
-<p>회사에 법규검토 5단계 체크리스트가 있었지만, 3명의 실무자가 각자 자기만의 엑셀 양식을 만들어 사용. 같은 프로젝트에서 검토 항목이 달라 누락이 발생했습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 표준 체크리스트가 있는데 각자 자기만의 엑셀을 만든 사건</span><span class="ep-tag">실패</span></div>
+  <p>회사에 법규검토 5단계 체크리스트가 있었지만, 3명의 실무자가 각자 자기만의 엑셀 양식을 만들어 사용. 같은 프로젝트에서 검토 항목이 달라 누락이 발생했습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 표준 프로세스를 자동화한 뒤 공유</span><span class="ep-tag">해결</span></div>
-<p>회사의 표준 검토 순서를 AI 프롬프트 템플릿으로 변환하여 공유하면, 누구나 같은 품질의 결과물을 얻을 수 있습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 표준 프로세스를 자동화한 뒤 공유</span><span class="ep-tag">해결</span></div>
+  <p>회사의 표준 검토 순서를 AI 프롬프트 템플릿으로 변환하여 공유하면, 누구나 같은 품질의 결과물을 얻을 수 있습니다.</p>
 </div></li>
-<li style="margin-bottom: 20px;"><strong>③ 협업 단절과 블랙박스화</strong>
+                <li style="margin-bottom: 20px;"><strong>③ 협업 단절과 블랙박스화</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 개정 법규가 한 팀에만 공유되어 구법으로 보고서를 쓴 사건</span><span class="ep-tag">실패</span></div>
-<p>7월에 개정된 모아타운 층수 완화 기준이 1팀에만 전달되고, 2팀은 6월 기준으로 사업성 검토 보고서를 제출. 클라이언트 앞에서 두 팀의 결과가 상충하는 참사가 벌어졌습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 개정 법규가 한 팀에만 공유되어 구법으로 보고서를 쓴 사건</span><span class="ep-tag">실패</span></div>
+  <p>7월에 개정된 모아타운 층수 완화 기준이 1팀에만 전달되고, 2팀은 6월 기준으로 사업성 검토 보고서를 제출. 클라이언트 앞에서 두 팀의 결과가 상충하는 참사가 벌어졌습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 법규 변경의 전사 자동 알림</span><span class="ep-tag">해결</span></div>
-<p>법규 변경 시 중앙 플랫폼이 전 직원에게 자동 알림을 발송하고, AI 프롬프트 템플릿에도 최신 기준일을 자동 반영하는 체계를 구축했습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: 법규 변경의 전사 자동 알림</span><span class="ep-tag">해결</span></div>
+  <p>법규 변경 시 중앙 플랫폼이 전 직원에게 자동 알림을 발송하고, AI 프롬프트 템플릿에도 최신 기준일을 자동 반영하는 체계를 구축했습니다.</p>
 </div></li>
-<li><strong>④ 맹목적 도구주의</strong>
+                <li><strong>④ 맹목적 도구주의</strong>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: AI 만능론에 빠져 검증 없이 제출, 심의에서 반려</span><span class="ep-tag">실패</span></div>
-<p>"AI가 계산했으니 맞겠지"라며 용적률 산출 결과를 검증 없이 건축심의 자료에 포함. 심의위원이 산출 근거를 물었을 때 AI의 계산 과정을 설명하지 못해 반려 처리되었습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: AI 만능론에 빠져 검증 없이 제출, 심의에서 반려</span><span class="ep-tag">실패</span></div>
+  <p>"AI가 계산했으니 맞겠지"라며 용적률 산출 결과를 검증 없이 건축심의 자료에 포함. 심의위원이 산출 근거를 물었을 때 AI의 계산 과정을 설명하지 못해 반려 처리되었습니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: AI는 도구이지 전문가가 아닙니다</span><span class="ep-tag">해결</span></div>
-<p>AI의 모든 산출 결과에는 반드시 "산출 과정(Chain of Thought)"을 요구하고, 건축사가 직접 검증한 뒤에만 공식 문서에 반영하는 절차를 확립했습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">교훈: AI는 도구이지 전문가가 아닙니다</span><span class="ep-tag">해결</span></div>
+  <p>AI의 모든 산출 결과에는 반드시 "산출 과정(Chain of Thought)"을 요구하고, 건축사가 직접 검증한 뒤에만 공식 문서에 반영하는 절차를 확립했습니다.</p>
 </div></li>
-</ul>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="alert alert-success" style="height: 100%;">
+            <h4>💡 극복 가이드: "코어는 하나로, 엣지는 개인화로"</h4>
+            <ul style="margin-bottom: 0; padding-left: 20px;">
+                <li style="margin-bottom: 10px;"><strong>공통 뼈대(Core)의 엄격한 통제:</strong> 법규, 면적 산출, 필수 검토 순서 등 '틀리면 안 되는 팩트'는 철저하게 회사의 <span style="text-decoration: underline;">중앙 단일 플랫폼</span>을 공유해야 합니다.</li>
+                <li style="margin-bottom: 10px;"><strong>개인 무기(Edge)의 자율성:</strong> 초기 매스 스터디, 클라이언트 브리핑 방식, 특정 용도에 특화된 노하우 등은 각자의 미니 플랫폼이나 개인 프롬프트로 고도화하십시오.</li>
+                <li><strong>위험한 복사 금지 (게이트키핑):</strong> 타인의 로직을 차용할 때는, 반드시 그 로직이 작동했던 대지의 조건과 전제를 검증(Cross-check)해야 합니다.</li>
+            </ul>
+        </div>
+    </div>
 </div>
-</div>
-<div class="col-md-6 mb-4">
-<div class="alert alert-success" style="height: 100%;">
-<h4>💡 극복 가이드: "코어는 하나로, 엣지는 개인화로"</h4>
-<ul style="margin-bottom: 0; padding-left: 20px;">
-<li style="margin-bottom: 10px;"><strong>공통 뼈대(Core)의 엄격한 통제:</strong> 법규, 면적 산출, 필수 검토 순서 등 '틀리면 안 되는 팩트'는 철저하게 회사의 <span style="text-decoration: underline;">중앙 단일 플랫폼</span>을 공유해야 합니다.</li>
-<li style="margin-bottom: 10px;"><strong>개인 무기(Edge)의 자율성:</strong> 초기 매스 스터디, 클라이언트 브리핑 방식, 특정 용도에 특화된 노하우 등은 각자의 미니 플랫폼이나 개인 프롬프트로 고도화하십시오.</li>
-<li><strong>위험한 복사 금지 (게이트키핑):</strong> 타인의 로직을 차용할 때는, 반드시 그 로직이 작동했던 대지의 조건과 전제를 검증(Cross-check)해야 합니다.</li>
-</ul>
-</div>
-</div>
-</div>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">새로운 시대의 장인정신</h4>
 <p>AI 시대의 건축사는 손으로 선을 긋는 시대를 넘어, <strong>'생각의 체계를 정립하고 플랫폼화하여 빠르고 정확하게 결과물을 내는 사람'</strong>입니다. 회사의 단단한 코어 플랫폼 위에 여러분만의 날카로운 엣지를 갈고닦아, 대체 불가능한 경쟁력을 갖추시길 바랍니다.</p>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_5.html">문서 5. 매뉴얼을 넘어 실전으로: 우리가 마주할 4가지 절벽</a></li><li><a href="page_19.html">레드팀(Red Team)의 역할과 실전 사례: 비판이 시스템을 완성한다</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_5.html">문서 5. 매뉴얼을 넘어 실전으로: 우리가 마주할 4가지 절벽</a></li><li><a href="page_19.html">레드팀(Red Team)의 역할과 실전 사례: 비판이 시스템을 완성한다</a></li>
+    </ul>
 </div>
-<hr/>
+
+<hr />
 <p>---json
 {
   "id": 5,
@@ -1021,49 +1056,54 @@ graph TD
   "date": "2026-07-14",
   "summary": "매뉴얼 학습 후 실무 적용 시 만나게 될 4가지 난관과 극복 전략"
 }</p>
-<hr/>
-<h3 id="플랫폼-구축은-끝이-아니라-시작입니다">플랫폼 구축은 끝이 아니라 시작입니다</h3>
+<hr />
+<h3>플랫폼 구축은 끝이 아니라 시작입니다</h3>
 <p>지금까지 우리는 AI 시대에 살아남기 위한 거대한 비전과 생각의 뼈대(플랫폼)를 세웠습니다. 훌륭한 베이스캠프를 구축했다는 자부심을 가져도 좋습니다. 하지만 진정한 혁신은 매뉴얼을 예쁘게 만드는 데서 오지 않습니다. 내일 아침 출근해서 우리의 습관이 단 1도 바뀌지 않는다면, 이 모든 시스템은 완벽한 휴지조각에 불과합니다.</p>
 <p>앞으로 이 거대한 변화를 실무에 안착시키는 과정에서, 우리는 필연적으로 <strong>4가지의 거대한 착시와 절벽</strong>을 마주하게 될 것입니다. 이를 미리 인지하고 경계해야만 진정한 혁신을 이룰 수 있습니다.</p>
+
 <div class="row" style="margin-top: 30px;">
-<div class="col-md-6 mb-4">
-<div class="alert alert-danger" style="height: 100%;">
-<h4 style="color: #9b2c2c;">🚨 우리가 경계해야 할 4가지 절벽</h4>
-<ol style="margin-bottom: 0; padding-left: 20px;">
-<li style="margin-bottom: 15px;"><strong>매뉴얼과 혁신을 혼동하는 착시 (The Platform Trap):</strong> 훌륭한 매뉴얼을 읽었다고 일이 빨라지는 것이 아닙니다. 머리로는 이해하면서 손으로는 여전히 옛날 방식대로 엑셀을 열고 캐드 선을 긋고 있다면, 우리의 진척도는 '0'입니다.</li>
-<li style="margin-bottom: 15px;"><strong>지식의 관성과 조용한 사보타주:</strong>
+    <div class="col-md-6 mb-4">
+        <div class="alert alert-danger" style="height: 100%;">
+            <h4 style="color: #9b2c2c;">🚨 우리가 경계해야 할 4가지 절벽</h4>
+            <ol style="margin-bottom: 0; padding-left: 20px;">
+                <li style="margin-bottom: 15px;"><strong>매뉴얼과 혁신을 혼동하는 착시 (The Platform Trap):</strong> 훌륭한 매뉴얼을 읽었다고 일이 빨라지는 것이 아닙니다. 머리로는 이해하면서 손으로는 여전히 옛날 방식대로 엑셀을 열고 캐드 선을 긋고 있다면, 우리의 진척도는 '0'입니다.</li>
+                <li style="margin-bottom: 15px;"><strong>지식의 관성과 조용한 사보타주:</strong> 
 <div class="dialog">
-<div class="user">법규관련 최신 조례를 찾아서 용적률 정리해줘</div>
-<div class="ai">제2종일반주거지역 용적률은 200%입니다. (⚠️ 실제 서울시 조례 기준은 200%가 정확. AI가 국토계획법 상한 250%를 혼동하여 잘못 답변한 사례)</div>
+  <div class="user">법규관련 최신 조례를 찾아서 용적률 정리해줘</div>
+  <div class="ai">제2종일반주거지역 용적률은 200%입니다. (⚠️ 실제 서울시 조례 기준은 200%가 정확. AI가 국토계획법 상한 250%를 혼동하여 잘못 답변한 사례)</div>
 </div>
 "이거 현장 실무랑은 잘 안 맞는데요?", "AI가 내놓은 결과는 못 믿겠습니다." 기존에 경험이 많을수록 새로운 시스템을 의심하고 회피하려 할 것입니다. 하지만 과거의 경험에 갇혀 새로운 툴을 거부하는 순간, 도태는 시작됩니다.</li>
-<li style="margin-bottom: 15px;"><strong>속도 격차의 함정:</strong> 앞서 나가는 사람의 속도만 빠르다고 조화가 이루어지지 않습니다. 2D CAD에서 BIM 생태계로, 다시 AI 생태계로 넘어가는 패러다임의 변화를 모든 구성원이 함께 밟아 나가야 합니다.</li>
-<li><strong>새로운 관료주의 (Red Tape):</strong> 생각의 체계화가 "무조건 이 순서대로만 해야 결재가 난다"는 융통성 없는 족쇄가 되어서는 안 됩니다. 시스템은 유연한 무기여야지 둔탁한 방패가 아닙니다.</li>
-</ol>
+                <li style="margin-bottom: 15px;"><strong>속도 격차의 함정:</strong> 앞서 나가는 사람의 속도만 빠르다고 조화가 이루어지지 않습니다. 2D CAD에서 BIM 생태계로, 다시 AI 생태계로 넘어가는 패러다임의 변화를 모든 구성원이 함께 밟아 나가야 합니다.</li>
+                <li><strong>새로운 관료주의 (Red Tape):</strong> 생각의 체계화가 "무조건 이 순서대로만 해야 결재가 난다"는 융통성 없는 족쇄가 되어서는 안 됩니다. 시스템은 유연한 무기여야지 둔탁한 방패가 아닙니다.</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="alert alert-success" style="height: 100%;">
+            <h4 style="color: #276749;">💡 돌파를 위한 우리의 행동 지침</h4>
+            <p>문서를 덮고 이제 손에 피를 묻히며 실전에 돌입할 때입니다.</p>
+            <ul class="checklist">
+                <li style="margin-bottom: 15px;"><strong>'작은 성공(Quick Win)'부터 강제하라:</strong> 모든 것을 한 번에 바꾸려 하지 마십시오. 내일 당장 "주차장 법규 검토"나 "면적 산출표 작성" 같은 <strong>가장 작고 귀찮은 단위 업무 하나</strong>를 이 AI 플랫폼으로 완벽하게 끝내보는 경험을 하십시오.</li>
+                <li style="margin-bottom: 15px;"><strong>스스로 '에반젤리스트(전도사)'가 되어라:</strong> 대표의 지시가 아니라, 동료가 "이거 해봤더니 야근이 줄더라"라고 말할 때 진짜 사내 문화가 바뀝니다. 새로운 시스템을 선제적으로 도입하여 압도적인 효율을 증명해 내는 선구자가 되십시오.</li>
+                <li><strong>의심하되, 시도하라:</strong> AI의 결과물을 맹신하지 말고 '게이트키퍼'로서 교차 검증해야 합니다. 하지만 검증의 핑계로 도입 자체를 거부하는 우를 범해서는 안 됩니다.</li>
+            </ul>
+        </div>
+    </div>
 </div>
-</div>
-<div class="col-md-6 mb-4">
-<div class="alert alert-success" style="height: 100%;">
-<h4 style="color: #276749;">💡 돌파를 위한 우리의 행동 지침</h4>
-<p>문서를 덮고 이제 손에 피를 묻히며 실전에 돌입할 때입니다.</p>
-<ul class="checklist">
-<li style="margin-bottom: 15px;"><strong>'작은 성공(Quick Win)'부터 강제하라:</strong> 모든 것을 한 번에 바꾸려 하지 마십시오. 내일 당장 "주차장 법규 검토"나 "면적 산출표 작성" 같은 <strong>가장 작고 귀찮은 단위 업무 하나</strong>를 이 AI 플랫폼으로 완벽하게 끝내보는 경험을 하십시오.</li>
-<li style="margin-bottom: 15px;"><strong>스스로 '에반젤리스트(전도사)'가 되어라:</strong> 대표의 지시가 아니라, 동료가 "이거 해봤더니 야근이 줄더라"라고 말할 때 진짜 사내 문화가 바뀝니다. 새로운 시스템을 선제적으로 도입하여 압도적인 효율을 증명해 내는 선구자가 되십시오.</li>
-<li><strong>의심하되, 시도하라:</strong> AI의 결과물을 맹신하지 말고 '게이트키퍼'로서 교차 검증해야 합니다. 하지만 검증의 핑계로 도입 자체를 거부하는 우를 범해서는 안 됩니다.</li>
-</ul>
-</div>
-</div>
-</div>
+
 <h4 style="margin-top: 30px; color: var(--blueprint-blue);">진짜 싸움은 내일 아침부터입니다</h4>
 <p>우리는 아무도 가지 않은 눈 덮인 산에 가장 훌륭하고 튼튼한 베이스캠프를 지었습니다. 하지만 진짜 싸움은 베이스캠프를 짓는 것이 아니라, 무거운 짐을 짊어지고 산 정상까지 한 걸음씩 내디뎌야 하는 내일 아침부터 시작됩니다. 두려움을 버리고 이 거대한 변화의 물결에 즐겁게 올라타시길 바랍니다.</p>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_3.html">문서 3. AI를 다루는 16가지 핵심 사고방식</a></li><li><a href="page_14.html">문서 14. AI 배치 실전 SOP: 계산값·프롬프트·체크리스트 완전판</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_3.html">문서 3. AI를 다루는 16가지 핵심 사고방식</a></li><li><a href="page_14.html">문서 14. AI 배치 실전 SOP: 계산값·프롬프트·체크리스트 완전판</a></li>
+    </ul>
 </div>
-<hr/>
+
+<hr />
 <p>---json
 {
   "id": 7,
@@ -1074,234 +1114,168 @@ graph TD
   "date": "2026-07-14",
   "summary": "AES-256 암호화 및 데이터 해시화(블라인드) 보안 규정"
 }</p>
-<hr/>
+<hr />
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph LR
-    A[원본 데이터<br/>서울시 마포구 공덕동 1-1] --&gt;|해시화 스크립트| B[블라인드 데이터<br/>서울시 [A구역] [ID-X]]
-    B --&gt; C{클라우드 전송}
-    C --&gt;|AI 처리| D[AI 분석 결과]
-    D --&gt;|복호화(로컬)| E[최종 결과물<br/>서울시 마포구 공덕동...]
+    A[원본 데이터<br>서울시 마포구 공덕동 1-1] -->|해시화 스크립트| B[블라인드 데이터<br>서울시 [A구역] [ID-X]]
+    B --> C{클라우드 전송}
+    C -->|AI 처리| D[AI 분석 결과]
+    D -->|복호화(로컬)| E[최종 결과물<br>서울시 마포구 공덕동...]
 
     style A fill:#ffcc00,color:#1d1d1f
     style B fill:#34c759,color:#fff
     style E fill:#ffcc00,color:#1d1d1f
 
 </div>
-<h3 id="데이터-보안-및-프라이버시-보호">데이터 보안 및 프라이버시 보호</h3>
+<h3>데이터 보안 및 프라이버시 보호</h3>
 <p>설계 사무소의 생명은 고객의 기밀 정보 및 프로젝트 관련 데이터의 보안입니다. AI 플랫폼 사용 시 다음 규정을 반드시 준수해야 합니다.</p>
+
 <h4>1. 절대 입력 금지 정보</h4>
 <ul>
-<li>건축주 및 토지 소유자의 실명, 주민등록번호, 개인 연락처</li>
-<li>협력 업체의 정확한 단가 및 상세 계약 조건</li>
-<li>회사의 민감한 재무 정보 및 핵심 영업 비밀</li>
-<li>미공개 심의 결과 및 인허가 서류 원문</li>
-<li>토지 매입 가격 및 사업성 분석 내부 수익률(IRR)</li>
+  <li>건축주 및 토지 소유자의 실명, 주민등록번호, 개인 연락처</li>
+  <li>협력 업체의 정확한 단가 및 상세 계약 조건</li>
+  <li>회사의 민감한 재무 정보 및 핵심 영업 비밀</li>
+  <li>미공개 심의 결과 및 인허가 서류 원문</li>
+  <li>토지 매입 가격 및 사업성 분석 내부 수익률(IRR)</li>
 </ul>
+
 <h4>2. 데이터 해시화 (비식별 조치) 규칙</h4>
 <p>AI 모델에 프로젝트 데이터를 전송하기 전, 반드시 비식별 조치(가명 처리)를 해야 합니다.</p>
 <table class="table">
-<thead>
-<tr><th>원본 정보</th><th>해시화 규칙 (입력 형식)</th><th>예시</th></tr>
-</thead>
-<tbody>
-<tr><td>프로젝트명 (예: 한남3구역)</td><td>[A구역], [B지구]</td><td>"[A구역] 재개발 정비사업"</td></tr>
-<tr><td>건축주 실명</td><td>[건축주A]</td><td>"[건축주A]와 사전 협의"</td></tr>
-<tr><td>대지 주소</td><td>[소재지-001]</td><td>"[소재지-001] 일대"</td></tr>
-<tr><td>사업비 금액</td><td>[금액-X억]</td><td>"총 사업비 [금액-X억]"</td></tr>
-<tr><td>조합원 인원</td><td>[인원-N명]</td><td>"조합원 [인원-N명]"</td></tr>
-<tr><td>설계 도면 파일명</td><td>[도면-001.dwg]</td><td>"[도면-001.dwg] 참조"</td></tr>
-<tr><td>협력업체 상호명</td><td>[업체A], [업체B]</td><td>"구조 설계: [업체A]"</td></tr>
-<tr><td>내부 수익률(IRR)</td><td>[수익률-X%]</td><td>"예상 [수익률-X%]"</td></tr>
-<tr><td>토지 매입가</td><td>[단가-X만원/평]</td><td>"평당 [단가-X만원/평]"</td></tr>
-<tr><td>미공개 심의 의견</td><td>[심의의견-001]</td><td>"[심의의견-001] 반영 필요"</td></tr>
-</tbody>
+  <thead>
+    <tr><th>원본 정보</th><th>해시화 규칙 (입력 형식)</th><th>예시</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>프로젝트명 (예: 한남3구역)</td><td>[A구역], [B지구]</td><td>"[A구역] 재개발 정비사업"</td></tr>
+    <tr><td>건축주 실명</td><td>[건축주A]</td><td>"[건축주A]와 사전 협의"</td></tr>
+    <tr><td>대지 주소</td><td>[소재지-001]</td><td>"[소재지-001] 일대"</td></tr>
+    <tr><td>사업비 금액</td><td>[금액-X억]</td><td>"총 사업비 [금액-X억]"</td></tr>
+    <tr><td>조합원 인원</td><td>[인원-N명]</td><td>"조합원 [인원-N명]"</td></tr>
+    <tr><td>설계 도면 파일명</td><td>[도면-001.dwg]</td><td>"[도면-001.dwg] 참조"</td></tr>
+    <tr><td>협력업체 상호명</td><td>[업체A], [업체B]</td><td>"구조 설계: [업체A]"</td></tr>
+    <tr><td>내부 수익률(IRR)</td><td>[수익률-X%]</td><td>"예상 [수익률-X%]"</td></tr>
+    <tr><td>토지 매입가</td><td>[단가-X만원/평]</td><td>"평당 [단가-X만원/평]"</td></tr>
+    <tr><td>미공개 심의 의견</td><td>[심의의견-001]</td><td>"[심의의견-001] 반영 필요"</td></tr>
+  </tbody>
 </table>
+
 <h4>3. AI 플랫폼별 데이터 처리 비교</h4>
 <p>사용하는 AI 도구에 따라 데이터 처리 방식이 다릅니다. 반드시 확인 후 사용하십시오.</p>
 <table class="table">
-<thead>
-<tr><th>항목</th><th>ChatGPT (OpenAI)</th><th>Gemini (Google)</th><th>Claude (Anthropic)</th></tr>
-</thead>
-<tbody>
-<tr><td>학습 데이터 활용</td><td>Team/Enterprise 플랜은 미사용</td><td>Workspace 플랜은 미사용</td><td>Pro/Team 플랜은 미사용</td></tr>
-<tr><td>데이터 보관 기간</td><td>대화 기록 30일</td><td>18개월 (설정 변경 가능)</td><td>90일 (설정 변경 가능)</td></tr>
-<tr><td>파일 업로드 보안</td><td>암호화 저장</td><td>암호화 저장</td><td>암호화 저장</td></tr>
-<tr><td>당사 권장 등급</td><td>⚠️ Team 이상 필수</td><td>✅ 현재 사용 중</td><td>⚠️ Pro 이상 필수</td></tr>
-</tbody>
+  <thead>
+    <tr><th>항목</th><th>ChatGPT (OpenAI)</th><th>Gemini (Google)</th><th>Claude (Anthropic)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>학습 데이터 활용</td><td>Team/Enterprise 플랜은 미사용</td><td>Workspace 플랜은 미사용</td><td>Pro/Team 플랜은 미사용</td></tr>
+    <tr><td>데이터 보관 기간</td><td>대화 기록 30일</td><td>18개월 (설정 변경 가능)</td><td>90일 (설정 변경 가능)</td></tr>
+    <tr><td>파일 업로드 보안</td><td>암호화 저장</td><td>암호화 저장</td><td>암호화 저장</td></tr>
+    <tr><td>당사 권장 등급</td><td>⚠️ Team 이상 필수</td><td>✅ 현재 사용 중</td><td>⚠️ Pro 이상 필수</td></tr>
+  </tbody>
 </table>
+
 <h4>4. 프로젝트 단계별 보안 체크리스트</h4>
+
 <h5>📋 기획 단계</h5>
 <ul>
-<li>☐ 프로젝트 코드네임(해시명) 부여 완료</li>
-<li>☐ 관련 인원 NDA(비밀유지계약) 서명 확인</li>
-<li>☐ AI 플랫폼 사용 범위 사전 승인</li>
+  <li>☐ 프로젝트 코드네임(해시명) 부여 완료</li>
+  <li>☐ 관련 인원 NDA(비밀유지계약) 서명 확인</li>
+  <li>☐ AI 플랫폼 사용 범위 사전 승인</li>
 </ul>
+
 <h5>📋 설계 단계</h5>
 <ul>
-<li>☐ 도면 파일 해시화 명명 규칙 적용</li>
-<li>☐ AI에 전송하는 법규 데이터에서 구역명/주소 제거</li>
-<li>☐ 배치 결과물에 워터마크 삽입</li>
+  <li>☐ 도면 파일 해시화 명명 규칙 적용</li>
+  <li>☐ AI에 전송하는 법규 데이터에서 구역명/주소 제거</li>
+  <li>☐ 배치 결과물에 워터마크 삽입</li>
 </ul>
+
 <h5>📋 인허가 단계</h5>
 <ul>
-<li>☐ 심의 서류 원문 AI 입력 절대 금지 확인</li>
-<li>☐ 관계기관 회신 내용 해시 처리 후 참고만 가능</li>
-<li>☐ 인허가 일정/결과 외부 공유 금지</li>
+  <li>☐ 심의 서류 원문 AI 입력 절대 금지 확인</li>
+  <li>☐ 관계기관 회신 내용 해시 처리 후 참고만 가능</li>
+  <li>☐ 인허가 일정/결과 외부 공유 금지</li>
 </ul>
+
 <h5>📋 시공/감리 단계</h5>
 <ul>
-<li>☐ 현장 사진에 GPS 메타데이터 제거 후 AI 전송</li>
-<li>☐ 시공 단가표 AI 전송 금지</li>
-<li>☐ 하자 보고서 해시 처리</li>
+  <li>☐ 현장 사진에 GPS 메타데이터 제거 후 AI 전송</li>
+  <li>☐ 시공 단가표 AI 전송 금지</li>
+  <li>☐ 하자 보고서 해시 처리</li>
 </ul>
+
 <h4>5. 보안 사고 대응 절차 (Incident Response)</h4>
 <p>만약 민감 정보가 AI 플랫폼에 실수로 입력된 경우, 즉시 다음 절차를 수행합니다.</p>
 <ol>
-<li><strong>즉시 중단</strong>: 해당 대화/세션을 즉시 종료</li>
-<li><strong>삭제 요청</strong>: AI 플랫폼의 대화 기록 삭제 기능 실행</li>
-<li><strong>보고</strong>: 대표이사 및 IT 담당자에게 즉시 보고 (30분 이내)</li>
-<li><strong>영향 평가</strong>: 유출된 정보의 민감도 및 영향 범위 평가</li>
-<li><strong>재발 방지</strong>: 원인 분석 및 해시화 규칙 재교육 실시</li>
+  <li><strong>즉시 중단</strong>: 해당 대화/세션을 즉시 종료</li>
+  <li><strong>삭제 요청</strong>: AI 플랫폼의 대화 기록 삭제 기능 실행</li>
+  <li><strong>보고</strong>: 대표이사 및 IT 담당자에게 즉시 보고 (30분 이내)</li>
+  <li><strong>영향 평가</strong>: 유출된 정보의 민감도 및 영향 범위 평가</li>
+  <li><strong>재발 방지</strong>: 원인 분석 및 해시화 규칙 재교육 실시</li>
 </ol>
+
 <h4>6. ISO 27001 기본 원칙 적용</h4>
 <p>국제 정보보안 관리체계 표준인 ISO 27001의 핵심 원칙을 건축사사무소 실무에 적용합니다.</p>
 <table class="table">
-<thead>
-<tr><th>ISO 27001 영역</th><th>건축사사무소 적용</th></tr>
-</thead>
-<tbody>
-<tr><td>정보 분류</td><td>프로젝트를 '공개/내부/기밀/극비' 4단계로 분류</td></tr>
-<tr><td>접근 통제</td><td>AI 플랫폼별 사용 권한을 직급/역할별로 구분</td></tr>
-<tr><td>암호화</td><td>도면 파일 전송 시 AES-256 암호화 적용</td></tr>
-<tr><td>감사 추적</td><td>AI 대화 이력을 월 1회 보안 감사 대상에 포함</td></tr>
-<tr><td>사고 관리</td><td>위 Incident Response 절차를 분기 1회 모의 훈련</td></tr>
-</tbody>
+  <thead>
+    <tr><th>ISO 27001 영역</th><th>건축사사무소 적용</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>정보 분류</td><td>프로젝트를 '공개/내부/기밀/극비' 4단계로 분류</td></tr>
+    <tr><td>접근 통제</td><td>AI 플랫폼별 사용 권한을 직급/역할별로 구분</td></tr>
+    <tr><td>암호화</td><td>도면 파일 전송 시 AES-256 암호화 적용</td></tr>
+    <tr><td>감사 추적</td><td>AI 대화 이력을 월 1회 보안 감사 대상에 포함</td></tr>
+    <tr><td>사고 관리</td><td>위 Incident Response 절차를 분기 1회 모의 훈련</td></tr>
+  </tbody>
 </table>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_18.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></li><li><a href="page_17.html">네이버 밴드 ↔ 진양저널 주간회의록 안전 연동 가이드</a></li><li><a href="page_22.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_18.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></li><li><a href="page_17.html">네이버 밴드 ↔ 진양저널 주간회의록 안전 연동 가이드</a></li><li><a href="page_22.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></li>
+    </ul>
 </div>
-<hr/>
-                    
-                    <div class="lead-magnet-overlay" id="lmOverlay">
-                        <div class="lead-magnet-box">
-                            <h3>🔒 핵심 노하우 열람하기</h3>
-                            <p>전체 프롬프트와 실무 적용 가이드를 보시려면<br>간단한 정보를 입력해주세요.</p>
-                            <input type="email" id="lmEmail" class="lm-input" placeholder="이메일 주소 (필수)">
-                            <input type="text" id="lmCompany" class="lm-input" placeholder="소속 회사 (필수)">
-                            <button class="lm-btn" onclick="unlockContent()">무료로 전체 읽기</button>
-                        </div>
-                    </div>
-                </div>
-                
-                
-            <button id="markReadBtn" class="read-btn" onclick="markAsRead(1)">✓ 이 문서 완독하기</button>
-            <script>
-                async function initReadState() {
-                    try {
-                        const res = await fetch('/api/edu/progress');
-                        const data = await res.json();
-                        if (data.success && data.progress && data.progress['1']) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                        }
-                    } catch(e) {
-                        const progress = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        if(progress[1]) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                        }
-                    }
-                }
-                function markAsRead(docId) {
-                    // 서버 DB에 완독 기록 저장
-                    fetch('/api/edu/progress', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({doc_id: docId})
-                    }).then(res => res.json()).then(data => {
-                        if(data.success) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                            const t = document.createElement('div');
-                            t.innerText = '🎉 완독을 축하합니다!';
-                            t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2e7d32;color:white;padding:12px 24px;border-radius:999px;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-                            document.body.appendChild(t);
-                            setTimeout(()=>t.remove(), 2500);
-                        }
-                    }).catch(e => {
-                        // Fallback: 서버 실패 시 localStorage에 임시 저장
-                        let p = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        p[docId] = true;
-                        localStorage.setItem('jhub_progress', JSON.stringify(p));
-                        const btn = document.getElementById('markReadBtn');
-                        if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                    });
-                }
-                document.addEventListener('DOMContentLoaded', initReadState);
-            </script>
+
+<hr />
+        </div>
         
-                <div class="pagination">
-                    <a href="page_0.html" class="btn-page">◀ 이전: 전체 목차 및 학습 로드맵</a>
-                    <a href="page_2.html" class="btn-page">다음: 02 실전 SOP 프롬프트 템플릿 총망라 ▶</a>
-
-                </div>
-                
-                                <div style="margin-top: 50px;"><h3 style="font-size:18px; margin-bottom:20px; color:var(--ink);">관련 문서</h3><div style="display:flex; flex-direction:column; gap:12px;"><a href="page_2.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">02 실전 SOP 프롬프트 템플릿 총망라</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_3.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">03 K 제너러티브 배치 및 용어해설</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_4.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">04 AI 환각 방지 및 교차 검증 매뉴얼</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a></div></div>
-
-
-                <!-- 익명 피드백 버튼 (개별 문서) -->
-                <div style="margin-top:50px; text-align:center;">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)';">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                        익명으로 개선 제안 및 피드백 남기기
-                    </a>
-                </div>
-
-                <div style="margin-top:60px;text-align:center;color:var(--ink-muted);font-size:13px;">
-                    발행: (주)진양엔지니어링건축사사무소 대표이사 김중일 건축사<br>문서 버전: v1.18
-                </div>
+        <div class="lead-magnet-gate">
+            <h3 style="font-size: 21px; font-weight: 600; color: #1d1d1f; margin-bottom: 12px;">⚠️ 직원 인증 전용 열람 구간 ⚠️</h3>
+            <p style="font-size: 15px; color: #6e6e73; margin-bottom: 24px; line-height: 1.5;">여기서부터는 진양엔지니어링 내부 실무 데이터, 프롬프트 엔지니어링 사례, 시스템 기밀 정보가 포함되어 있어 권한이 필요합니다.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 24px;">
+                <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+                <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button onclick="unlockContent()" style="background: #0066cc; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">접근 권한 요청</button>
+                <button onclick="masterLogin()" style="background: #1d1d1f; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">마스터 인증</button>
             </div>
         </div>
     </div>
     
-
-    <button class="mobile-toc-btn" onclick="toggleMobileToc()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    </button>
-    <div class="mobile-toc-sheet-overlay" id="mobileTocOverlay" onclick="toggleMobileToc()"></div>
-    <div class="mobile-toc-sheet" id="mobileTocSheet">
-        <div style="font-weight:600; font-size:16px; margin-bottom:16px;">본문 목차</div>
-        <div class="">
-<strong>본문 목차</strong>
-<a href="#건축의-미래를-준비하며-인간의-온기와-AI의-만남">&nbsp;&nbsp;· 건축의 미래를 준비하며: 인간의 온기와 AI의 만남</a>
-<a href="#끊임없는-발전-J-Hub-플랫폼의-진화-단계">&nbsp;&nbsp;· 끊임없는 발전, J-Hub 플랫폼의 진화 단계</a>
-<a href="#진양-AI-통합-플랫폼-설계-전-생애주기-Life-Cycle-7대-비전">&nbsp;&nbsp;· 진양 AI 통합 플랫폼: 설계 전 생애주기(Life-Cycle) 7대 비전</a>
-<a href="#AI의-사고방식과-소통의-문법-16가지-핵심-키워드-">&nbsp;&nbsp;· AI의 사고방식과 소통의 문법 (16가지 핵심 키워드)</a>
-<a href="#개인-플랫폼의-가치와-위험한-함정">&nbsp;&nbsp;· 개인 플랫폼의 가치와 위험한 함정</a>
-<a href="#플랫폼-구축은-끝이-아니라-시작입니다">&nbsp;&nbsp;· 플랫폼 구축은 끝이 아니라 시작입니다</a>
-<a href="#데이터-보안-및-프라이버시-보호">&nbsp;&nbsp;· 데이터 보안 및 프라이버시 보호</a>
-</div>
-
+    <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--hairline);">
+        
+        <a href="page_0.html" class="action-btn" style="text-decoration:none;">← 이전 문서</a>
+        
+        
+        <a href="page_2.html" class="action-btn" style="text-decoration:none;">다음 문서 →</a>
+        
     </div>
 
-    <!-- Top Button -->
-    <button class="btn-top" id="topBtn" onclick="scrollToTop()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-    </button>
-    
+    <!-- Feedback UI -->
+    <div style="margin-top:40px; padding:32px; background:var(--canvas); border-radius:18px; border:1px solid var(--hairline); text-align:center;">
+        <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">이 문서가 실무에 도움이 되었나요?</h3>
+        <div style="display:flex; justify-content:center; gap:16px;">
+            <button onclick="submitFeedback(true, 1)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👍 도움이 됨</button>
+            <button onclick="submitFeedback(false, 1)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👎 개선 필요</button>
+        </div>
+        <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:14px; font-weight:600; margin-top:16px;">소중한 피드백이 전송되었습니다. 감사합니다!</p>
+    </div>
+</div>
 
-    
+
+    <!-- Common Scripts -->
     <script>
         // Lead Magnet Unlock Logic
         function initLeadMagnet() {
@@ -1380,25 +1354,6 @@ graph LR
         }
         
 
-        
-        // Wayfinding: Top Button & Progress Bar
-        const topBtn = document.getElementById('topBtn');
-        window.addEventListener('scroll', () => {
-            // Top Button
-            if (window.scrollY > 300) topBtn.classList.add('show');
-            else topBtn.classList.remove('show');
-            
-            // Progress Bar
-            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            var scrolled = (winScroll / height) * 100;
-            document.getElementById("myBar").style.width = scrolled + "%";
-        });
-        function scrollToTop() {
-            window.scrollTo({top: 0, behavior: 'smooth'});
-        }
-        
-
         // Favorites
         function toggleFavorite() {
             const pageId = window.location.pathname.split('/').pop() || 'index.html';
@@ -1428,10 +1383,9 @@ graph LR
             }
         }
         
-        document.addEventListener('DOMContentLoaded', initFavorite);
-
+        document.addEventListener('DOMContentLoaded', initFavorite);\n
         // Progress & Quiz Analytics Logic (서버 DB 기반)
-        const totalDocs = 18;
+        const totalDocs = {total_pages};
         async function initAnalytics() {
             try {
                 const res = await fetch('/api/edu/analytics');
@@ -1611,87 +1565,42 @@ graph LR
             searchResults.innerHTML = html;
         });
         
-        document.addEventListener('DOMContentLoaded', () => {
-            // Search Escape Key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
-                    closeSearch();
-                }
-            });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
+                closeSearch();
+            }
         });
+        
+
+        // Load Favorites on Dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const favs = JSON.parse(localStorage.getItem('jhub_favs') || '[]');
+            if (favs.length > 0) {
+                document.getElementById('favoritesSection').style.display = 'block';
+                const html = favs.map(f => `
+                    <a href="${f.url}" style="display:flex; align-items:center; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px;">
+                        <span style="font-size:15px; font-weight:600; color:var(--ink);">${f.title}</span>
+                    </a>
+                `).join('');
+                document.getElementById('favoritesList').innerHTML = html;
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {});
+            });
+        }
     </script>
-
-
-    <!-- RAG Chatbot UI & Logic -->
-    <button class="rag-btn" onclick="toggleRag()">💬</button>
-    <div class="rag-chat-window" id="ragWindow">
-        <div class="rag-header">
-            <span>AI 독서 도우미</span>
-            <button class="rag-close" onclick="toggleRag()">×</button>
-        </div>
-        <div class="rag-body" id="ragBody">
-            <div class="rag-bubble ai">안녕하세요! 실무 중 궁금한 점을 질문해 주시면 관련된 매뉴얼 내용을 찾아 드릴게요. (예: 용적률 산출은 어떻게 해?)</div>
-        </div>
-        <div class="rag-footer">
-            <input type="text" class="rag-input" id="ragInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key === 'Enter') submitRag()">
-            <button class="rag-submit" onclick="submitRag()">↑</button>
-        </div>
-    </div>
-    
+    <script src="static/js/j-journal-search.js"></script>
     <script>
-        function toggleRag() {
-            const w = document.getElementById('ragWindow');
-            w.classList.toggle('active');
-            if (w.classList.contains('active')) document.getElementById('ragInput').focus();
-        }
-        
-        function appendMsg(text, isAi) {
-            const b = document.getElementById('ragBody');
-            const d = document.createElement('div');
-            d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
-            d.innerHTML = text;
-            b.appendChild(d);
-            b.scrollTop = b.scrollHeight;
-        }
-        
-        function submitRag() {
-            const inp = document.getElementById('ragInput');
-            const q = inp.value.trim();
-            if (!q) return;
-            inp.value = '';
-            appendMsg(q, false);
-            
-            // 유사 RAG 검색 알고리즘 (searchIndex 활용)
-            setTimeout(() => {
-                const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-                let bestMatch = null;
-                let maxScore = 0;
-                
-                if (typeof searchIndex !== 'undefined') {
-                    searchIndex.forEach(item => {
-                        let score = 0;
-                        const text = (item.title + " " + item.content).toLowerCase();
-                        words.forEach(w => {
-                            const matches = text.split(w).length - 1;
-                            score += matches;
-                        });
-                        if (score > maxScore) {
-                            maxScore = score;
-                            bestMatch = item;
-                        }
-                    });
-                }
-                
-                if (bestMatch && maxScore > 0) {
-                    const snippet = bestMatch.content.substring(0, 150) + "...";
-                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
-                    appendMsg(reply, true);
-                } else {
-                    appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
-                }
-            }, 500);
-        }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW Reg:', reg.scope))
+            .catch(err => console.log('SW Error:', err));
+        });
+      }
     </script>
-
 </body>
 </html>

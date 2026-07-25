@@ -2,22 +2,12 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    
-    <!-- PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="J-Hub">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784951782">
-    
-    <!-- Cache Busting Meta Tags -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    
-    <!-- PWA Meta Tags -->
-    <title>03 K 제너러티브 배치 및 용어해설 - 진양엔지니어링 AI 교육 플랫폼</title>
+    <link rel="manifest" href="manifest.json">
+    <title>03 K 제너러티브 배치 및 용어해설</title>
     <style>
     :root {
         --primary: #0066cc;
@@ -350,8 +340,7 @@
     .quiz-exp { margin-top: 16px; padding: 16px; background: #e3f2fd; border-radius: 8px; font-size: 14px; color: #0d47a1; display: none; line-height: 1.5; }
     
     .badge-done { position: absolute; top: 16px; right: 16px; background: #2e7d32; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; opacity: 0.9; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-
-
+\n
     /* LEAD MAGNET GATE */
     .gated-content { overflow: hidden; position: relative; transition: max-height 0.5s ease; }
     .gated-content::after {
@@ -474,127 +463,126 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784951782"></script>
-    <script>
-        // Dark Mode Logic
-        function initTheme() {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        }
-        initTheme();
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            if (current === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-    </script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true});</script>
+    <!-- Katex -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
 </head>
 <body>
-    <div id="securityToast" class="security-toast">🚨 보안 규정: 외부 유출 방지를 위해 인쇄/저장이 차단되었습니다.</div>
-    <div class="progress-container">
-        <div class="progress-bar" id="myBar"></div>
-    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     
-    <div class="global-nav">
-        (주)진양엔지니어링 건축사사무소
-    </div>
     
-    <div class="sub-nav">
-        <a href="index.html" class="sub-nav-brand">J-Hub Portal</a>
-        <div class="nav-actions">
-            <button class="action-btn" id="favBtn" onclick="toggleFavorite()" title="즐겨찾기">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" id="favIcon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </button>
-            <a href="index.html" class="action-btn" title="대시보드(홈)로 가기">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-            </a>
-            <button class="action-btn" onclick="toggleTheme()" title="다크모드 토글">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            </button>
-            <button class="action-btn" onclick="masterLogin()" title="직원 인증">
-                <span style="font-size:16px;">🔐</span>
-            </button>
-            <button class="action-btn" onclick="openSearch()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <span class="desktop-only" style="display:none;">검색</span>
-            </button>
-            <button class="action-btn" onclick="toggleMenu()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                <span class="desktop-only" style="display:none;">목차</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar" id="desktopSidebar">
+    <!-- Sidebar Items (Jinja) -->
+    
         <div class="toc-category">📚 공통 모듈</div>
-        <div class="toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_0.html" >전체 목차 및 학습 로드맵</a></div>
+        
+    
         <div class="toc-category">📘 실전 가이드</div>
-        <div class="toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="toc-item active"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_1.html" >01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="toc-item"><a href="page_2.html" >02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="toc-item"><a href="page_3.html" class="active">03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="toc-item"><a href="page_4.html" >04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_5.html" >05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+    
         <div class="toc-category">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_6.html" >일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="toc-item"><a href="page_8.html" >통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="toc-item"><a href="page_13.html" >레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="toc-item"><a href="page_14.html" >레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+    
         <div class="toc-category">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+        <div class="toc-item"><a href="page_7.html" >서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="toc-item"><a href="page_10.html" >SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="toc-item"><a href="page_11.html" >SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_12.html" >SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
+        <div class="toc-item"><a href="page_17.html" >SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+    
         <div class="toc-category">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
-    </div>
+        
+        <div class="toc-item"><a href="page_9.html" >1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="toc-item"><a href="page_15.html" >📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="toc-item"><a href="page_16.html" >📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+    
+    </div> <!-- end desktop-sidebar -->
 
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
-        <div style="margin-bottom: 40px; font-size: 14px; color: var(--ink-muted); font-weight: 600;">J-Hub Portal 목차</div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📚 공통 모듈</div>
-        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📘 실전 가이드</div>
-        <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item active"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
+        <div style="margin-bottom: 40px; font-size: 14px; color: #7a7a7a; font-weight: 600;">J-Hub Portal 목차</div>
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📚 공통 모듈</div>
+        
+        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📘 실전 가이드</div>
+        
+        <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
+        
+        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
+        
+        <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
         <div class="mobile-toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
+        
+        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+        
     </div>
     
     <!-- Search Overlay -->
@@ -606,20 +594,26 @@
         </div>
     </div>
 
-    <div class="main-content-wrapper" id="mainWrapper">
-        <div class="main-content">
-            <div class="viewer-card">
-<div class="article-toc">
-<strong>본문 목차</strong>
-<a href="#서구형-AI의-한계를-넘는-진양-고유의-배치-솔루션-">&nbsp;&nbsp;· 서구형 AI의 한계를 넘는 '진양 고유의 배치 솔루션'</a>
-<a href="#모르는-용어가-나왔을-때-찾아보는-빠른-사전">&nbsp;&nbsp;· 모르는 용어가 나왔을 때 찾아보는 빠른 사전</a>
-</div>
-                <div class="breadcrumb"><a href="index.html">홈</a> > 📘 실전 가이드 > <span>현재 문서</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-1">🌱 Lv.1 입문</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 11분</span></div>
-                <h1 class="page-title" style="margin-top: 0;">03 K 제너러티브 배치 및 용어해설</h1>
+    <!-- Main Content Block -->
+    
+<div class="main-content-wrapper" id="mainWrapper">
+    <div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden;">
+        <div class="doc-meta-header">
+            <span class="level-tag level-1">🌱 Lv.1 입문</span>
+            <span class="doc-date">2026-07-25</span>
+            <span class="doc-id-badge">ID: 3</span>
+        </div>
+        <h1 class="page-title">03 K 제너러티브 배치 및 용어해설</h1>
+        
+        <div style="margin-bottom: 40px;">
+            <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px;">이 문서가 다루는 내용</div>
+            <div style="font-size: 16px; color: var(--ink); line-height: 1.5; padding: 16px; background: var(--canvas); border-radius: 12px; border: 1px solid var(--hairline);">
+                03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.
+            </div>
+        </div>
 
-                <div class="md-content gated-content" id="mdContentWrapper">
-                    <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br/>---json
+        <div class="markdown-body">
+            <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>---json
 {
   "id": 6,
   "title": "문서 6. K-제너러티브 배치 알고리즘 V2: 데크 우선주의와 리듬 그리드",
@@ -629,124 +623,146 @@
   "date": "2026-07-14",
   "summary": "K-제너러티브 배치 알고리즘 V2의 데크 우선주의와 리듬 그리드 원리"
 }</div>
-<hr/>
+<hr />
 <div class="mermaid" style="display:flex; justify-content:center; margin: 40px 0; background: var(--canvas-parchment); padding: 24px; border-radius: 18px;">
 
 graph TD
     subgraph 1. 대상지 분석
-        A[대지 경계선] --&gt; B[진입 도로 폭원]
-        A --&gt; C[지형 고저차]
+        A[대지 경계선] --> B[진입 도로 폭원]
+        A --> C[지형 고저차]
     end
 
     subgraph 2. 리듬 그리드 생성
-        B --&gt; D{데크 레벨 결정}
-        C --&gt; D
-        D --&gt; E[지하주차장 그리드 8.1 x 8.4]
+        B --> D{데크 레벨 결정}
+        C --> D
+        D --> E[지하주차장 그리드 8.1 x 8.4]
     end
 
     subgraph 3. 매스 배치
-        E --&gt; F[남향 판상형 60%]
-        E --&gt; G[탑상형 40%]
-        F --&gt; H[일조 사선 시뮬레이션]
-        G --&gt; H
+        E --> F[남향 판상형 60%]
+        E --> G[탑상형 40%]
+        F --> H[일조 사선 시뮬레이션]
+        G --> H
     end
 
     style E fill:#0066cc,color:#fff
 
 </div>
-<h3 id="서구형-AI의-한계를-넘는-진양-고유의-배치-솔루션-">서구형 AI의 한계를 넘는 '진양 고유의 배치 솔루션'</h3>
+<h3>서구형 AI의 한계를 넘는 '진양 고유의 배치 솔루션'</h3>
 <p>오토데스크 포마(Forma) 같은 글로벌 AI는 대지를 찰흙으로 보고 예쁘게 깎습니다. 하지만 지하주차장 모듈, 4-Bay 코어, 한국형 인동거리가 생명인 K-아파트에 이 서양식 알고리즘을 그대로 적용하면 <strong>시공 불가+공사비 폭발의 기형 도면</strong>이 나옵니다.</p>
 <p>진양의 배치 알고리즘은 다릅니다. <strong>"데크가 먼저, 그리드가 다음, 주동이 마지막으로 올라탄다."</strong></p>
+
 <div class="alert alert-danger" style="margin-top:20px;">
-<h5>🚨 8.4m 단순 바둑판 그리드의 함정</h5>
-<p>지하 주차장 기둥 간격이 X축(주차 3칸 폭 ≈ 8.1~8.4m)과 Y축(주차+차로+주차 리듬)이 다른데, 이를 정사각 바둑판으로 단순화하면 <strong>기둥이 차로 한가운데에 박히고, 외곽부에 차로를 먼저 두면 주차 면적이 낭비</strong>됩니다. 대지 외곽부에는 주차 칸이 먼저 와야 최대 효율입니다.</p>
+    <h5>🚨 8.4m 단순 바둑판 그리드의 함정</h5>
+    <p>지하 주차장 기둥 간격이 X축(주차 3칸 폭 ≈ 8.1~8.4m)과 Y축(주차+차로+주차 리듬)이 다른데, 이를 정사각 바둑판으로 단순화하면 <strong>기둥이 차로 한가운데에 박히고, 외곽부에 차로를 먼저 두면 주차 면적이 낭비</strong>됩니다. 대지 외곽부에는 주차 칸이 먼저 와야 최대 효율입니다.</p>
 </div>
+
 <h4 style="margin-top:25px; color:var(--blueprint-blue);">진양 배치 알고리즘 7단계</h4>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#2b6cb0;color:white;padding:2px 8px;border-radius:4px;">STEP 0</span> 사업 목표 확정 — 모든 계산의 출발점</h5>
-<p>이 숫자들이 없으면 이후 모든 단계가 허구입니다. AI에게 가장 먼저 입력해야 할 3가지:</p>
-<ul>
-<li><strong>목표 세대수</strong> (예: 300세대)</li>
-<li><strong>세대 Mix</strong> (예: 59㎡×100 + 84㎡×150 + 114㎡×50)</li>
-<li><strong>용적률 상한 + 최고 층수</strong> (예: 250%, 30층 이하)</li>
-</ul>
+    <h5><span style="background:#2b6cb0;color:white;padding:2px 8px;border-radius:4px;">STEP 0</span> 사업 목표 확정 — 모든 계산의 출발점</h5>
+
+
+    <p>이 숫자들이 없으면 이후 모든 단계가 허구입니다. AI에게 가장 먼저 입력해야 할 3가지:</p>
+    <ul>
+        <li><strong>목표 세대수</strong> (예: 300세대)</li>
+        <li><strong>세대 Mix</strong> (예: 59㎡×100 + 84㎡×150 + 114㎡×50)</li>
+        <li><strong>용적률 상한 + 최고 층수</strong> (예: 250%, 30층 이하)</li>
+    </ul>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 1</span> 데크 우선 설정 — 지하층 판정 자동 검증 포함</h5>
-<p>AI가 수치지형도를 읽어 고저차를 산출하고, 데크 단 수와 레벨을 제안합니다. 단, 인간이 최종 승인하기 전에 아래 법정 루틴이 자동 실행됩니다.</p>
-<div style="background:#fff8e1;border-left:4px solid #f59e0b;padding:10px;border-radius:4px;font-size:13px;">
-<strong>⚖️ 지하층 자동 판정 공식 (건축법 시행령 제119조 제1항 제9호)</strong><br/>
-        평균지반면 = Σ(각 구간 지반고 × 구간 길이) ÷ 전체 둘레 길이<br/>
-<em>※ 4m 간격 측점 기준</em><br/><br/>
-<strong>판정 조건: (평균지반면 − 1층 바닥 FL) ≥ 해당 층 높이 × 1/2 → 🔴 지하층 경고</strong><br/>
+    <h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 1</span> 데크 우선 설정 — 지하층 판정 자동 검증 포함</h5>
+
+
+    <p>AI가 수치지형도를 읽어 고저차를 산출하고, 데크 단 수와 레벨을 제안합니다. 단, 인간이 최종 승인하기 전에 아래 법정 루틴이 자동 실행됩니다.</p>
+    <div style="background:#fff8e1;border-left:4px solid #f59e0b;padding:10px;border-radius:4px;font-size:13px;">
+        <strong>⚖️ 지하층 자동 판정 공식 (건축법 시행령 제119조 제1항 제9호)</strong><br>
+        평균지반면 = Σ(각 구간 지반고 × 구간 길이) ÷ 전체 둘레 길이<br>
+        <em>※ 4m 간격 측점 기준</em><br><br>
+        <strong>판정 조건: (평균지반면 − 1층 바닥 FL) ≥ 해당 층 높이 × 1/2 → 🔴 지하층 경고</strong><br>
         경고 발생 시, AI가 "지상층 확보 최소 데크 레벨(역산값)"을 자동 제안합니다.
     </div>
-<p style="margin-top:10px;"><strong>진양 표준 지하층 층고 스택:</strong></p>
-<table style="font-size:13px;width:100%;border-collapse:collapse;">
-<tr style="background:#e2e8f0;"><th style="padding:5px;border:1px solid #cbd5e0;">층</th><th style="padding:5px;border:1px solid #cbd5e0;">구성</th><th style="padding:5px;border:1px solid #cbd5e0;">합계</th></tr>
-<tr><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B1</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">토층 1.2 + 보 0.9 + 설비 0.4 + 탑차 유효고 2.7</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>5.2m</strong></td></tr>
-<tr style="background:#f7fafc;"><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B2</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">슬라브+보 0.6 + 설비 0.4 + 차량통행고 2.3</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>3.3m</strong></td></tr>
-<tr><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B3 (최하)</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">천장고 2.3 + 무근 0.1 + 설비 0.4 + 슬라브+보 0.6</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>3.4m</strong></td></tr>
-<tr style="background:#f7fafc;"><td colspan="2" style="padding:5px;border:1px solid #cbd5e0;"><strong>지하 3개층 총 굴착 깊이</strong></td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>≈ 11.9m + 기초</strong></td></tr>
-</table>
-<p style="font-size:12px;color:#718096;margin-top:6px;">⚠️ B2 코어 주변은 설비 0.4m → 0.6m 상향 적용. B1 탑차 유효고는 진입로·상하차 Zone에만 국소 적용.</p>
+    <p style="margin-top:10px;"><strong>진양 표준 지하층 층고 스택:</strong></p>
+    <table style="font-size:13px;width:100%;border-collapse:collapse;">
+        <tr style="background:#e2e8f0;"><th style="padding:5px;border:1px solid #cbd5e0;">층</th><th style="padding:5px;border:1px solid #cbd5e0;">구성</th><th style="padding:5px;border:1px solid #cbd5e0;">합계</th></tr>
+        <tr><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B1</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">토층 1.2 + 보 0.9 + 설비 0.4 + 탑차 유효고 2.7</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>5.2m</strong></td></tr>
+        <tr style="background:#f7fafc;"><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B2</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">슬라브+보 0.6 + 설비 0.4 + 차량통행고 2.3</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>3.3m</strong></td></tr>
+        <tr><td style="padding:5px;border:1px solid #cbd5e0;"><strong>B3 (최하)</strong></td><td style="padding:5px;border:1px solid #cbd5e0;">천장고 2.3 + 무근 0.1 + 설비 0.4 + 슬라브+보 0.6</td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>3.4m</strong></td></tr>
+        <tr style="background:#f7fafc;"><td style="padding:5px;border:1px solid #cbd5e0;" colspan="2"><strong>지하 3개층 총 굴착 깊이</strong></td><td style="padding:5px;border:1px solid #cbd5e0;"><strong>≈ 11.9m + 기초</strong></td></tr>
+    </table>
+    <p style="font-size:12px;color:#718096;margin-top:6px;">⚠️ B2 코어 주변은 설비 0.4m → 0.6m 상향 적용. B1 탑차 유효고는 진입로·상하차 Zone에만 국소 적용.</p>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 2</span> 향(方向) 우선 결정 — 그리드의 방위각을 지배</h5>
-<p>주동 배치보다 앞서, 거실 전면이 바라볼 주방향을 인간이 먼저 결정합니다. 이 방위각이 확정되어야 그리드의 X/Y축 방향이 정해집니다.</p>
-<ul>
-<li>남향 판상형 → 그리드 동서 방향 전개</li>
-<li>탑상형 → 4방향 동등 검토, 조망 우선</li>
-<li>혼합형 → 앵커 동(랜드마크)의 방위각 기준으로 설정</li>
-</ul>
+    <h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 2</span> 향(方向) 우선 결정 — 그리드의 방위각을 지배</h5>
+
+
+    <p>주동 배치보다 앞서, 거실 전면이 바라볼 주방향을 인간이 먼저 결정합니다. 이 방위각이 확정되어야 그리드의 X/Y축 방향이 정해집니다.</p>
+    <ul>
+        <li>남향 판상형 → 그리드 동서 방향 전개</li>
+        <li>탑상형 → 4방향 동등 검토, 조망 우선</li>
+        <li>혼합형 → 앵커 동(랜드마크)의 방위각 기준으로 설정</li>
+    </ul>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#c53030;color:white;padding:2px 8px;border-radius:4px;">STEP 3</span> 통합 마스킹 — 비울 곳과 금지 구역을 한 번에</h5>
-<p>마우스로 대지 위를 색칠합니다. 두 가지 성격을 통합하여 한 번에 처리합니다.</p>
-<ul>
-<li>🔴 <strong>No-Build Zone:</strong> 법적 이격거리, 암반, 위험 구역</li>
-<li>🔵 <strong>Urban Void:</strong> 통경축, 공공보행통로, 중앙 광장</li>
-</ul>
-<p style="font-size:12px;color:#718096;">※ 이 마스킹이 끝나야 비로소 그리드를 깔 수 있습니다.</p>
+    <h5><span style="background:#c53030;color:white;padding:2px 8px;border-radius:4px;">STEP 3</span> 통합 마스킹 — 비울 곳과 금지 구역을 한 번에</h5>
+
+
+    <p>마우스로 대지 위를 색칠합니다. 두 가지 성격을 통합하여 한 번에 처리합니다.</p>
+    <ul>
+        <li>🔴 <strong>No-Build Zone:</strong> 법적 이격거리, 암반, 위험 구역</li>
+        <li>🔵 <strong>Urban Void:</strong> 통경축, 공공보행통로, 중앙 광장</li>
+    </ul>
+    <p style="font-size:12px;color:#718096;">※ 이 마스킹이 끝나야 비로소 그리드를 깔 수 있습니다.</p>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#553c9a;color:white;padding:2px 8px;border-radius:4px;">STEP 4</span> 주차 리듬 그리드 생성 — 지하의 뼈대가 지상을 지배</h5>
-<p>STEP 2(방위각)와 STEP 3(마스킹)을 반영한 상태에서 그리드를 생성합니다.</p>
-<ul>
-<li><strong>외곽부 우선:</strong> 대지 경계 안쪽 → [주차 칸] 먼저 배치 (경계부 주차 = 최대 면적 효율)</li>
-<li><strong>내부 리듬:</strong> [차로 6.0~6.5m] − [주차 칸] − [주차 칸] − [차로] 교차 반복</li>
-<li><strong>그리드 스냅 포인트:</strong> 주동이 올라탈 수 있는 구조적 기둥 교차점 자동 확정</li>
-</ul>
+    <h5><span style="background:#553c9a;color:white;padding:2px 8px;border-radius:4px;">STEP 4</span> 주차 리듬 그리드 생성 — 지하의 뼈대가 지상을 지배</h5>
+
+
+    <p>STEP 2(방위각)와 STEP 3(마스킹)을 반영한 상태에서 그리드를 생성합니다.</p>
+    <ul>
+        <li><strong>외곽부 우선:</strong> 대지 경계 안쪽 → [주차 칸] 먼저 배치 (경계부 주차 = 최대 면적 효율)</li>
+        <li><strong>내부 리듬:</strong> [차로 6.0~6.5m] − [주차 칸] − [주차 칸] − [차로] 교차 반복</li>
+        <li><strong>그리드 스냅 포인트:</strong> 주동이 올라탈 수 있는 구조적 기둥 교차점 자동 확정</li>
+    </ul>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 5</span> 파라메트릭 블록 선택 + 동 수 산출</h5>
-<p>인간이 주동 타입을 선택합니다. 단, 완전 고정 블록이 아니라 <strong>파라메트릭 블록</strong>(뼈대는 고정, 층수와 길이는 유연)을 사용합니다.</p>
-<table style="font-size:13px;width:100%;border-collapse:collapse;">
-<tr style="background:#e2e8f0;"><th style="padding:5px;border:1px solid #cbd5e0;">구분</th><th style="padding:5px;border:1px solid #cbd5e0;">고정값 (건드리지 말 것)</th><th style="padding:5px;border:1px solid #cbd5e0;">변수값 (AI가 조정)</th></tr>
-<tr><td style="padding:5px;border:1px solid #cbd5e0;">뼈대</td><td style="padding:5px;border:1px solid #cbd5e0;">코어 타입, 베이 수, 베이 간격, 세대 평면</td><td style="padding:5px;border:1px solid #cbd5e0;">층수, 동 길이(±1베이), 방위각(±15°)</td></tr>
-</table>
-<p style="margin-top:8px;">필요 동 수 = 목표 세대수 ÷ 타입별 세대/동 (AI 자동 산출)</p>
-<p>앵커(닻) 고정: 핵심 1~2개 동만 인간이 위치와 타입 확정</p>
+    <h5><span style="background:#276749;color:white;padding:2px 8px;border-radius:4px;">STEP 5</span> 파라메트릭 블록 선택 + 동 수 산출</h5>
+
+
+    <p>인간이 주동 타입을 선택합니다. 단, 완전 고정 블록이 아니라 <strong>파라메트릭 블록</strong>(뼈대는 고정, 층수와 길이는 유연)을 사용합니다.</p>
+    <table style="font-size:13px;width:100%;border-collapse:collapse;">
+        <tr style="background:#e2e8f0;"><th style="padding:5px;border:1px solid #cbd5e0;">구분</th><th style="padding:5px;border:1px solid #cbd5e0;">고정값 (건드리지 말 것)</th><th style="padding:5px;border:1px solid #cbd5e0;">변수값 (AI가 조정)</th></tr>
+        <tr><td style="padding:5px;border:1px solid #cbd5e0;">뼈대</td><td style="padding:5px;border:1px solid #cbd5e0;">코어 타입, 베이 수, 베이 간격, 세대 평면</td><td style="padding:5px;border:1px solid #cbd5e0;">층수, 동 길이(±1베이), 방위각(±15°)</td></tr>
+    </table>
+    <p style="margin-top:8px;">필요 동 수 = 목표 세대수 ÷ 타입별 세대/동 (AI 자동 산출)</p>
+    <p>앵커(닻) 고정: 핵심 1~2개 동만 인간이 위치와 타입 확정</p>
 </div>
+
 <div class="alert alert-secondary">
-<h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 6
-<span class="ep-title">에피소드: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학)</span><span class="ep-tag">실패</span></span></h5></div>
+    <h5><span style="background:#744210;color:white;padding:2px 8px;border-radius:4px;">STEP 6
+<span class="ep-title">에피소드: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학)</span><span class="ep-tag">실패</span></div>
 <p>사용자가 지도에서 다각형을 그려 구역을 설정했을 때, 다각형 경계선과 맞물리거나 일부만 포함된 필지들이 선택되지 않는 현상이 발생함.</p>
-<p>
-<span class="ep-title">극복: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학) 해결</span><span class="ep-tag">해결</span>
-<br/>
+<p></div>
+<span class="ep-title">극복: 깐깐한 문지기와 관대한 문지기 (다각형 교차 판정의 미학) 해결</span><span class="ep-tag">해결</span></div>
+<br />
 <p>교차 판정 로직을 2단계로 완화함.
 1) Turf.js를 사용하여 면적 교차 비율을 계산하고, 전체 면적의 20% 이상이 포함되면 해당 필지를 선택하도록 변경.
 2) Turf.js 계산 실패 시 폴백으로 필지의 '중심점(Center)'이 다각형 내부에 있거나, 필지의 '아무 꼭짓점 하나라도' 다각형 내부에 있으면 선택하도록 조건 완화.</p></p>
-<p> AI 물리 엔진 솔버 — 잔여 동 자동 배치</p>
+<p></div></span> AI 물리 엔진 솔버 — 잔여 동 자동 배치</h5></p>
 <div class="episode ep-fail">
-<div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 인동거리 0.5m 차이로 일조권 사선 위반</span><span class="ep-tag">실패</span></div>
-<p>[A구역] 프로젝트에서 AI가 산출한 동간 거리가 실제 대지 경계선에서 0.5m 부족하여, 건축심의에서 일조권 사선 위반 판정을 받을 뻔한 사건. 자동 배치 결과를 무조건 신뢰하면 안 되는 이유입니다.</p>
+  <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 인동거리 0.5m 차이로 일조권 사선 위반</span><span class="ep-tag">실패</span></div>
+  <p>[A구역] 프로젝트에서 AI가 산출한 동간 거리가 실제 대지 경계선에서 0.5m 부족하여, 건축심의에서 일조권 사선 위반 판정을 받을 뻔한 사건. 자동 배치 결과를 무조건 신뢰하면 안 되는 이유입니다.</p>
 </div>
 <div class="episode ep-solve">
-<div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">극복: 게이트키퍼 검증의 중요성</span><span class="ep-tag">해결</span></div>
-<p>AI 배치 결과를 CAD에 옮긴 뒤, 반드시 인동거리·일조사선·채광창 이격거리를 수동으로 교차 검증하는 STEP을 SOP에 추가했습니다.</p>
+  <div class="ep-header"><div class="ep-icon">💡</div><span class="ep-title">극복: 게이트키퍼 검증의 중요성</span><span class="ep-tag">해결</span></div>
+  <p>AI 배치 결과를 CAD에 옮긴 뒤, 반드시 인동거리·일조사선·채광창 이격거리를 수동으로 교차 검증하는 STEP을 SOP에 추가했습니다.</p>
 </div>
+
 <pre><code>&lt;p&gt;인간 건축사(게이트키퍼)가 최종 확인합니다.&lt;/p&gt;
 &lt;ul&gt;
     &lt;li&gt;✅ 인동거리 충족 여부&lt;/li&gt;
@@ -756,15 +772,16 @@ graph TD
     &lt;li&gt;✅ 2차 데크 레벨 미세 조정 (주동 위치 반영)&lt;/li&gt;
 &lt;/ul&gt;
 </code></pre>
-
-<div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_14.html">문서 14. AI 배치 실전 SOP: 계산값·프롬프트·체크리스트 완전판</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
-</ul>
 </div>
-<hr/>
+<div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_14.html">문서 14. AI 배치 실전 SOP: 계산값·프롬프트·체크리스트 완전판</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
+    </ul>
+</div>
+
+<hr />
 <p>---json
 {
   "id": 16,
@@ -775,158 +792,87 @@ graph TD
   "date": "2026-07-15",
   "summary": "배치·지하·법규 분야의 핵심 전문 용어를 쉽게 풀어 설명한 사전"
 }</p>
-<hr/>
-<h3 id="모르는-용어가-나왔을-때-찾아보는-빠른-사전">모르는 용어가 나왔을 때 찾아보는 빠른 사전</h3>
+<hr />
+<h3>모르는 용어가 나왔을 때 찾아보는 빠른 사전</h3>
 <p>문서 6·14의 배치 알고리즘과 법규 내용에서 자주 등장하는 전문 용어들을 쉽게 풀어 설명합니다.</p>
+
 <div class="row" style="margin-top:20px;">
-<div class="col-md-6">
-<h5 style="color:var(--blueprint-blue);">🏗️ 배치·구조 용어</h5>
-<table style="font-size:13px;width:100%;border-collapse:collapse;">
-<tr style="background:#e2e8f0;"><th style="padding:6px;border:1px solid #cbd5e0;">용어</th><th style="padding:6px;border:1px solid #cbd5e0;">쉬운 설명</th></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">데크(Deck)</td><td style="padding:6px;border:1px solid #cbd5e0;">지하 주차장 위를 덮는 인공 지반. 아파트 단지 외부 바닥이 되는 구조물.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">인동거리</td><td style="padding:6px;border:1px solid #cbd5e0;">두 건물 사이의 최소 이격 거리. 일조권 확보를 위한 법정 기준. 보통 건물 높이의 0.8~1배.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">코어(Core)</td><td style="padding:6px;border:1px solid #cbd5e0;">계단, 엘리베이터, 설비 샤프트가 수직으로 모인 아파트의 '척추'. 한 번 위치가 정해지면 바꾸기 매우 어렵다.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">4-Bay</td><td style="padding:6px;border:1px solid #cbd5e0;">아파트 평면에서 거실+방이 4개의 칸(Bay)으로 나란히 배치된 구조. 한국 아파트 표준 평면.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">파라메트릭 블록</td><td style="padding:6px;border:1px solid #cbd5e0;">뼈대(코어·베이 수)는 고정이지만 층수·길이는 조건에 따라 유연하게 변하는 건물 단위.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">탑상형 / 판상형</td><td style="padding:6px;border:1px solid #cbd5e0;">탑상형: 정사각형에 가깝고 높게 올라가는 타워 아파트. 판상형: 동서로 길게 늘어선 판 모양 아파트.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">통경축</td><td style="padding:6px;border:1px solid #cbd5e0;">건물 사이로 산·강·공원 등 주변 경관이 보이도록 의도적으로 비워두는 시각적 통로.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">복셀(Voxel)</td><td style="padding:6px;border:1px solid #cbd5e0;">3D 공간의 최소 단위 큐브. 아파트 설계에서는 단위 세대(59㎡, 84㎡)를 뜻하는 '픽셀'.</td></tr>
-</table>
-</div>
-<div class="col-md-6">
-<h5 style="color:var(--blueprint-blue);">⚖️ 법규·면적 용어</h5>
-<table style="font-size:13px;width:100%;border-collapse:collapse;">
-<tr style="background:#e2e8f0;"><th style="padding:6px;border:1px solid #cbd5e0;">용어</th><th style="padding:6px;border:1px solid #cbd5e0;">쉬운 설명</th></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">용적률(FAR)</td><td style="padding:6px;border:1px solid #cbd5e0;">대지면적 대비 지상 연면적의 비율. 250%면 1,000㎡ 땅에 2,500㎡까지 지을 수 있음.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">건폐율</td><td style="padding:6px;border:1px solid #cbd5e0;">대지면적 대비 건물 바닥 면적(1층 발자국)의 비율. 60%면 1,000㎡ 땅의 최대 600㎡에 건물을 앉힐 수 있음.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">평균지반면</td><td style="padding:6px;border:1px solid #cbd5e0;">건물 주변 땅의 평균 높이. 4m 간격으로 측정하여 가중평균으로 산출. 지하층 판정의 기준점.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">지하층 판정</td><td style="padding:6px;border:1px solid #cbd5e0;">층 바닥이 평균지반면보다 층 높이의 절반 이상 아래에 있으면 '지하층'. 지하층은 용적률에서 제외됨.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">일조권 사선</td><td style="padding:6px;border:1px solid #cbd5e0;">주변 건물에 햇빛이 들어오도록 건물 높이를 제한하는 법정 선. 이 선 밖으로 건물이 나오면 안 됨.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">도정법</td><td style="padding:6px;border:1px solid #cbd5e0;">'도시 및 주거환경 정비법'. 재개발·재건축 사업의 근거가 되는 핵심 법률.</td></tr>
-<tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">빈집특례법</td><td style="padding:6px;border:1px solid #cbd5e0;">'빈집 및 소규모 주택 정비에 관한 특례법'. 가로주택정비·소규모 재건축·모아타운의 근거 법률.</td></tr>
-<tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">게이트키퍼</td><td style="padding:6px;border:1px solid #cbd5e0;">AI가 내놓은 결과물을 최종 검증하고 오류를 잡아내는 인간 건축사의 역할. AI를 쓰더라도 절대 포기할 수 없는 책임.</td></tr>
-</table>
-</div>
+    <div class="col-md-6">
+        <h5 style="color:var(--blueprint-blue);">🏗️ 배치·구조 용어</h5>
+        <table style="font-size:13px;width:100%;border-collapse:collapse;">
+            <tr style="background:#e2e8f0;"><th style="padding:6px;border:1px solid #cbd5e0;">용어</th><th style="padding:6px;border:1px solid #cbd5e0;">쉬운 설명</th></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">데크(Deck)</td><td style="padding:6px;border:1px solid #cbd5e0;">지하 주차장 위를 덮는 인공 지반. 아파트 단지 외부 바닥이 되는 구조물.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">인동거리</td><td style="padding:6px;border:1px solid #cbd5e0;">두 건물 사이의 최소 이격 거리. 일조권 확보를 위한 법정 기준. 보통 건물 높이의 0.8~1배.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">코어(Core)</td><td style="padding:6px;border:1px solid #cbd5e0;">계단, 엘리베이터, 설비 샤프트가 수직으로 모인 아파트의 '척추'. 한 번 위치가 정해지면 바꾸기 매우 어렵다.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">4-Bay</td><td style="padding:6px;border:1px solid #cbd5e0;">아파트 평면에서 거실+방이 4개의 칸(Bay)으로 나란히 배치된 구조. 한국 아파트 표준 평면.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">파라메트릭 블록</td><td style="padding:6px;border:1px solid #cbd5e0;">뼈대(코어·베이 수)는 고정이지만 층수·길이는 조건에 따라 유연하게 변하는 건물 단위.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">탑상형 / 판상형</td><td style="padding:6px;border:1px solid #cbd5e0;">탑상형: 정사각형에 가깝고 높게 올라가는 타워 아파트. 판상형: 동서로 길게 늘어선 판 모양 아파트.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">통경축</td><td style="padding:6px;border:1px solid #cbd5e0;">건물 사이로 산·강·공원 등 주변 경관이 보이도록 의도적으로 비워두는 시각적 통로.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">복셀(Voxel)</td><td style="padding:6px;border:1px solid #cbd5e0;">3D 공간의 최소 단위 큐브. 아파트 설계에서는 단위 세대(59㎡, 84㎡)를 뜻하는 '픽셀'.</td></tr>
+        </table>
+    </div>
+    <div class="col-md-6">
+        <h5 style="color:var(--blueprint-blue);">⚖️ 법규·면적 용어</h5>
+        <table style="font-size:13px;width:100%;border-collapse:collapse;">
+            <tr style="background:#e2e8f0;"><th style="padding:6px;border:1px solid #cbd5e0;">용어</th><th style="padding:6px;border:1px solid #cbd5e0;">쉬운 설명</th></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">용적률(FAR)</td><td style="padding:6px;border:1px solid #cbd5e0;">대지면적 대비 지상 연면적의 비율. 250%면 1,000㎡ 땅에 2,500㎡까지 지을 수 있음.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">건폐율</td><td style="padding:6px;border:1px solid #cbd5e0;">대지면적 대비 건물 바닥 면적(1층 발자국)의 비율. 60%면 1,000㎡ 땅의 최대 600㎡에 건물을 앉힐 수 있음.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">평균지반면</td><td style="padding:6px;border:1px solid #cbd5e0;">건물 주변 땅의 평균 높이. 4m 간격으로 측정하여 가중평균으로 산출. 지하층 판정의 기준점.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">지하층 판정</td><td style="padding:6px;border:1px solid #cbd5e0;">층 바닥이 평균지반면보다 층 높이의 절반 이상 아래에 있으면 '지하층'. 지하층은 용적률에서 제외됨.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">일조권 사선</td><td style="padding:6px;border:1px solid #cbd5e0;">주변 건물에 햇빛이 들어오도록 건물 높이를 제한하는 법정 선. 이 선 밖으로 건물이 나오면 안 됨.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">도정법</td><td style="padding:6px;border:1px solid #cbd5e0;">'도시 및 주거환경 정비법'. 재개발·재건축 사업의 근거가 되는 핵심 법률.</td></tr>
+            <tr><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">빈집특례법</td><td style="padding:6px;border:1px solid #cbd5e0;">'빈집 및 소규모 주택 정비에 관한 특례법'. 가로주택정비·소규모 재건축·모아타운의 근거 법률.</td></tr>
+            <tr style="background:#f7fafc;"><td style="padding:6px;border:1px solid #cbd5e0;font-weight:bold;">게이트키퍼</td><td style="padding:6px;border:1px solid #cbd5e0;">AI가 내놓은 결과물을 최종 검증하고 오류를 잡아내는 인간 건축사의 역할. AI를 쓰더라도 절대 포기할 수 없는 책임.</td></tr>
+        </table>
+    </div>
 </div>
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_6.html">문서 6. K-제너러티브 배치 알고리즘 V2: 데크 우선주의와 리듬 그리드</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_6.html">문서 6. K-제너러티브 배치 알고리즘 V2: 데크 우선주의와 리듬 그리드</a></li><li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li>
+    </ul>
 </div>
-<hr/>
-                    
-                    <div class="lead-magnet-overlay" id="lmOverlay">
-                        <div class="lead-magnet-box">
-                            <h3>🔒 핵심 노하우 열람하기</h3>
-                            <p>전체 프롬프트와 실무 적용 가이드를 보시려면<br>간단한 정보를 입력해주세요.</p>
-                            <input type="email" id="lmEmail" class="lm-input" placeholder="이메일 주소 (필수)">
-                            <input type="text" id="lmCompany" class="lm-input" placeholder="소속 회사 (필수)">
-                            <button class="lm-btn" onclick="unlockContent()">무료로 전체 읽기</button>
-                        </div>
-                    </div>
-                </div>
-                
-                
-            <button id="markReadBtn" class="read-btn" onclick="markAsRead(3)">✓ 이 문서 완독하기</button>
-            <script>
-                async function initReadState() {
-                    try {
-                        const res = await fetch('/api/edu/progress');
-                        const data = await res.json();
-                        if (data.success && data.progress && data.progress['3']) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                        }
-                    } catch(e) {
-                        const progress = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        if(progress[3]) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                        }
-                    }
-                }
-                function markAsRead(docId) {
-                    // 서버 DB에 완독 기록 저장
-                    fetch('/api/edu/progress', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({doc_id: docId})
-                    }).then(res => res.json()).then(data => {
-                        if(data.success) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                            const t = document.createElement('div');
-                            t.innerText = '🎉 완독을 축하합니다!';
-                            t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2e7d32;color:white;padding:12px 24px;border-radius:999px;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-                            document.body.appendChild(t);
-                            setTimeout(()=>t.remove(), 2500);
-                        }
-                    }).catch(e => {
-                        // Fallback: 서버 실패 시 localStorage에 임시 저장
-                        let p = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        p[docId] = true;
-                        localStorage.setItem('jhub_progress', JSON.stringify(p));
-                        const btn = document.getElementById('markReadBtn');
-                        if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                    });
-                }
-                document.addEventListener('DOMContentLoaded', initReadState);
-            </script>
+
+<hr />
+        </div>
         
-                <div class="pagination">
-                    <a href="page_2.html" class="btn-page">◀ 이전: 02 실전 SOP 프롬프트 템플릿 총망라</a>
-                    <a href="page_4.html" class="btn-page">다음: 04 AI 환각 방지 및 교차 검증 매뉴얼 ▶</a>
-
-                </div>
-                
-                                <div style="margin-top: 50px;"><h3 style="font-size:18px; margin-bottom:20px; color:var(--ink);">관련 문서</h3><div style="display:flex; flex-direction:column; gap:12px;"><a href="page_1.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">01 진양 AI 마인드셋 및 보안규정</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_2.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">02 실전 SOP 프롬프트 템플릿 총망라</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_4.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">04 AI 환각 방지 및 교차 검증 매뉴얼</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a></div></div>
-
-
-                <!-- 익명 피드백 버튼 (개별 문서) -->
-                <div style="margin-top:50px; text-align:center;">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)';">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                        익명으로 개선 제안 및 피드백 남기기
-                    </a>
-                </div>
-
-                <div style="margin-top:60px;text-align:center;color:var(--ink-muted);font-size:13px;">
-                    발행: (주)진양엔지니어링건축사사무소 대표이사 김중일 건축사<br>문서 버전: v1.18
-                </div>
+        <div class="lead-magnet-gate">
+            <h3 style="font-size: 21px; font-weight: 600; color: #1d1d1f; margin-bottom: 12px;">⚠️ 직원 인증 전용 열람 구간 ⚠️</h3>
+            <p style="font-size: 15px; color: #6e6e73; margin-bottom: 24px; line-height: 1.5;">여기서부터는 진양엔지니어링 내부 실무 데이터, 프롬프트 엔지니어링 사례, 시스템 기밀 정보가 포함되어 있어 권한이 필요합니다.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 24px;">
+                <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+                <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button onclick="unlockContent()" style="background: #0066cc; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">접근 권한 요청</button>
+                <button onclick="masterLogin()" style="background: #1d1d1f; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">마스터 인증</button>
             </div>
         </div>
     </div>
     
-
-    <button class="mobile-toc-btn" onclick="toggleMobileToc()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    </button>
-    <div class="mobile-toc-sheet-overlay" id="mobileTocOverlay" onclick="toggleMobileToc()"></div>
-    <div class="mobile-toc-sheet" id="mobileTocSheet">
-        <div style="font-weight:600; font-size:16px; margin-bottom:16px;">본문 목차</div>
-        <div class="">
-<strong>본문 목차</strong>
-<a href="#서구형-AI의-한계를-넘는-진양-고유의-배치-솔루션-">&nbsp;&nbsp;· 서구형 AI의 한계를 넘는 '진양 고유의 배치 솔루션'</a>
-<a href="#모르는-용어가-나왔을-때-찾아보는-빠른-사전">&nbsp;&nbsp;· 모르는 용어가 나왔을 때 찾아보는 빠른 사전</a>
-</div>
-
+    <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--hairline);">
+        
+        <a href="page_2.html" class="action-btn" style="text-decoration:none;">← 이전 문서</a>
+        
+        
+        <a href="page_4.html" class="action-btn" style="text-decoration:none;">다음 문서 →</a>
+        
     </div>
 
-    <!-- Top Button -->
-    <button class="btn-top" id="topBtn" onclick="scrollToTop()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-    </button>
-    
+    <!-- Feedback UI -->
+    <div style="margin-top:40px; padding:32px; background:var(--canvas); border-radius:18px; border:1px solid var(--hairline); text-align:center;">
+        <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">이 문서가 실무에 도움이 되었나요?</h3>
+        <div style="display:flex; justify-content:center; gap:16px;">
+            <button onclick="submitFeedback(true, 3)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👍 도움이 됨</button>
+            <button onclick="submitFeedback(false, 3)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👎 개선 필요</button>
+        </div>
+        <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:14px; font-weight:600; margin-top:16px;">소중한 피드백이 전송되었습니다. 감사합니다!</p>
+    </div>
+</div>
 
-    
+
+    <!-- Common Scripts -->
     <script>
         // Lead Magnet Unlock Logic
         function initLeadMagnet() {
@@ -1005,25 +951,6 @@ graph TD
         }
         
 
-        
-        // Wayfinding: Top Button & Progress Bar
-        const topBtn = document.getElementById('topBtn');
-        window.addEventListener('scroll', () => {
-            // Top Button
-            if (window.scrollY > 300) topBtn.classList.add('show');
-            else topBtn.classList.remove('show');
-            
-            // Progress Bar
-            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            var scrolled = (winScroll / height) * 100;
-            document.getElementById("myBar").style.width = scrolled + "%";
-        });
-        function scrollToTop() {
-            window.scrollTo({top: 0, behavior: 'smooth'});
-        }
-        
-
         // Favorites
         function toggleFavorite() {
             const pageId = window.location.pathname.split('/').pop() || 'index.html';
@@ -1053,10 +980,9 @@ graph TD
             }
         }
         
-        document.addEventListener('DOMContentLoaded', initFavorite);
-
+        document.addEventListener('DOMContentLoaded', initFavorite);\n
         // Progress & Quiz Analytics Logic (서버 DB 기반)
-        const totalDocs = 18;
+        const totalDocs = {total_pages};
         async function initAnalytics() {
             try {
                 const res = await fetch('/api/edu/analytics');
@@ -1236,87 +1162,42 @@ graph TD
             searchResults.innerHTML = html;
         });
         
-        document.addEventListener('DOMContentLoaded', () => {
-            // Search Escape Key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
-                    closeSearch();
-                }
-            });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
+                closeSearch();
+            }
         });
+        
+
+        // Load Favorites on Dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const favs = JSON.parse(localStorage.getItem('jhub_favs') || '[]');
+            if (favs.length > 0) {
+                document.getElementById('favoritesSection').style.display = 'block';
+                const html = favs.map(f => `
+                    <a href="${f.url}" style="display:flex; align-items:center; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px;">
+                        <span style="font-size:15px; font-weight:600; color:var(--ink);">${f.title}</span>
+                    </a>
+                `).join('');
+                document.getElementById('favoritesList').innerHTML = html;
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {});
+            });
+        }
     </script>
-
-
-    <!-- RAG Chatbot UI & Logic -->
-    <button class="rag-btn" onclick="toggleRag()">💬</button>
-    <div class="rag-chat-window" id="ragWindow">
-        <div class="rag-header">
-            <span>AI 독서 도우미</span>
-            <button class="rag-close" onclick="toggleRag()">×</button>
-        </div>
-        <div class="rag-body" id="ragBody">
-            <div class="rag-bubble ai">안녕하세요! 실무 중 궁금한 점을 질문해 주시면 관련된 매뉴얼 내용을 찾아 드릴게요. (예: 용적률 산출은 어떻게 해?)</div>
-        </div>
-        <div class="rag-footer">
-            <input type="text" class="rag-input" id="ragInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key === 'Enter') submitRag()">
-            <button class="rag-submit" onclick="submitRag()">↑</button>
-        </div>
-    </div>
-    
+    <script src="static/js/j-journal-search.js"></script>
     <script>
-        function toggleRag() {
-            const w = document.getElementById('ragWindow');
-            w.classList.toggle('active');
-            if (w.classList.contains('active')) document.getElementById('ragInput').focus();
-        }
-        
-        function appendMsg(text, isAi) {
-            const b = document.getElementById('ragBody');
-            const d = document.createElement('div');
-            d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
-            d.innerHTML = text;
-            b.appendChild(d);
-            b.scrollTop = b.scrollHeight;
-        }
-        
-        function submitRag() {
-            const inp = document.getElementById('ragInput');
-            const q = inp.value.trim();
-            if (!q) return;
-            inp.value = '';
-            appendMsg(q, false);
-            
-            // 유사 RAG 검색 알고리즘 (searchIndex 활용)
-            setTimeout(() => {
-                const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-                let bestMatch = null;
-                let maxScore = 0;
-                
-                if (typeof searchIndex !== 'undefined') {
-                    searchIndex.forEach(item => {
-                        let score = 0;
-                        const text = (item.title + " " + item.content).toLowerCase();
-                        words.forEach(w => {
-                            const matches = text.split(w).length - 1;
-                            score += matches;
-                        });
-                        if (score > maxScore) {
-                            maxScore = score;
-                            bestMatch = item;
-                        }
-                    });
-                }
-                
-                if (bestMatch && maxScore > 0) {
-                    const snippet = bestMatch.content.substring(0, 150) + "...";
-                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
-                    appendMsg(reply, true);
-                } else {
-                    appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
-                }
-            }, 500);
-        }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW Reg:', reg.scope))
+            .catch(err => console.log('SW Error:', err));
+        });
+      }
     </script>
-
 </body>
 </html>

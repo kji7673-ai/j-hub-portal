@@ -2,22 +2,12 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    
-    <!-- PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="J-Hub">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784951782">
-    
-    <!-- Cache Busting Meta Tags -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    
-    <!-- PWA Meta Tags -->
-    <title>서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구 - 진양엔지니어링 AI 교육 플랫폼</title>
+    <link rel="manifest" href="manifest.json">
+    <title>서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</title>
     <style>
     :root {
         --primary: #0066cc;
@@ -350,8 +340,7 @@
     .quiz-exp { margin-top: 16px; padding: 16px; background: #e3f2fd; border-radius: 8px; font-size: 14px; color: #0d47a1; display: none; line-height: 1.5; }
     
     .badge-done { position: absolute; top: 16px; right: 16px; background: #2e7d32; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; opacity: 0.9; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-
-
+\n
     /* LEAD MAGNET GATE */
     .gated-content { overflow: hidden; position: relative; transition: max-height 0.5s ease; }
     .gated-content::after {
@@ -474,127 +463,126 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784951782"></script>
-    <script>
-        // Dark Mode Logic
-        function initTheme() {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        }
-        initTheme();
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            if (current === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-    </script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true});</script>
+    <!-- Katex -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
 </head>
 <body>
-    <div id="securityToast" class="security-toast">🚨 보안 규정: 외부 유출 방지를 위해 인쇄/저장이 차단되었습니다.</div>
-    <div class="progress-container">
-        <div class="progress-bar" id="myBar"></div>
-    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     
-    <div class="global-nav">
-        (주)진양엔지니어링 건축사사무소
-    </div>
     
-    <div class="sub-nav">
-        <a href="index.html" class="sub-nav-brand">J-Hub Portal</a>
-        <div class="nav-actions">
-            <button class="action-btn" id="favBtn" onclick="toggleFavorite()" title="즐겨찾기">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" id="favIcon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </button>
-            <a href="index.html" class="action-btn" title="대시보드(홈)로 가기">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-            </a>
-            <button class="action-btn" onclick="toggleTheme()" title="다크모드 토글">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            </button>
-            <button class="action-btn" onclick="masterLogin()" title="직원 인증">
-                <span style="font-size:16px;">🔐</span>
-            </button>
-            <button class="action-btn" onclick="openSearch()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <span class="desktop-only" style="display:none;">검색</span>
-            </button>
-            <button class="action-btn" onclick="toggleMenu()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                <span class="desktop-only" style="display:none;">목차</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar" id="desktopSidebar">
+    <!-- Sidebar Items (Jinja) -->
+    
         <div class="toc-category">📚 공통 모듈</div>
-        <div class="toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_0.html" >전체 목차 및 학습 로드맵</a></div>
+        
+    
         <div class="toc-category">📘 실전 가이드</div>
-        <div class="toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_1.html" >01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="toc-item"><a href="page_2.html" >02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="toc-item"><a href="page_3.html" >03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="toc-item"><a href="page_4.html" >04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_5.html" >05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+    
         <div class="toc-category">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
+        
+        <div class="toc-item"><a href="page_6.html" >일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="toc-item"><a href="page_8.html" >통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="toc-item"><a href="page_13.html" >레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="toc-item"><a href="page_14.html" >레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+    
         <div class="toc-category">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="toc-item active"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+        <div class="toc-item"><a href="page_7.html" class="active">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="toc-item"><a href="page_10.html" >SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="toc-item"><a href="page_11.html" >SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_12.html" >SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
+        <div class="toc-item"><a href="page_17.html" >SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+    
         <div class="toc-category">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
-    </div>
+        
+        <div class="toc-item"><a href="page_9.html" >1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="toc-item"><a href="page_15.html" >📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="toc-item"><a href="page_16.html" >📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+    
+    </div> <!-- end desktop-sidebar -->
 
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
-        <div style="margin-bottom: 40px; font-size: 14px; color: var(--ink-muted); font-weight: 600;">J-Hub Portal 목차</div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📚 공통 모듈</div>
-        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">📘 실전 가이드</div>
-        <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)<span class="badge-new">N</span></a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="mobile-toc-item active"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드<span class="badge-new">N</span></a></div>
+        <div style="margin-bottom: 40px; font-size: 14px; color: #7a7a7a; font-weight: 600;">J-Hub Portal 목차</div>
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📚 공통 모듈</div>
+        
+        <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📘 실전 가이드</div>
+        
+        <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
+        
+        <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
+        
+        <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
         <div class="mobile-toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
-        <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)<span class="badge-new">N</span></a></div>
-
+        
+        
+        <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
+        
+        <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+        
     </div>
     
     <!-- Search Overlay -->
@@ -606,32 +594,41 @@
         </div>
     </div>
 
-    <div class="main-content-wrapper" id="mainWrapper">
-        <div class="main-content">
-            <div class="viewer-card">
-<div class="article-toc">
-<strong>본문 목차</strong>
-<a href="#서울시-빅데이터-연동-도시-정비업체가-탐내는-궁극의-자동-추출-도구">&nbsp;&nbsp;· 서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a>
-</div>
-                <div class="breadcrumb"><a href="index.html">홈</a> > 🏗️ 플랫폼 개발 (개발자/DX) > <span>현재 문서</span></div>
-                <div style="display:flex; align-items:center; gap:12px; margin-bottom: 8px;"><span class="level-tag level-3">🏗️ Lv.3 심화</span><span style="font-size:14px; color:var(--ink-muted); font-weight:600;">⏱️ 예상 읽기 시간: 7분</span></div>
-                <h1 class="page-title" style="margin-top: 0;">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h1>
+    <!-- Main Content Block -->
+    
+<div class="main-content-wrapper" id="mainWrapper">
+    <div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden;">
+        <div class="doc-meta-header">
+            <span class="level-tag level-3">🏗️ Lv.3 심화</span>
+            <span class="doc-date">2026-07-17</span>
+            <span class="doc-id-badge">ID: 20</span>
+        </div>
+        <h1 class="page-title">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h1>
+        
+        <div style="margin-bottom: 40px;">
+            <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px;">이 문서가 다루는 내용</div>
+            <div style="font-size: 16px; color: var(--ink); line-height: 1.5; padding: 16px; background: var(--canvas); border-radius: 12px; border: 1px solid var(--hairline);">
+                VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개합니다.
+            </div>
+        </div>
 
-                <div class="md-content gated-content" id="mdContentWrapper">
-                    <h3 id="서울시-빅데이터-연동-도시-정비업체가-탐내는-궁극의-자동-추출-도구">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
-<div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br/>이 문서는 정비사업 통합검토 플랫폼의 핵심 기반인 <strong>공공 빅데이터 API 연동</strong>의 기술적 상세를 다룹니다. 수작업으로 하루 종일 조회하던 데이터를 <strong>파이썬 스크립트 한 번으로 수십 초 만에 자동 수집</strong>하는 파이프라인의 구조와 코드를 살펴봅니다.</div>
+        <div class="markdown-body">
+            <h3>서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
+<div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>이 문서는 정비사업 통합검토 플랫폼의 핵심 기반인 <strong>공공 빅데이터 API 연동</strong>의 기술적 상세를 다룹니다. 수작업으로 하루 종일 조회하던 데이터를 <strong>파이썬 스크립트 한 번으로 수십 초 만에 자동 수집</strong>하는 파이프라인의 구조와 코드를 살펴봅니다.</div>
+
 <h4>1. 데이터 소스 아키텍처</h4>
 <p>우리 플랫폼이 연동하는 주요 공공 API는 다음 5가지입니다.</p>
 <table class="table">
-<thead><tr><th>#</th><th>데이터 소스</th><th>제공 기관</th><th>핵심 데이터</th><th>API 유형</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>서울 열린데이터광장</td><td>서울특별시</td><td>정비구역 현황, 건축허가, 토지이용</td><td>REST (XML/JSON)</td></tr>
-<tr><td>2</td><td>VWorld 지도/지적</td><td>국토교통부</td><td>지적 경계, 위성영상, 용도지역</td><td>WMTS/WFS</td></tr>
-<tr><td>3</td><td>건축물대장 API</td><td>공공데이터포털</td><td>건물 층수, 면적, 구조, 용도, 승인일</td><td>REST (XML)</td></tr>
-<tr><td>4</td><td>UPIS 도시계획정보</td><td>국토교통부</td><td>용도지역/지구, 도시계획시설</td><td>REST (XML)</td></tr>
-<tr><td>5</td><td>KLIS 토지이용규제</td><td>국토교통부</td><td>행위 제한, 규제 항목</td><td>REST (XML)</td></tr>
-</tbody>
+  <thead><tr><th>#</th><th>데이터 소스</th><th>제공 기관</th><th>핵심 데이터</th><th>API 유형</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>서울 열린데이터광장</td><td>서울특별시</td><td>정비구역 현황, 건축허가, 토지이용</td><td>REST (XML/JSON)</td></tr>
+    <tr><td>2</td><td>VWorld 지도/지적</td><td>국토교통부</td><td>지적 경계, 위성영상, 용도지역</td><td>WMTS/WFS</td></tr>
+    <tr><td>3</td><td>건축물대장 API</td><td>공공데이터포털</td><td>건물 층수, 면적, 구조, 용도, 승인일</td><td>REST (XML)</td></tr>
+    <tr><td>4</td><td>UPIS 도시계획정보</td><td>국토교통부</td><td>용도지역/지구, 도시계획시설</td><td>REST (XML)</td></tr>
+    <tr><td>5</td><td>KLIS 토지이용규제</td><td>국토교통부</td><td>행위 제한, 규제 항목</td><td>REST (XML)</td></tr>
+  </tbody>
 </table>
+
 <h4>2. 서울 열린데이터광장 API 호출 예시</h4>
 <p>서울시 정비구역 현황 데이터를 자동 수집하는 Python 코드입니다.</p>
 <pre style="background:#2d3748;color:#e2e8f0;padding:16px;border-radius:8px;font-size:13px;overflow-x:auto;">
@@ -657,6 +654,7 @@ zones = fetch_redevelopment_zones("[A구]")
 for z in zones[:5]:
     print(f"  구역명: {z.get('BJDONG_NM')} | 면적: {z.get('BLDG_AREA')}㎡")
 </pre>
+
 <h4>3. 건축물대장 API 연동</h4>
 <p>건축물대장 표제부/총괄표제부를 일괄 조회하여 건물 현황을 자동 수집합니다.</p>
 <pre style="background:#2d3748;color:#e2e8f0;padding:16px;border-radius:8px;font-size:13px;overflow-x:auto;">
@@ -705,6 +703,7 @@ for p in parcels:
     for b in buildings:
         print(f"  {b['건물명']} | {b['주용도']} | {b['연면적']}㎡ | {b['사용승인일']}")
 </pre>
+
 <h4>4. VWorld 지도 타일 연동</h4>
 <p>VWorld WMTS API를 통해 배경 지도 타일과 지적도를 오버레이합니다.</p>
 <pre style="background:#2d3748;color:#e2e8f0;padding:16px;border-radius:8px;font-size:13px;overflow-x:auto;">
@@ -716,152 +715,84 @@ API_KEY = "YOUR_VWORLD_KEY"
 tile_url = f"{VWORLD_BASE}/{API_KEY}/Base/{{z}}/{{y}}/{{x}}.png"
 
 # 지적도 WFS (경계선)
-cadastral_url = f"https://api.vworld.kr/req/wfs?service=WFS&amp;version=2.0.0"
-cadastral_url += f"&amp;request=GetFeature&amp;typeName=lt_c_lisdlbpt"
-cadastral_url += f"&amp;key={API_KEY}&amp;output=application/json"
-cadastral_url += f"&amp;bbox=126.97,37.55,126.98,37.56,EPSG:4326"
+cadastral_url = f"https://api.vworld.kr/req/wfs?service=WFS&version=2.0.0"
+cadastral_url += f"&request=GetFeature&typeName=lt_c_lisdlbpt"
+cadastral_url += f"&key={API_KEY}&output=application/json"
+cadastral_url += f"&bbox=126.97,37.55,126.98,37.56,EPSG:4326"
 </pre>
+
 <h4>5. 데이터 정제 및 전처리 워크플로우</h4>
 <p>수집된 원시 데이터를 분석 가능한 형태로 변환하는 파이프라인입니다.</p>
 <ol>
-<li><strong>수집(Collect)</strong>: API 호출 → 원시 XML/JSON 저장</li>
-<li><strong>파싱(Parse)</strong>: XML → Python dict / JSON 변환</li>
-<li><strong>정제(Clean)</strong>: 누락값 처리, 날짜 포맷 통일, 면적 단위 변환(㎡↔평)</li>
-<li><strong>병합(Merge)</strong>: 건축물대장 + 지적 + 도시계획 데이터를 PNU(필지고유번호) 기준으로 JOIN</li>
-<li><strong>분석(Analyze)</strong>: 노후도 산정, 과소 필지 판별, 용적률 여유분 계산</li>
-<li><strong>보고(Report)</strong>: JSON → HTML/PDF 보고서 자동 생성</li>
+  <li><strong>수집(Collect)</strong>: API 호출 → 원시 XML/JSON 저장</li>
+  <li><strong>파싱(Parse)</strong>: XML → Python dict / JSON 변환</li>
+  <li><strong>정제(Clean)</strong>: 누락값 처리, 날짜 포맷 통일, 면적 단위 변환(㎡↔평)</li>
+  <li><strong>병합(Merge)</strong>: 건축물대장 + 지적 + 도시계획 데이터를 PNU(필지고유번호) 기준으로 JOIN</li>
+  <li><strong>분석(Analyze)</strong>: 노후도 산정, 과소 필지 판별, 용적률 여유분 계산</li>
+  <li><strong>보고(Report)</strong>: JSON → HTML/PDF 보고서 자동 생성</li>
 </ol>
+
 <h4>6. 실전 사례: [A구역] 36개 필지 일괄 조회 자동화</h4>
 <p>과거 수작업으로 2~3일 걸리던 36개 필지의 건축물 현황 조사를 <strong>파이썬 스크립트 1회 실행(약 45초)</strong>으로 완료한 실전 사례입니다.</p>
 <table class="table">
-<thead><tr><th>항목</th><th>수작업 (Before)</th><th>자동화 (After)</th></tr></thead>
-<tbody>
-<tr><td>소요 시간</td><td>2~3일 (1인 기준)</td><td>45초</td></tr>
-<tr><td>오류율</td><td>~8% (오타, 누락)</td><td>0% (API 원본)</td></tr>
-<tr><td>산출물</td><td>엑셀 수동 입력</td><td>JSON + 자동 보고서</td></tr>
-<tr><td>재실행</td><td>처음부터 다시</td><td>스크립트 재실행 1초</td></tr>
-</tbody>
+  <thead><tr><th>항목</th><th>수작업 (Before)</th><th>자동화 (After)</th></tr></thead>
+  <tbody>
+    <tr><td>소요 시간</td><td>2~3일 (1인 기준)</td><td>45초</td></tr>
+    <tr><td>오류율</td><td>~8% (오타, 누락)</td><td>0% (API 원본)</td></tr>
+    <tr><td>산출물</td><td>엑셀 수동 입력</td><td>JSON + 자동 보고서</td></tr>
+    <tr><td>재실행</td><td>처음부터 다시</td><td>스크립트 재실행 1초</td></tr>
+  </tbody>
 </table>
+
 <div class="alert alert-info">
 <strong>💡 실무 팁:</strong> 공공데이터포털(data.go.kr) API 키는 무료이지만 일일 호출 한도(1,000~10,000건)가 있습니다. 대규모 조회 시에는 rate limiting(0.5초 간격)을 적용하고, 결과를 로컬 캐시(SQLite)에 저장하여 중복 호출을 방지하세요.
 </div>
+
 <div style="margin-top: 50px; padding: 24px; background: var(--surface-pearl); border-radius: 12px; border-left: 4px solid var(--primary);">
-<!-- NEXT_READ_SECTION -->
-<h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
-<ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
-<li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li><li><a href="page_26.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></li>
-</ul>
+    <!-- NEXT_READ_SECTION -->
+    <h4 style="margin-top: 0; color: var(--primary); font-size: 16px; font-weight: 700;">🧭 다음 읽을 문서</h4>
+    <ul style="margin-bottom: 0; padding-left: 20px; font-size: 14px;">
+        <li><a href="page_9.html">문서 9. 통합 사업성 검토 플랫폼 활용 가이드</a></li><li><a href="page_26.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></li>
+    </ul>
 </div>
-                    
-                    <div class="lead-magnet-overlay" id="lmOverlay">
-                        <div class="lead-magnet-box">
-                            <h3>🔒 핵심 노하우 열람하기</h3>
-                            <p>전체 프롬프트와 실무 적용 가이드를 보시려면<br>간단한 정보를 입력해주세요.</p>
-                            <input type="email" id="lmEmail" class="lm-input" placeholder="이메일 주소 (필수)">
-                            <input type="text" id="lmCompany" class="lm-input" placeholder="소속 회사 (필수)">
-                            <button class="lm-btn" onclick="unlockContent()">무료로 전체 읽기</button>
-                        </div>
-                    </div>
-                </div>
-                
-                
-            <button id="markReadBtn" class="read-btn" onclick="markAsRead(7)">✓ 이 문서 완독하기</button>
-            <script>
-                async function initReadState() {
-                    try {
-                        const res = await fetch('/api/edu/progress');
-                        const data = await res.json();
-                        if (data.success && data.progress && data.progress['7']) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                        }
-                    } catch(e) {
-                        const progress = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        if(progress[7]) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                        }
-                    }
-                }
-                function markAsRead(docId) {
-                    // 서버 DB에 완독 기록 저장
-                    fetch('/api/edu/progress', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({doc_id: docId})
-                    }).then(res => res.json()).then(data => {
-                        if(data.success) {
-                            const btn = document.getElementById('markReadBtn');
-                            if (btn) {
-                                btn.classList.add('completed');
-                                btn.innerText = '✅ 완독 완료';
-                            }
-                            const t = document.createElement('div');
-                            t.innerText = '🎉 완독을 축하합니다!';
-                            t.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#2e7d32;color:white;padding:12px 24px;border-radius:999px;font-weight:600;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.15);';
-                            document.body.appendChild(t);
-                            setTimeout(()=>t.remove(), 2500);
-                        }
-                    }).catch(e => {
-                        // Fallback: 서버 실패 시 localStorage에 임시 저장
-                        let p = JSON.parse(localStorage.getItem('jhub_progress') || '{}');
-                        p[docId] = true;
-                        localStorage.setItem('jhub_progress', JSON.stringify(p));
-                        const btn = document.getElementById('markReadBtn');
-                        if (btn) { btn.classList.add('completed'); btn.innerText = '✅ 완독 완료'; }
-                    });
-                }
-                document.addEventListener('DOMContentLoaded', initReadState);
-            </script>
+        </div>
         
-                <div class="pagination">
-                    <a href="page_6.html" class="btn-page">◀ 이전: 일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a>
-                    <a href="page_8.html" class="btn-page">다음: 통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드 ▶</a>
-
-                </div>
-                
-                                <div style="margin-top: 50px;"><h3 style="font-size:18px; margin-bottom:20px; color:var(--ink);">관련 문서</h3><div style="display:flex; flex-direction:column; gap:12px;"><a href="page_10.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_11.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a><a href="page_12.html" style="padding:16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:12px; text-decoration:none; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,0.02); display:block; transition:transform 0.2s;"><div style="font-weight:600; font-size:15px; margin-bottom:4px;">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</div><div style="font-size:13px; color:var(--ink-muted);">이 문서와 같은 카테고리의 문서입니다.</div></a></div></div>
-
-
-                <!-- 익명 피드백 버튼 (개별 문서) -->
-                <div style="margin-top:50px; text-align:center;">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)';">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                        익명으로 개선 제안 및 피드백 남기기
-                    </a>
-                </div>
-
-                <div style="margin-top:60px;text-align:center;color:var(--ink-muted);font-size:13px;">
-                    발행: (주)진양엔지니어링건축사사무소 대표이사 김중일 건축사<br>문서 버전: v1.18
-                </div>
+        <div class="lead-magnet-gate">
+            <h3 style="font-size: 21px; font-weight: 600; color: #1d1d1f; margin-bottom: 12px;">⚠️ 직원 인증 전용 열람 구간 ⚠️</h3>
+            <p style="font-size: 15px; color: #6e6e73; margin-bottom: 24px; line-height: 1.5;">여기서부터는 진양엔지니어링 내부 실무 데이터, 프롬프트 엔지니어링 사례, 시스템 기밀 정보가 포함되어 있어 권한이 필요합니다.</p>
+            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 24px;">
+                <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+                <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
+            </div>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button onclick="unlockContent()" style="background: #0066cc; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">접근 권한 요청</button>
+                <button onclick="masterLogin()" style="background: #1d1d1f; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">마스터 인증</button>
             </div>
         </div>
     </div>
     
-
-    <button class="mobile-toc-btn" onclick="toggleMobileToc()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-    </button>
-    <div class="mobile-toc-sheet-overlay" id="mobileTocOverlay" onclick="toggleMobileToc()"></div>
-    <div class="mobile-toc-sheet" id="mobileTocSheet">
-        <div style="font-weight:600; font-size:16px; margin-bottom:16px;">본문 목차</div>
-        <div class="">
-<strong>본문 목차</strong>
-<a href="#서울시-빅데이터-연동-도시-정비업체가-탐내는-궁극의-자동-추출-도구">&nbsp;&nbsp;· 서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a>
-</div>
-
+    <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--hairline);">
+        
+        <a href="page_6.html" class="action-btn" style="text-decoration:none;">← 이전 문서</a>
+        
+        
+        <a href="page_8.html" class="action-btn" style="text-decoration:none;">다음 문서 →</a>
+        
     </div>
 
-    <!-- Top Button -->
-    <button class="btn-top" id="topBtn" onclick="scrollToTop()">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
-    </button>
-    
+    <!-- Feedback UI -->
+    <div style="margin-top:40px; padding:32px; background:var(--canvas); border-radius:18px; border:1px solid var(--hairline); text-align:center;">
+        <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">이 문서가 실무에 도움이 되었나요?</h3>
+        <div style="display:flex; justify-content:center; gap:16px;">
+            <button onclick="submitFeedback(true, 20)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👍 도움이 됨</button>
+            <button onclick="submitFeedback(false, 20)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👎 개선 필요</button>
+        </div>
+        <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:14px; font-weight:600; margin-top:16px;">소중한 피드백이 전송되었습니다. 감사합니다!</p>
+    </div>
+</div>
 
-    
+
+    <!-- Common Scripts -->
     <script>
         // Lead Magnet Unlock Logic
         function initLeadMagnet() {
@@ -940,25 +871,6 @@ cadastral_url += f"&amp;bbox=126.97,37.55,126.98,37.56,EPSG:4326"
         }
         
 
-        
-        // Wayfinding: Top Button & Progress Bar
-        const topBtn = document.getElementById('topBtn');
-        window.addEventListener('scroll', () => {
-            // Top Button
-            if (window.scrollY > 300) topBtn.classList.add('show');
-            else topBtn.classList.remove('show');
-            
-            // Progress Bar
-            var winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-            var height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            var scrolled = (winScroll / height) * 100;
-            document.getElementById("myBar").style.width = scrolled + "%";
-        });
-        function scrollToTop() {
-            window.scrollTo({top: 0, behavior: 'smooth'});
-        }
-        
-
         // Favorites
         function toggleFavorite() {
             const pageId = window.location.pathname.split('/').pop() || 'index.html';
@@ -988,10 +900,9 @@ cadastral_url += f"&amp;bbox=126.97,37.55,126.98,37.56,EPSG:4326"
             }
         }
         
-        document.addEventListener('DOMContentLoaded', initFavorite);
-
+        document.addEventListener('DOMContentLoaded', initFavorite);\n
         // Progress & Quiz Analytics Logic (서버 DB 기반)
-        const totalDocs = 18;
+        const totalDocs = {total_pages};
         async function initAnalytics() {
             try {
                 const res = await fetch('/api/edu/analytics');
@@ -1171,87 +1082,42 @@ cadastral_url += f"&amp;bbox=126.97,37.55,126.98,37.56,EPSG:4326"
             searchResults.innerHTML = html;
         });
         
-        document.addEventListener('DOMContentLoaded', () => {
-            // Search Escape Key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
-                    closeSearch();
-                }
-            });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('active')) {
+                closeSearch();
+            }
         });
+        
+
+        // Load Favorites on Dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            const favs = JSON.parse(localStorage.getItem('jhub_favs') || '[]');
+            if (favs.length > 0) {
+                document.getElementById('favoritesSection').style.display = 'block';
+                const html = favs.map(f => `
+                    <a href="${f.url}" style="display:flex; align-items:center; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px;">
+                        <span style="font-size:15px; font-weight:600; color:var(--ink);">${f.title}</span>
+                    </a>
+                `).join('');
+                document.getElementById('favoritesList').innerHTML = html;
+            }
+        });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => {});
+            });
+        }
     </script>
-
-
-    <!-- RAG Chatbot UI & Logic -->
-    <button class="rag-btn" onclick="toggleRag()">💬</button>
-    <div class="rag-chat-window" id="ragWindow">
-        <div class="rag-header">
-            <span>AI 독서 도우미</span>
-            <button class="rag-close" onclick="toggleRag()">×</button>
-        </div>
-        <div class="rag-body" id="ragBody">
-            <div class="rag-bubble ai">안녕하세요! 실무 중 궁금한 점을 질문해 주시면 관련된 매뉴얼 내용을 찾아 드릴게요. (예: 용적률 산출은 어떻게 해?)</div>
-        </div>
-        <div class="rag-footer">
-            <input type="text" class="rag-input" id="ragInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key === 'Enter') submitRag()">
-            <button class="rag-submit" onclick="submitRag()">↑</button>
-        </div>
-    </div>
-    
+    <script src="static/js/j-journal-search.js"></script>
     <script>
-        function toggleRag() {
-            const w = document.getElementById('ragWindow');
-            w.classList.toggle('active');
-            if (w.classList.contains('active')) document.getElementById('ragInput').focus();
-        }
-        
-        function appendMsg(text, isAi) {
-            const b = document.getElementById('ragBody');
-            const d = document.createElement('div');
-            d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
-            d.innerHTML = text;
-            b.appendChild(d);
-            b.scrollTop = b.scrollHeight;
-        }
-        
-        function submitRag() {
-            const inp = document.getElementById('ragInput');
-            const q = inp.value.trim();
-            if (!q) return;
-            inp.value = '';
-            appendMsg(q, false);
-            
-            // 유사 RAG 검색 알고리즘 (searchIndex 활용)
-            setTimeout(() => {
-                const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-                let bestMatch = null;
-                let maxScore = 0;
-                
-                if (typeof searchIndex !== 'undefined') {
-                    searchIndex.forEach(item => {
-                        let score = 0;
-                        const text = (item.title + " " + item.content).toLowerCase();
-                        words.forEach(w => {
-                            const matches = text.split(w).length - 1;
-                            score += matches;
-                        });
-                        if (score > maxScore) {
-                            maxScore = score;
-                            bestMatch = item;
-                        }
-                    });
-                }
-                
-                if (bestMatch && maxScore > 0) {
-                    const snippet = bestMatch.content.substring(0, 150) + "...";
-                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
-                    appendMsg(reply, true);
-                } else {
-                    appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
-                }
-            }, 500);
-        }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW Reg:', reg.scope))
+            .catch(err => console.log('SW Error:', err));
+        });
+      }
     </script>
-
 </body>
 </html>

@@ -2,21 +2,12 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="J-Hub">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <link rel="manifest" href="manifest.json?v=1784951782">
-    
-    <!-- Cache Busting Meta Tags -->
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
-    
-    <!-- PWA Meta Tags -->
-    <title>홈 - 진양엔지니어링 AI 교육 플랫폼</title>
+    <link rel="manifest" href="manifest.json">
+    <title>J-Hub Portal</title>
     <style>
     :root {
         --primary: #0066cc;
@@ -349,8 +340,7 @@
     .quiz-exp { margin-top: 16px; padding: 16px; background: #e3f2fd; border-radius: 8px; font-size: 14px; color: #0d47a1; display: none; line-height: 1.5; }
     
     .badge-done { position: absolute; top: 16px; right: 16px; background: #2e7d32; color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; opacity: 0.9; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
-
-
+\n
     /* LEAD MAGNET GATE */
     .gated-content { overflow: hidden; position: relative; transition: max-height 0.5s ease; }
     .gated-content::after {
@@ -473,123 +463,126 @@
         .dashboard-grid { grid-template-columns: 1fr; }
     }
     </style>
-    <script src="search_index.js?v=1784951782"></script>
-    <script>
-        // Dark Mode Logic
-        function initTheme() {
-            const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        }
-        initTheme();
-        function toggleTheme() {
-            const current = document.documentElement.getAttribute('data-theme');
-            if (current === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-                localStorage.setItem('theme', 'dark');
-            }
-        }
-    </script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true});</script>
+    <!-- Katex -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
 </head>
 <body>
-    <div id="securityToast" class="security-toast">🚨 보안 규정: 외부 유출 방지를 위해 인쇄/저장이 차단되었습니다.</div>
-    <div class="global-nav">
-        (주)진양엔지니어링 건축사사무소
-    </div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
     
-    <div class="sub-nav">
-        <a href="index.html" class="sub-nav-brand">J-Hub Portal</a>
-        <div class="nav-actions">
-            <button class="action-btn" id="favBtn" onclick="toggleFavorite()" title="즐겨찾기">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" id="favIcon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-            </button>
-            <a href="index.html" class="action-btn" title="대시보드(홈)로 가기">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                    <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                </svg>
-            </a>
-            <button class="action-btn" onclick="toggleTheme()" title="다크모드 토글">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-            </button>
-            <button class="action-btn" onclick="masterLogin()" title="직원 인증">
-                <span style="font-size:16px;">🔐</span>
-            </button>
-            <button class="action-btn" onclick="openSearch()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <span class="desktop-only" style="display:none;">검색</span>
-            </button>
-            <button class="action-btn" onclick="toggleMenu()">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-                <span class="desktop-only" style="display:none;">목차</span>
-            </button>
-        </div>
-    </div>
-
-    <!-- Desktop Sidebar -->
-    <div class="desktop-sidebar" id="desktopSidebar">
+    
+    <!-- Sidebar Items (Jinja) -->
+    
         <div class="toc-category">📚 공통 모듈</div>
-        <div class="toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵</a></div>
+        
+        <div class="toc-item"><a href="page_0.html" >전체 목차 및 학습 로드맵</a></div>
+        
+    
         <div class="toc-category">📘 실전 가이드</div>
-        <div class="toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정</a></div>
-        <div class="toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라</a></div>
-        <div class="toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설</a></div>
-        <div class="toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
-        <div class="toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+        <div class="toc-item"><a href="page_1.html" >01 진양 AI 마인드셋 및 보안규정</a></div>
+        
+        <div class="toc-item"><a href="page_2.html" >02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
+        <div class="toc-item"><a href="page_3.html" >03 K 제너러티브 배치 및 용어해설</a></div>
+        
+        <div class="toc-item"><a href="page_4.html" >04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_5.html" >05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+    
         <div class="toc-category">🛡️ 보안 및 데이터 거버넌스</div>
-        <div class="toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
-        <div class="toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
-        <div class="toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)</a></div>
-        <div class="toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+        <div class="toc-item"><a href="page_6.html" >일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
+        <div class="toc-item"><a href="page_8.html" >통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
+        <div class="toc-item"><a href="page_13.html" >레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
+        <div class="toc-item"><a href="page_14.html" >레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+    
         <div class="toc-category">🏗️ 플랫폼 개발 (개발자/DX)</div>
-        <div class="toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
-        <div class="toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
-        <div class="toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
-        <div class="toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
-        <div class="toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+        <div class="toc-item"><a href="page_7.html" >서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
+        <div class="toc-item"><a href="page_10.html" >SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
+        <div class="toc-item"><a href="page_11.html" >SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
+        <div class="toc-item"><a href="page_12.html" >SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
+        <div class="toc-item"><a href="page_17.html" >SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+    
         <div class="toc-category">🌱 AI 입문 (경영자/의사결정자)</div>
-        <div class="toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
-        <div class="toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
-        <div class="toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
-
-    </div>
+        
+        <div class="toc-item"><a href="page_9.html" >1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
+        <div class="toc-item"><a href="page_15.html" >📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
+        <div class="toc-item"><a href="page_16.html" >📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
+        
+    
+    </div> <!-- end desktop-sidebar -->
 
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
         <div style="margin-bottom: 40px; font-size: 14px; color: #7a7a7a; font-weight: 600;">J-Hub Portal 목차</div>
+        
         <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📚 공통 모듈</div>
+        
         <div class="mobile-toc-item"><a href="page_0.html">전체 목차 및 학습 로드맵</a></div>
+        
+        
         <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">📘 실전 가이드</div>
+        
         <div class="mobile-toc-item"><a href="page_1.html">01 진양 AI 마인드셋 및 보안규정</a></div>
+        
         <div class="mobile-toc-item"><a href="page_2.html">02 실전 SOP 프롬프트 템플릿 총망라</a></div>
+        
         <div class="mobile-toc-item"><a href="page_3.html">03 K 제너러티브 배치 및 용어해설</a></div>
+        
         <div class="mobile-toc-item"><a href="page_4.html">04 AI 환각 방지 및 교차 검증 매뉴얼</a></div>
+        
         <div class="mobile-toc-item"><a href="page_5.html">05 진양저널 주간보고 및 밴드연동 가이드</a></div>
+        
+        
         <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🛡️ 보안 및 데이터 거버넌스</div>
+        
         <div class="mobile-toc-item"><a href="page_6.html">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</a></div>
+        
         <div class="mobile-toc-item"><a href="page_8.html">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</a></div>
+        
         <div class="mobile-toc-item"><a href="page_13.html">레드팀 데일리 인사이트 (2026-07-19)</a></div>
+        
         <div class="mobile-toc-item"><a href="page_14.html">레드팀 데일리 인사이트 (2026-07-18)</a></div>
+        
+        
         <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🏗️ 플랫폼 개발 (개발자/DX)</div>
+        
         <div class="mobile-toc-item"><a href="page_7.html">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</a></div>
+        
         <div class="mobile-toc-item"><a href="page_10.html">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</a></div>
+        
         <div class="mobile-toc-item"><a href="page_11.html">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</a></div>
+        
         <div class="mobile-toc-item"><a href="page_12.html">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</a></div>
+        
         <div class="mobile-toc-item"><a href="page_17.html">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</a></div>
+        
+        
         <div style="font-size: 14px; font-weight: 600; color: #7a7a7a; margin: 30px 0 10px;">🌱 AI 입문 (경영자/의사결정자)</div>
+        
         <div class="mobile-toc-item"><a href="page_9.html">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</a></div>
+        
         <div class="mobile-toc-item"><a href="page_15.html">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</a></div>
+        
         <div class="mobile-toc-item"><a href="page_16.html">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</a></div>
-
+        
+        
     </div>
     
     <!-- Search Overlay -->
@@ -601,602 +594,307 @@
         </div>
     </div>
 
-    <div class="main-content-wrapper" id="mainWrapper">
-        <div class="main-content">
-            <div class="viewer-card" style="background: transparent; border: none; box-shadow: none; padding: 40px 0;">
-                <h1 class="page-title" style="margin-bottom: 10px;">J-Hub 지식 포털</h1>
-                <p style="color: var(--ink-muted); font-size: 16px; margin-bottom: 8px;">진양엔지니어링의 AI 활용 가이드 및 실무 통합 매뉴얼입니다.</p>
-                <p style="color: var(--ink-muted); font-size: 14px;">나의 역할에 맞는 <strong style="color:var(--primary);">학습 트랙</strong>을 선택하여 시작하세요. 총 <strong>18편</strong>의 교육 문서가 준비되어 있습니다.</p>
-
-                    <div style="margin-top: 40px; margin-bottom: 20px; padding: 24px; background: var(--surface-pearl); border-radius: 16px; border: 1px solid var(--hairline);">
-                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                            <span style="font-size:18px;">✨</span>
-                            <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">최근 업데이트 (New)</h3>
-                        </div>
-                        <div style="display:flex; flex-direction:column; gap:12px;">
+    <!-- Main Content Block -->
     
-                            <a href="page_15.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">코드를 한 줄도 모르는 50대 건축사의 AI 실전 기록. Canva 시각화 완성본을 책처럼 넘겨보세요.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🌱 AI 입문 (경영자/의사결정자) · 2026-07-20 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_16.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">AI 시스템을 대하는 통찰과 실전 매니지먼트 룰. 가이드북 V2의 핵심 내용을 책처럼 넘겨보세요.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🌱 AI 입문 (경영자/의사결정자) · 2026-07-24 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_14.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">레드팀 데일리 인사이트 (2026-07-18)</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">2026-07-18 레드팀 의견 8건 + 보완사항 7건 (소급 수집)</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🛡️ 보안 및 데이터 거버넌스 · 2026-07-18 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_13.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">레드팀 데일리 인사이트 (2026-07-19)</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">2026-07-19 실무 교훈 6건 (자동 생성)</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🛡️ 보안 및 데이터 거버넌스 · 2026-07-19 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_12.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">정비사업 통합검토보고서 자동화 플랫폼의 7단계 워크플로우(구역설정→노후도분석→사업방식비교→변수입력→대안비교→법규검증→보고서생성), 공공API 연동, SQLite DB 스키마, 보안 체크리스트</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🏗️ 플랫폼 개발 (개발자/DX) · 2026-07-18 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_11.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">J-Hub(진양저널) 사내 포털의 기획부터 구축, 배포, 운영까지를 하나로 통합한 완전판 실전 매뉴얼</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🏗️ 플랫폼 개발 (개발자/DX) · 2026-07-19 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_10.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">FastAPI+React 기반의 건축 문서 검토 플랫폼(DocReviewPlatform)의 시스템 아키텍처, 개발 환경, 국가법령정보센터 API 연동, Gemini AI 통합, 레드팀 보안 감사 과정을 담은 개발자용 교육 매뉴얼</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🏗️ 플랫폼 개발 (개발자/DX) · 2026-07-18 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_9.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">AI를 인간 사고의 확장(아키-시냅스)으로 볼 것인가, 시스템(플랫폼)으로 볼 것인가에 대한 레드팀 토론 실사례</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🌱 AI 입문 (경영자/의사결정자) · 2026-07-17 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_8.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">최신 RAG(검색 증강 생성) 기술 도입 및 클라우드 백엔드 인프라, 그리고 철저한 가명화 보안 파이프라인에 대한 실전 기술 가이드입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🛡️ 보안 및 데이터 거버넌스 · 2026-07-17 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_7.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개합니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🏗️ 플랫폼 개발 (개발자/DX) · 2026-07-17 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_6.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">온프레미스 서버와 클라우드의 차이, 진양저널의 클라우드 선택 이유</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">🛡️ 보안 및 데이터 거버넌스 · 2026-07-17 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_5.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">05 진양저널 주간보고 및 밴드연동 가이드</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">05 진양저널 주간보고 및 밴드연동 가이드 통합 매뉴얼입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📘 실전 가이드 · 2026-07-25 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_4.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">04 AI 환각 방지 및 교차 검증 매뉴얼</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">04 AI 환각 방지 및 교차 검증 매뉴얼 통합 매뉴얼입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📘 실전 가이드 · 2026-07-25 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_3.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">03 K 제너러티브 배치 및 용어해설</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📘 실전 가이드 · 2026-07-25 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_2.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">02 실전 SOP 프롬프트 템플릿 총망라</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">02 실전 SOP 프롬프트 템플릿 총망라 통합 매뉴얼입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📘 실전 가이드 · 2026-07-25 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_1.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">01 진양 AI 마인드셋 및 보안규정</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📘 실전 가이드 · 2026-07-25 · 신규/업데이트</span>
-                                </div>
-                            </a>
-    
-                            <a href="page_0.html" style="display:flex; align-items:flex-start; gap:12px; text-decoration:none; padding:12px 16px; background:var(--canvas); border:1px solid var(--hairline); border-radius:8px; transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.05)'" onmouseout="this.style.transform='none'; this.style.boxShadow='none'">
-                                <span style="background:var(--primary); color:white; font-size:10px; font-weight:700; padding:2px 6px; border-radius:4px; margin-top:2px;">NEW</span>
-                                <div style="display:flex; flex-direction:column; gap:2px; flex:1;">
-                                    <span style="font-size:15px; font-weight:600; color:var(--ink);">전체 목차 및 학습 로드맵</span>
-                                    <p style="font-size:13px; color:var(--ink-muted-80); margin:4px 0 0 0; line-height:1.4;">전체 매뉴얼의 구조와 학습 경로를 안내하는 로드맵</p>
-                                    <span style="font-size:12px; color:var(--ink-muted); margin-top:4px;">📚 공통 모듈 · 2026-07-14 · 신규/업데이트</span>
-                                </div>
-                            </a>
-                        </div>
+<div class="main-content-wrapper" id="mainWrapper">
+    <div class="main-content">
+        <div class="viewer-card" style="background: transparent; border: none; box-shadow: none; padding: 40px 0;">
+            <h1 class="page-title" style="margin-bottom: 10px;">J-Hub 지식 포털</h1>
+            <p style="color: var(--ink-muted); font-size: 16px; margin-bottom: 8px;">진양엔지니어링의 AI 활용 가이드 및 실무 통합 매뉴얼입니다.</p>
+            <p style="color: var(--ink-muted); font-size: 14px;">나의 역할에 맞는 <strong style="color:var(--primary);">학습 트랙</strong>을 선택하여 시작하세요. 총 <strong>18편</strong>의 교육 문서가 준비되어 있습니다.</p>
+            
+            <div class="progress-widget" id="progressWidget">
+                <div class="progress-info">
+                    <div class="progress-title">나의 학습 진도율</div>
+                    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                    <div class="progress-stats">
+                        <span id="progressText">계산 중...</span>
+                        <span>총 18개 과정</span>
+                    </div>
                 </div>
+                <div class="quiz-widget">
+                    <div class="quiz-score" id="quizScoreText">-</div>
+                    <div class="quiz-label">평균 퀴즈 점수</div>
+                </div>
+            </div>
+            
+            <div id="favoritesSection" style="display:none; margin-top:40px; margin-bottom:40px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+                    <span style="font-size:18px;">⭐</span>
+                    <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">즐겨찾기 문서</h3>
+                </div>
+                <div id="favoritesList" style="display:flex; flex-direction:column; gap:12px;"></div>
+            </div>
+            
+            <!-- 🚀 실무 고민 해결 퀵메뉴 -->
+            <div style="margin-top: 40px; margin-bottom: 20px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+                    <span style="font-size:18px;">🎯</span>
+                    <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
+                        <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
+                        <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
+                        <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
+                    </div>
+                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
+                        <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
+                        <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
+                        <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
+                    </div>
+                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
+                        <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
+                        <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
+                        <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
+                    </div>
+                </div>
+            </div>
 
+            <div class="dashboard-grid">
                 
-                <div class="progress-widget" id="progressWidget">
-                    <div class="progress-info">
-                        <div class="progress-title">나의 학습 진도율</div>
-                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-                        <div class="progress-stats">
-                            <span id="progressText">계산 중...</span>
-                            <span>총 18개 과정</span>
+                <div class="track-section">
+                    <div class="track-header">
+                        <span class="track-icon">📚</span>
+                        <div>
+                            <div class="track-title">📚 공통 모듈 <span class="track-badge track-badge-common">1편</span></div>
+                            <div class="track-desc">전 트랙 공유 — 학습 로드맵, 용어 해설, 사내 소통 체계</div>
                         </div>
                     </div>
-                    <div class="quiz-widget">
-                        <div class="quiz-score" id="quizScoreText">-</div>
-                        <div class="quiz-label">평균 퀴즈 점수</div>
+                    <div class="dashboard-grid">
+                        
+                        <a href="page_0.html" class="dash-card" id="card_0">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">전체 목차 및 학습 로드맵</h3>
+                            <p style="margin-top:10px;">전체 매뉴얼의 구조와 학습 경로를 안내하는 로드맵</p>
+                        </a>
+                        
                     </div>
-                </div>
-                <div id="favoritesSection" style="display:none; margin-top:40px; margin-bottom:40px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">⭐</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">즐겨찾기 문서</h3>
-                    </div>
-                    <div id="favoritesList" style="display:flex; flex-direction:column; gap:12px;"></div>
                 </div>
                 
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
+                <div class="track-section">
+                    <div class="track-header">
+                        <span class="track-icon">📄</span>
+                        <div>
+                            <div class="track-title">📘 실전 가이드 <span class="track-badge track-badge-common">5편</span></div>
+                            <div class="track-desc"></div>
                         </div>
                     </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                    <div class="track-section">
-                        <div class="track-header">
-                            <span class="track-icon">📚</span>
-                            <div>
-                                <div class="track-title">📚 공통 모듈 <span class="track-badge track-badge-common">1편</span></div>
-                                <div class="track-desc">전 트랙 공유 — 학습 로드맵, 용어 해설, 사내 소통 체계</div>
-                            </div>
-                        </div>
+                    <div class="dashboard-grid">
                         
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                            <a href="page_0.html" class="dash-card" id="card_0">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">전체 목차 및 학습 로드맵</h3>
-                                <p style="margin-top:10px;">전체 매뉴얼의 구조와 학습 경로를 안내하는 로드맵</p>
-                            </a>
-
-                        </div>
-                    </div>
-
-                    <div class="track-section">
-                        <div class="track-header">
-                            <span class="track-icon">📄</span>
-                            <div>
-                                <div class="track-title">📘 실전 가이드 <span class="track-badge track-badge-common">5편</span></div>
-                                <div class="track-desc"></div>
+                        <a href="page_1.html" class="dash-card" id="card_1">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
                             </div>
-                        </div>
+                            <h3 style="font-size:17px; line-height:1.3;">01 진양 AI 마인드셋 및 보안규정</h3>
+                            <p style="margin-top:10px;">01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.</p>
+                        </a>
                         
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                            <a href="page_1.html" class="dash-card" id="card_1">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">01 진양 AI 마인드셋 및 보안규정</h3>
-                                <p style="margin-top:10px;">01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.</p>
-                            </a>
-
-                            <a href="page_2.html" class="dash-card" id="card_2">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">02 실전 SOP 프롬프트 템플릿 총망라</h3>
-                                <p style="margin-top:10px;">02 실전 SOP 프롬프트 템플릿 총망라 통합 매뉴얼입니다.</p>
-                            </a>
-
-                            <a href="page_3.html" class="dash-card" id="card_3">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">03 K 제너러티브 배치 및 용어해설</h3>
-                                <p style="margin-top:10px;">03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.</p>
-                            </a>
-
-                            <a href="page_4.html" class="dash-card" id="card_4">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">04 AI 환각 방지 및 교차 검증 매뉴얼</h3>
-                                <p style="margin-top:10px;">04 AI 환각 방지 및 교차 검증 매뉴얼 통합 매뉴얼입니다.</p>
-                            </a>
-
-                            <a href="page_5.html" class="dash-card" id="card_5">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">05 진양저널 주간보고 및 밴드연동 가이드</h3>
-                                <p style="margin-top:10px;">05 진양저널 주간보고 및 밴드연동 가이드 통합 매뉴얼입니다.</p>
-                            </a>
-
-                        </div>
-                    </div>
-
-                    <div class="track-section">
-                        <div class="track-header">
-                            <span class="track-icon">🛡️</span>
-                            <div>
-                                <div class="track-title">🛡️ 보안 및 데이터 거버넌스 <span class="track-badge track-badge-c">4편</span></div>
-                                <div class="track-desc">전사 보안 규정, 데이터 해시화, 클라우드 인프라, API 연동 보안</div>
+                        <a href="page_2.html" class="dash-card" id="card_2">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
                             </div>
-                        </div>
+                            <h3 style="font-size:17px; line-height:1.3;">02 실전 SOP 프롬프트 템플릿 총망라</h3>
+                            <p style="margin-top:10px;">02 실전 SOP 프롬프트 템플릿 총망라 통합 매뉴얼입니다.</p>
+                        </a>
                         
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                            <a href="page_6.html" class="dash-card" id="card_6">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</h3>
-                                <p style="margin-top:10px;">온프레미스 서버와 클라우드의 차이, 진양저널의 클라우드 선택 이유</p>
-                            </a>
-
-                            <a href="page_8.html" class="dash-card" id="card_8">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-2">🔧 Lv.2 실무</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</h3>
-                                <p style="margin-top:10px;">최신 RAG(검색 증강 생성) 기술 도입 및 클라우드 백엔드 인프라, 그리고 철저한 가명화 보안 파이프라인에...</p>
-                            </a>
-
-                            <a href="page_13.html" class="dash-card" id="card_13">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-2">🔧 Lv.2 실무</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-19)</h3>
-                                <p style="margin-top:10px;">2026-07-19 실무 교훈 6건 (자동 생성)</p>
-                            </a>
-
-                            <a href="page_14.html" class="dash-card" id="card_14">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-2">🔧 Lv.2 실무</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-18)</h3>
-                                <p style="margin-top:10px;">2026-07-18 레드팀 의견 8건 + 보완사항 7건 (소급 수집)</p>
-                            </a>
-
-                        </div>
-                    </div>
-
-                    <div class="track-section">
-                        <div class="track-header">
-                            <span class="track-icon">🏗️</span>
-                            <div>
-                                <div class="track-title">🏗️ 플랫폼 개발 <span class="track-badge track-badge-d">5편</span></div>
-                                <div class="track-desc">UX/UI 고도화, 포털 구축, DocReview, 빅데이터 자동 추출</div>
+                        <a href="page_3.html" class="dash-card" id="card_3">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
                             </div>
-                        </div>
+                            <h3 style="font-size:17px; line-height:1.3;">03 K 제너러티브 배치 및 용어해설</h3>
+                            <p style="margin-top:10px;">03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.</p>
+                        </a>
                         
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                            <a href="page_7.html" class="dash-card" id="card_7">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-3">🏗️ Lv.3 심화</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
-                                <p style="margin-top:10px;">VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개...</p>
-                            </a>
-
-                            <a href="page_10.html" class="dash-card" id="card_10">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-3">🏗️ Lv.3 심화</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</h3>
-                                <p style="margin-top:10px;">FastAPI+React 기반의 건축 문서 검토 플랫폼(DocReviewPlatform)의 시스템 아키텍처,...</p>
-                            </a>
-
-                            <a href="page_11.html" class="dash-card" id="card_11">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-2">🔧 Lv.2 실무</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</h3>
-                                <p style="margin-top:10px;">J-Hub(진양저널) 사내 포털의 기획부터 구축, 배포, 운영까지를 하나로 통합한 완전판 실전 매뉴얼</p>
-                            </a>
-
-                            <a href="page_12.html" class="dash-card" id="card_12">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-3">🏗️ Lv.3 심화</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</h3>
-                                <p style="margin-top:10px;">정비사업 통합검토보고서 자동화 플랫폼의 7단계 워크플로우(구역설정→노후도분석→사업방식비교→변수입력→대안비교→...</p>
-                            </a>
-
-                            <a href="page_17.html" class="dash-card" id="card_17">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-2">🔧 Lv.2 실무</span>
-                                    
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</h3>
-                                <p style="margin-top:10px;">레드팀 v9 감사 피드백을 반영한 모바일 UX/UI 고도화 SOP</p>
-                            </a>
-
-                        </div>
-                    </div>
-
-                    <div class="track-section">
-                        <div class="track-header">
-                            <span class="track-icon">🌱</span>
-                            <div>
-                                <div class="track-title">🌱 AI 입문 <span class="track-badge track-badge-a">3편</span></div>
-                                <div class="track-desc">AI 시대의 건축 비전, 7대 전략, Archi-Synapse 철학, 레드팀 방법론</div>
+                        <a href="page_4.html" class="dash-card" id="card_4">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
                             </div>
-                        </div>
+                            <h3 style="font-size:17px; line-height:1.3;">04 AI 환각 방지 및 교차 검증 매뉴얼</h3>
+                            <p style="margin-top:10px;">04 AI 환각 방지 및 교차 검증 매뉴얼 통합 매뉴얼입니다.</p>
+                        </a>
                         
-                <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-                <div style="margin-top: 40px; margin-bottom: 20px;">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                        <span style="font-size:18px;">🎯</span>
-                        <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
+                        <a href="page_5.html" class="dash-card" id="card_5">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">05 진양저널 주간보고 및 밴드연동 가이드</h3>
+                            <p style="margin-top:10px;">05 진양저널 주간보고 및 밴드연동 가이드 통합 매뉴얼입니다.</p>
+                        </a>
+                        
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                        <!-- 문서 번호는 013, 008, 006 등에 해당하는 HTML 페이지 번호를 찾아야 하지만, 정적 사이트이므로 검색(Search) 기능을 트리거하도록 구성! -->
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                        </div>
-                        <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                            <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                            <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                            <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="dashboard-grid">
-
-                            <a href="page_9.html" class="dash-card" id="card_9">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</h3>
-                                <p style="margin-top:10px;">AI를 인간 사고의 확장(아키-시냅스)으로 볼 것인가, 시스템(플랫폼)으로 볼 것인가에 대한 레드팀 토론 실...</p>
-                            </a>
-
-                            <a href="page_15.html" class="dash-card" id="card_15">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</h3>
-                                <p style="margin-top:10px;">코드를 한 줄도 모르는 50대 건축사의 AI 실전 기록. Canva 시각화 완성본을 책처럼 넘겨보세요.</p>
-                            </a>
-
-                            <a href="page_16.html" class="dash-card" id="card_16">
-                                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                                    <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                    <span class="badge-new">N</span>
-                                </div>
-                                <h3 style="font-size:17px; line-height:1.3;">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</h3>
-                                <p style="margin-top:10px;">AI 시스템을 대하는 통찰과 실전 매니지먼트 룰. 가이드북 V2의 핵심 내용을 책처럼 넘겨보세요.</p>
-                            </a>
-
-                        </div>
-                    </div>
-
                 </div>
                 
-                <!-- 익명 피드백 버튼 (대시보드) -->
-                <div style="margin-top:60px; text-align:center; padding-bottom:40px;">
-                    <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(0,0,0,0.08)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.04)';">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                        익명으로 시스템 개선 제안 및 피드백 남기기
-                    </a>
+                <div class="track-section">
+                    <div class="track-header">
+                        <span class="track-icon">🛡️</span>
+                        <div>
+                            <div class="track-title">🛡️ 보안 및 데이터 거버넌스 <span class="track-badge track-badge-c">4편</span></div>
+                            <div class="track-desc">전사 보안 규정, 데이터 해시화, 클라우드 인프라, API 연동 보안</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        
+                        <a href="page_6.html" class="dash-card" id="card_6">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</h3>
+                            <p style="margin-top:10px;">온프레미스 서버와 클라우드의 차이, 진양저널의 클라우드 선택 이유</p>
+                        </a>
+                        
+                        <a href="page_8.html" class="dash-card" id="card_8">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-2">🔧 Lv.2 실무</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</h3>
+                            <p style="margin-top:10px;">최신 RAG(검색 증강 생성) 기술 도입 및 클라우드 백엔드 인프라, 그리고 철저한 가명화 보안 파이프라인에...</p>
+                        </a>
+                        
+                        <a href="page_13.html" class="dash-card" id="card_13">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-2">🔧 Lv.2 실무</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-19)</h3>
+                            <p style="margin-top:10px;">2026-07-19 실무 교훈 6건 (자동 생성)</p>
+                        </a>
+                        
+                        <a href="page_14.html" class="dash-card" id="card_14">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-2">🔧 Lv.2 실무</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-18)</h3>
+                            <p style="margin-top:10px;">2026-07-18 레드팀 의견 8건 + 보완사항 7건 (소급 수집)</p>
+                        </a>
+                        
+                    </div>
+                </div>
+                
+                <div class="track-section">
+                    <div class="track-header">
+                        <span class="track-icon">🏗️</span>
+                        <div>
+                            <div class="track-title">🏗️ 플랫폼 개발 <span class="track-badge track-badge-d">5편</span></div>
+                            <div class="track-desc">UX/UI 고도화, 포털 구축, DocReview, 빅데이터 자동 추출</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        
+                        <a href="page_7.html" class="dash-card" id="card_7">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-3">🏗️ Lv.3 심화</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
+                            <p style="margin-top:10px;">VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개...</p>
+                        </a>
+                        
+                        <a href="page_10.html" class="dash-card" id="card_10">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-3">🏗️ Lv.3 심화</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</h3>
+                            <p style="margin-top:10px;">FastAPI+React 기반의 건축 문서 검토 플랫폼(DocReviewPlatform)의 시스템 아키텍처,...</p>
+                        </a>
+                        
+                        <a href="page_11.html" class="dash-card" id="card_11">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-2">🔧 Lv.2 실무</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</h3>
+                            <p style="margin-top:10px;">J-Hub(진양저널) 사내 포털의 기획부터 구축, 배포, 운영까지를 하나로 통합한 완전판 실전 매뉴얼</p>
+                        </a>
+                        
+                        <a href="page_12.html" class="dash-card" id="card_12">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-3">🏗️ Lv.3 심화</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</h3>
+                            <p style="margin-top:10px;">정비사업 통합검토보고서 자동화 플랫폼의 7단계 워크플로우(구역설정→노후도분석→사업방식비교→변수입력→대안비교→...</p>
+                        </a>
+                        
+                        <a href="page_17.html" class="dash-card" id="card_17">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-2">🔧 Lv.2 실무</span>
+                                
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</h3>
+                            <p style="margin-top:10px;">레드팀 v9 감사 피드백을 반영한 모바일 UX/UI 고도화 SOP</p>
+                        </a>
+                        
+                    </div>
+                </div>
+                
+                <div class="track-section">
+                    <div class="track-header">
+                        <span class="track-icon">🌱</span>
+                        <div>
+                            <div class="track-title">🌱 AI 입문 <span class="track-badge track-badge-a">3편</span></div>
+                            <div class="track-desc">AI 시대의 건축 비전, 7대 전략, Archi-Synapse 철학, 레드팀 방법론</div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        
+                        <a href="page_9.html" class="dash-card" id="card_9">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</h3>
+                            <p style="margin-top:10px;">AI를 인간 사고의 확장(아키-시냅스)으로 볼 것인가, 시스템(플랫폼)으로 볼 것인가에 대한 레드팀 토론 실...</p>
+                        </a>
+                        
+                        <a href="page_15.html" class="dash-card" id="card_15">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</h3>
+                            <p style="margin-top:10px;">코드를 한 줄도 모르는 50대 건축사의 AI 실전 기록. Canva 시각화 완성본을 책처럼 넘겨보세요.</p>
+                        </a>
+                        
+                        <a href="page_16.html" class="dash-card" id="card_16">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                                <span class="level-tag level-1">🌱 Lv.1 입문</span>
+                                <span class="badge-new">N</span>
+                            </div>
+                            <h3 style="font-size:17px; line-height:1.3;">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</h3>
+                            <p style="margin-top:10px;">AI 시스템을 대하는 통찰과 실전 매니지먼트 룰. 가이드북 V2의 핵심 내용을 책처럼 넘겨보세요.</p>
+                        </a>
+                        
+                    </div>
                 </div>
                 
             </div>
+            
+            <!-- 익명 피드백 버튼 -->
+            <div style="margin-top:60px; text-align:center; padding-bottom:40px;">
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    익명으로 시스템 개선 제안 및 피드백 남기기
+                </a>
+            </div>
+            
         </div>
     </div>
-    
+</div>
+
+
     <!-- Common Scripts -->
     <script>
         // Lead Magnet Unlock Logic
@@ -1305,10 +1003,9 @@
             }
         }
         
-        document.addEventListener('DOMContentLoaded', initFavorite);
-
+        document.addEventListener('DOMContentLoaded', initFavorite);\n
         // Progress & Quiz Analytics Logic (서버 DB 기반)
-        const totalDocs = 18;
+        const totalDocs = {total_pages};
         async function initAnalytics() {
             try {
                 const res = await fetch('/api/edu/analytics');
@@ -1515,78 +1212,15 @@
             });
         }
     </script>
-
-
-    <!-- RAG Chatbot UI & Logic -->
-    <button class="rag-btn" onclick="toggleRag()">💬</button>
-    <div class="rag-chat-window" id="ragWindow">
-        <div class="rag-header">
-            <span>AI 독서 도우미</span>
-            <button class="rag-close" onclick="toggleRag()">×</button>
-        </div>
-        <div class="rag-body" id="ragBody">
-            <div class="rag-bubble ai">안녕하세요! 실무 중 궁금한 점을 질문해 주시면 관련된 매뉴얼 내용을 찾아 드릴게요. (예: 용적률 산출은 어떻게 해?)</div>
-        </div>
-        <div class="rag-footer">
-            <input type="text" class="rag-input" id="ragInput" placeholder="질문을 입력하세요..." onkeypress="if(event.key === 'Enter') submitRag()">
-            <button class="rag-submit" onclick="submitRag()">↑</button>
-        </div>
-    </div>
-    
+    <script src="static/js/j-journal-search.js"></script>
     <script>
-        function toggleRag() {
-            const w = document.getElementById('ragWindow');
-            w.classList.toggle('active');
-            if (w.classList.contains('active')) document.getElementById('ragInput').focus();
-        }
-        
-        function appendMsg(text, isAi) {
-            const b = document.getElementById('ragBody');
-            const d = document.createElement('div');
-            d.className = 'rag-bubble ' + (isAi ? 'ai' : 'user');
-            d.innerHTML = text;
-            b.appendChild(d);
-            b.scrollTop = b.scrollHeight;
-        }
-        
-        function submitRag() {
-            const inp = document.getElementById('ragInput');
-            const q = inp.value.trim();
-            if (!q) return;
-            inp.value = '';
-            appendMsg(q, false);
-            
-            // 유사 RAG 검색 알고리즘 (searchIndex 활용)
-            setTimeout(() => {
-                const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 1);
-                let bestMatch = null;
-                let maxScore = 0;
-                
-                if (typeof searchIndex !== 'undefined') {
-                    searchIndex.forEach(item => {
-                        let score = 0;
-                        const text = (item.title + " " + item.content).toLowerCase();
-                        words.forEach(w => {
-                            const matches = text.split(w).length - 1;
-                            score += matches;
-                        });
-                        if (score > maxScore) {
-                            maxScore = score;
-                            bestMatch = item;
-                        }
-                    });
-                }
-                
-                if (bestMatch && maxScore > 0) {
-                    const snippet = bestMatch.content.substring(0, 150) + "...";
-                    const reply = `가장 적합한 내용을 찾았습니다!<br><br><b>[${bestMatch.title}]</b><br><span style="color:var(--ink-muted);font-size:12px;">${snippet}</span><br><br><a href="${bestMatch.url}" style="display:inline-block; margin-top:8px; padding:6px 12px; background:rgba(0,102,204,0.1); color:var(--primary); border-radius:6px; text-decoration:none; font-weight:600; font-size:12px;">📖 해당 문서 바로가기</a>`;
-                    appendMsg(reply, true);
-                } else {
-                    appendMsg("죄송합니다, 관련된 내용을 찾지 못했습니다. 다른 검색어로 질문해 주시겠어요?", true);
-                }
-            }, 500);
-        }
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW Reg:', reg.scope))
+            .catch(err => console.log('SW Error:', err));
+        });
+      }
     </script>
-
 </body>
 </html>
