@@ -220,6 +220,14 @@
                         }
                         
                         const isMaster = localStorage.getItem('jhub_is_master') === 'true';
+                        if (isMaster) {
+                            const btn1 = document.getElementById('btn-run-ocr-all');
+                            if (btn1) btn1.style.display = 'inline-block';
+                            const btn2 = document.getElementById('btn-revert-all');
+                            if (btn2) btn2.style.display = 'inline-block';
+                            const btn3 = document.getElementById('btn-approve-all');
+                            if (btn3) btn3.style.display = 'inline-block';
+                        }
                         
                         let html = '<table style="width:100%; border-collapse:collapse; font-size:13px;">';
                         html += '<tr style="border-bottom:2px solid #000; background:#fafafc;">';
