@@ -313,6 +313,74 @@
                         alert("서버 오류");
                     }
                 }
+
+                async function runOcrAll() {
+                    if(!confirm("OCR 추출이 안 된 전체 파일을 일괄 추출하시겠습니까? (API 제한에 유의하세요)")) return;
+                    
+                    const btn = document.getElementById('btn-run-ocr-all');
+                    btn.disabled = true;
+                    btn.innerText = "추출 중...";
+                    btn.style.opacity = '0.5';
+                    
+                    try {
+                        const resp = await fetch('/api/upload/ocr_fix_all', { method: 'POST' });
+                        const data = await resp.json();
+                        if(data.success) {
+                            alert("일괄 추출이 완료되었습니다.");
+                            loadUploadedImages();
+                        } else {
+                            alert("일부 실패: " + JSON.stringify(data.results));
+                            loadUploadedImages();
+                        }
+                    } catch(e) {
+                        alert("통신 오류: " + e.message);
+                    } finally {
+                        btn.disabled = false;
+                        btn.innerText = "전체 미추출건 일괄 추출";
+                        btn.style.opacity = '1';
+                    }
+                }
+
+                async function approveAll() {
+                    if(!confirm("추출된 모든 '승인대기' 건을 일괄 승인하고 AI 파싱을 진행하시겠습니까? (AI 분석에 약 10~20초가 소요됩니다)")) return;
+                    
+                    const btn = document.getElementById('btn-approve-all');
+                    btn.disabled = true;
+                    btn.innerText = "일괄 승인 및 AI 변환 중...";
+                    btn.style.opacity = '0.5';
+                    
+                    try {
+                        const resp = await fetch('/api/upload/approve_all', { method: 'POST' });
+                        const data = await resp.json();
+                        if(data.success) {
+                            alert(`일괄 승인 및 AI 변환이 완료되었습니다. (성공: ${data.success_count}건, 실패: ${data.failed_count}건)\n'승인 완료' 탭에서 결과를 확인해주세요.`);
+                            loadUploadedImages();
+                            loadApprovedContent();
+                        } else {
+                            alert("일괄 승인 중 오류가 발생했습니다: " + data.message);
+                        }
+                    } catch(e) {
+                        alert("통신 오류: " + e.message);
+                    } finally {
+                        if(btn) {
+                            btn.disabled = false;
+                            btn.innerText = "전체 승인대기건 일괄 승인";
+                            btn.style.opacity = '1';
+                        }
+                    }
+                }
+
+                async function revertAllApproved() {
+                    if(!confirm("기존에 승인된 모든 건을 다시 '승인대기' 상태로 전환하시겠습니까? (이후 다시 일괄 승인하여 템플릿을 최신화할 수 있습니다.)")) return;
+                    try {
+                        const resp = await fetch('/api/upload/revert_all_approved', {method: 'POST'});
+                        const data = await resp.json();
+                        alert(data.message);
+                        loadUploadedImages();
+                    } catch(e) {
+                        alert("서버 통신 오류");
+                    }
+                }
                 
                 // OCR 모달 데이터 캐싱용
                 window._currentOcrFileId = null;
