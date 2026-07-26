@@ -319,19 +319,45 @@
                     
                     const btn = document.getElementById('btn-run-ocr-all');
                     btn.disabled = true;
-                    btn.innerText = "추출 중...";
+                    btn.innerText = "추출 대기 중...";
                     btn.style.opacity = '0.5';
                     
                     try {
-                        const resp = await fetch('/api/upload/ocr_fix_all', { method: 'POST' });
+                        const resp = await fetch('/api/uploads');
                         const data = await resp.json();
-                        if(data.success) {
-                            alert("일괄 추출이 완료되었습니다.");
+                        const targets = data.filter(item => item.status === 'pending' && !item.ocr_text);
+                        
+                        if (targets.length === 0) {
+                            alert("추출할 항목이 없습니다.");
                             loadUploadedImages();
-                        } else {
-                            alert("일부 실패: " + JSON.stringify(data.results));
-                            loadUploadedImages();
+                            return;
                         }
+
+                        let successCount = 0;
+                        let failCount = 0;
+
+                        for (let i = 0; i < targets.length; i++) {
+                            const t = targets[i];
+                            btn.innerText = `추출 중... (${i+1}/${targets.length})`;
+                            try {
+                                const ocrResp = await fetch('/api/upload/ocr', {
+                                    method: 'POST',
+                                    headers: {'Content-Type': 'application/json'},
+                                    body: JSON.stringify({id: t.id})
+                                });
+                                const ocrData = await ocrResp.json();
+                                if(ocrData.success) {
+                                    successCount++;
+                                } else {
+                                    failCount++;
+                                }
+                            } catch(err) {
+                                failCount++;
+                            }
+                        }
+                        
+                        alert(`일괄 추출 완료!\n성공: ${successCount}건\n실패: ${failCount}건`);
+                        loadUploadedImages();
                     } catch(e) {
                         alert("통신 오류: " + e.message);
                     } finally {
