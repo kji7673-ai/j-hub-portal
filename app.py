@@ -1135,6 +1135,35 @@ def serve_upload(filepath):
             
     return send_from_directory(upload_base, filepath)
 
+@app.route('/api/upload/reset_all', methods=['POST'])
+def reset_all_uploads():
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+    
+    try:
+        # Clear manifest
+        save_manifest([])
+        
+        # Delete blobs from GCS if exists
+        if gcs_bucket:
+            from google.cloud import storage
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            blobs = bucket.list_blobs(prefix="reports/weekly/uploads/")
+            for b in blobs:
+                if b.name != "reports/weekly/uploads/manifest.json":
+                    b.delete()
+        else:
+            # Delete local files
+            d = os.path.dirname(MANIFEST_FILE)
+            for f in os.listdir(d):
+                if f != "manifest.json" and f != ".gitkeep":
+                    os.remove(os.path.join(d, f))
+        
+        return jsonify({"success": True, "message": "모든 업로드된 파일과 기록이 완전히 초기화되었습니다."})
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
+
 @app.route('/api/upload/ocr_fix_all', methods=['POST'])
 def run_ocr_fix_all():
     manifest = load_manifest()

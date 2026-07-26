@@ -102,6 +102,7 @@
                             <button id="btn-run-ocr-all" class="chip" onclick="event.stopPropagation(); runOcrAll()" style="cursor:pointer; background:#0066cc; color:#fff; border:none; display:none;">전체 미추출건 일괄 추출</button>
                             <button id="btn-revert-all" class="chip" onclick="event.stopPropagation(); revertAllApproved()" style="cursor:pointer; background:#dc3545; color:#fff; border:none; display:none;">기존 승인건 일괄 대기 전환</button>
                             <button id="btn-approve-all" class="chip" onclick="event.stopPropagation(); approveAll()" style="cursor:pointer; background:#28a745; color:#fff; border:none; display:none;">전체 승인대기건 일괄 승인</button>
+                            <button id="btn-reset-all" class="chip" onclick="event.stopPropagation(); resetAllData()" style="cursor:pointer; background:#dc3545; color:#fff; border:none; display:none;">데이터 전체 초기화</button>
                             <button class="chip" onclick="event.stopPropagation(); loadUploadedImages()" style="cursor:pointer;">새로고침</button>
                         </div>
                     </div>
@@ -227,6 +228,8 @@
                             if (btn2) btn2.style.display = 'inline-block';
                             const btn3 = document.getElementById('btn-approve-all');
                             if (btn3) btn3.style.display = 'inline-block';
+                            const btn4 = document.getElementById('btn-reset-all');
+                            if (btn4) btn4.style.display = 'inline-block';
                         }
                         
                         let html = '<table style="width:100%; border-collapse:collapse; font-size:13px;">';
@@ -405,6 +408,28 @@
                         loadUploadedImages();
                     } catch(e) {
                         alert("서버 통신 오류");
+                    }
+                }
+                
+                async function resetAllData() {
+                    if(!confirm("⚠️ 경고: 모든 업로드된 이미지와 텍스트 데이터가 영구적으로 삭제됩니다. 정말로 초기화하시겠습니까?")) return;
+                    
+                    const btn = document.getElementById('btn-reset-all');
+                    btn.disabled = true;
+                    btn.innerText = "초기화 중...";
+                    
+                    try {
+                        const resp = await fetch('/api/upload/reset_all', { method: 'POST' });
+                        const data = await resp.json();
+                        alert(data.message);
+                        loadUploadedImages();
+                    } catch(e) {
+                        alert("서버 통신 오류: " + e.message);
+                    } finally {
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerText = "데이터 전체 초기화";
+                        }
                     }
                 }
                 
