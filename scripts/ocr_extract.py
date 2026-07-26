@@ -101,16 +101,24 @@ def extract_text_gemini(image_path: str) -> str:
         ]
     }
     
-    try:
-        response = requests.post(url, headers=headers, json=payload, timeout=30)
-        response.raise_for_status()
-        result = response.json()
-        return result['candidates'][0]['content']['parts'][0]['text'].strip()
-    except Exception as e:
-        print(f"Gemini API 실패: {e}", file=sys.stderr)
-        if hasattr(e, 'response') and e.response is not None:
-            print(f"Response: {e.response.text}", file=sys.stderr)
-        sys.exit(1)
+    import time
+    for attempt in range(3):
+        try:
+            response = requests.post(url, headers=headers, json=payload, timeout=90)
+            response.raise_for_status()
+            result = response.json()
+            return result['candidates'][0]['content']['parts'][0]['text'].strip()
+        except requests.exceptions.Timeout:
+            print(f"Gemini API Timeout (attempt {attempt+1}/3). Retrying...", file=sys.stderr)
+            time.sleep(2)
+        except Exception as e:
+            print(f"Gemini API 실패: {e}", file=sys.stderr)
+            if hasattr(e, 'response') and e.response is not None:
+                print(f"Response: {e.response.text}", file=sys.stderr)
+            sys.exit(1)
+            
+    print("Gemini API Timeout exceeded all retries.", file=sys.stderr)
+    sys.exit(1)
 
 def extract_text_vision(image_path: str) -> str:
     """macOS Vision 프레임워크를 사용하여 텍스트 추출"""
