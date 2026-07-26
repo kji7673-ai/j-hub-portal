@@ -1387,14 +1387,26 @@ def approve_all_pending():
         proc = _sp.run(['python3', script], cwd=os.path.dirname(__file__),
                 capture_output=True, text=True, check=True)
         print(f"✅ [AUTO-PARSE] 자동 파싱 완료: {proc.stdout}")
+        
+        parse_msg = "일괄 승인 및 AI 파싱이 완료되었습니다."
+        if "❌ 파싱 실패:" in proc.stdout or "[Gemini API Error]" in proc.stdout:
+            import re
+            err_match = re.search(r"❌ 파싱 실패: (.+)|\[Gemini API Error\] (.+)", proc.stdout)
+            err_detail = err_match.group(1) if err_match and err_match.group(1) else (err_match.group(2) if err_match else "원인 불명")
+            parse_msg = f"승인 완료. (일부 AI 변환 실패: {err_detail})"
+            
     except Exception as e:
-        print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {e}")
+        err_out = getattr(e, 'stderr', str(e))
+        if getattr(e, 'stdout', None):
+            err_out += "\\nSTDOUT: " + e.stdout
+        print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {err_out}")
+        parse_msg = f"승인은 완료되었으나 AI 파서 실행 중 에러 발생: {err_out}"
             
     return jsonify({
         "success": True, 
         "success_count": success_count, 
         "failed_count": failed_count,
-        "message": "일괄 승인 및 AI 파싱이 완료되었습니다."
+        "message": parse_msg
     })
 
 @app.route('/api/approved_content', methods=['GET'])
