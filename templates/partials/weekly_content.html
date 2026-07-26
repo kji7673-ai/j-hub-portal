@@ -127,7 +127,22 @@
                 <!-- ============================================ -->
                 <div id="report-preview-section" class="card" style="border: 2px dashed #ccc; padding: 8px; background: #fff; margin-bottom: 8px;">
                     <div style="width: 100%; height: 1600px; overflow: hidden; border: 1px solid #e0e0e0; border-radius: 8px;">
-                        <iframe src="./reports/2026년 7월 4주차 주간 보고.html?v=2" style="width: 100%; height: 100%; border: none;"></iframe>
+                        <iframe id="report-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+                        <script>
+                            document.addEventListener("DOMContentLoaded", async function() {
+                                try {
+                                    const res = await fetch('/api/latest_weekly_report');
+                                    const data = await res.json();
+                                    if (data.success && data.url) {
+                                        document.getElementById('report-iframe').src = data.url;
+                                    } else {
+                                        console.error("보고서 로드 실패:", data.message);
+                                    }
+                                } catch(e) {
+                                    console.error(e);
+                                }
+                            });
+                        </script>
                     </div>
                 </div>
 
