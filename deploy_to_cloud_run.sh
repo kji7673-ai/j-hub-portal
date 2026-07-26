@@ -14,6 +14,7 @@ gcloud run deploy j-hub-portal \
   --source . \
   --region asia-northeast3 \
   --allow-unauthenticated \
+  --timeout=3600 \
   --update-env-vars "GEMINI_API_KEY=${GEMINI_API_KEY}"
 
 echo "✅ 배포가 완료되었습니다!"
