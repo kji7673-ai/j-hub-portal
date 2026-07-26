@@ -562,12 +562,21 @@
                         승인 버튼을 누르면 법규 크롤링 → 기사 수집 → 보고서 파싱 → 포털 재빌드가 순차 실행됩니다.<br>
                         <strong>대표이사 전용</strong> — 약 30초~1분 소요
                     </p>
+                    
+                    <div style="margin-bottom: 24px; padding: 16px; background: #fff; border: 1px dashed #ccc; border-radius: 8px; display: inline-block;">
+                        <p style="margin: 0 0 12px 0; font-size: 13px; color: #333; font-weight: bold;">🛠️ 템플릿 복구 / 렌더링 강제 패치</p>
+                        <button onclick="revertAllApproved()" style="background: #fff; color: #dc3545; border: 1px solid #dc3545; padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">1. 기존 승인건 전체 대기 전환</button>
+                        <button onclick="approveAll()" style="background: #fff; color: #28a745; border: 1px solid #28a745; padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">2. 전체 승인 (신규 양식 강제 적용)</button>
+                        <p style="margin: 8px 0 0 0; font-size: 11px; color: #7a7a7a;">보고서 내용이 표출되지 않을 경우 1번 → 2번을 차례로 누르신 후 아래 발행 버튼을 누르세요.</p>
+                    </div>
+                    <br>
+                    
                     <button id="publish-btn" onclick="publishWeeklyReport()" style="
                         background: #0066cc; color: white; border: none; 
                         padding: 16px 48px; font-size: 18px; font-weight: bold; 
                         cursor: pointer; box-shadow: 0 4px 12px rgba(0,102,204,0.3);
                         transition: all 0.3s;
-                    ">🚀 최종 승인 및 발행 (Publish)</button>
+                    ">🚀 3. 최종 승인 및 발행 (Publish)</button>
                     
                     <!-- 실행 로그 표시 영역 -->
                     <div id="publish-log-area" style="display: none; margin-top: 20px; text-align: left;">
