@@ -1377,18 +1377,16 @@ def approve_all_pending():
             success_count += 1
             approved_ids.append(target_entry.get('id'))
     
-    if success_count == 0:
-        return jsonify({"success": False, "message": "승인할 대기건이 없습니다."})
-        
-    save_manifest(manifest)
+    if success_count > 0:
+        save_manifest(manifest)
     
     # 2. Run parser synchronously so the frontend waits for it
     import subprocess as _sp
     script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
     try:
-        _sp.run(['python3', script], cwd=os.path.dirname(__file__),
+        proc = _sp.run(['python3', script], cwd=os.path.dirname(__file__),
                 capture_output=True, text=True, check=True)
-        print(f"✅ [AUTO-PARSE] 일괄 승인 ({success_count}건) 후 자동 파싱 완료")
+        print(f"✅ [AUTO-PARSE] 자동 파싱 완료: {proc.stdout}")
     except Exception as e:
         print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {e}")
             

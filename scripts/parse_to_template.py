@@ -88,7 +88,15 @@ def parse_text_with_gemini(text: str, filename: str) -> dict:
         result = response.json()
         content = result['candidates'][0]['content']['parts'][0]['text'].strip()
         
-        # 안전한 JSON 파싱
+        # 안전한 JSON 파싱을 위해 마크다운 블록 제거
+        if content.startswith('```json'):
+            content = content[7:]
+        elif content.startswith('```'):
+            content = content[3:]
+        if content.endswith('```'):
+            content = content[:-3]
+        content = content.strip()
+        
         return json.loads(content)
         
     except Exception as e:
