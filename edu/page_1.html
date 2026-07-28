@@ -41,10 +41,22 @@
         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
         -webkit-font-smoothing: antialiased;
         line-height: 1.47;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.374px;
         padding-top: 96px; 
         transition: background-color 0.3s, color 0.3s;
     }
+    
+    /* APPLE TYPOGRAPHY & SPACING TOKENS */
+    .hero-display { font-size: 56px; font-weight: 600; line-height: 1.07; letter-spacing: -0.28px; }
+    .display-lg { font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: 0; }
+    .display-md { font-size: 34px; font-weight: 600; line-height: 1.47; letter-spacing: -0.374px; }
+    .lead { font-size: 28px; font-weight: 400; line-height: 1.14; letter-spacing: 0.196px; }
+    .lead-airy { font-size: 24px; font-weight: 300; line-height: 1.5; letter-spacing: 0; }
+    .tagline { font-size: 21px; font-weight: 600; line-height: 1.19; letter-spacing: 0.231px; }
+    
+    .section-pad { padding: 80px 0; }
+    .section-margin { margin-top: 80px; margin-bottom: 80px; }
+
     
     /* PROGRESS BAR */
     .progress-container {
@@ -527,8 +539,6 @@
     
     </div> <!-- end desktop-sidebar -->
 
-    <div class="main-content-wrapper" id="mainWrapper">
-
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
@@ -598,24 +608,29 @@
 
     <!-- Main Content Block -->
     
-<div class="main-content-wrapper" id="mainWrapper">
-    <div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden;">
-        <div class="doc-meta-header">
-            <span class="level-tag level-1">🌱 Lv.1 입문</span>
-            <span class="doc-date">2026-07-25</span>
-            <span class="doc-id-badge">ID: 1</span>
+<div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden; padding-top: 60px;">
+    
+    <!-- Meta Info -->
+    <div class="doc-meta-header" style="margin-bottom: 24px;">
+        <span class="level-tag level-1" style="padding: 4px 12px; font-size: 12px; border-radius: 999px;">🌱 Lv.1 입문</span>
+        <span class="doc-date" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px;">2026-07-25</span>
+        <span class="doc-id-badge" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px; border: 1px solid var(--hairline); padding: 2px 8px; border-radius: 4px;">ID: 1</span>
+    </div>
+    
+    <!-- Title -->
+    <h1 class="display-lg" style="margin-bottom: 32px; color: var(--ink);">01 진양 AI 마인드셋 및 보안규정</h1>
+    
+    <!-- Summary (The 'Why you should read this' storytelling block) -->
+    <div style="margin-bottom: 60px; padding: 32px; background: var(--surface-pearl); border-radius: 18px; border: 1px solid var(--hairline);">
+        <div style="font-size: 13px; font-weight: 700; color: var(--primary); letter-spacing: -0.2px; margin-bottom: 12px; text-transform: uppercase;">핵심 요약</div>
+        <div class="lead-airy" style="color: var(--ink);">
+            01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.
         </div>
-        <h1 class="page-title">01 진양 AI 마인드셋 및 보안규정</h1>
-        
-        <div style="margin-bottom: 40px;">
-            <div style="font-size: 14px; font-weight: 600; color: var(--ink-muted); margin-bottom: 8px;">이 문서가 다루는 내용</div>
-            <div style="font-size: 16px; color: var(--ink); line-height: 1.5; padding: 16px; background: var(--canvas); border-radius: 12px; border: 1px solid var(--hairline);">
-                01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.
-            </div>
-        </div>
+    </div>
 
-        <div class="markdown-body">
-            <div class="episode ep-fail">
+    <!-- Main Content Body (Markdown) -->
+    <div class="markdown-body" style="font-size: 17px; line-height: 1.6; letter-spacing: -0.374px;">
+        <div class="episode ep-fail">
   <div class="ep-header"><div class="ep-icon">💥</div><span class="ep-title">에피소드: 수백억을 날릴 뻔한 15%의 오차</span><span class="ep-tag">실패</span></div>
   <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>2024년 1월, 엑셀 수작업으로 용적률을 산정하다 15%를 과다 산정하는 사고가 발생했습니다. 이는 AI 플랫폼 도입의 결정적 계기가 되었습니다.</div>
 </div>
@@ -1153,43 +1168,51 @@ graph LR
 </table>
 
 <hr />
+    </div>
+    
+    <!-- Lead Magnet Gate (Employee Authentication) -->
+    <div class="lead-magnet-gate" style="margin-top: 80px; padding: 60px 40px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 24px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.03);">
+        <div style="margin-bottom: 20px; color: var(--primary);">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <h3 class="tagline" style="color: var(--ink); margin-bottom: 16px;">사내 기밀 데이터 열람 권한 필요</h3>
+        <p style="font-size: 15px; color: var(--ink-muted); max-width: 400px; margin: 0 auto 32px; line-height: 1.5;">
+            여기서부터는 진양엔지니어링 내부 실무 데이터 및 프롬프트 엔지니어링 사례가 포함되어 있어 권한이 필요합니다.
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 32px;">
+            <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 16px 20px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--canvas-parchment); color: var(--ink); font-size: 15px; outline: none; transition: border-color 0.2s;">
+            <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 16px 20px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--canvas-parchment); color: var(--ink); font-size: 15px; outline: none; transition: border-color 0.2s;">
         </div>
         
-        <div class="lead-magnet-gate">
-            <h3 style="font-size: 21px; font-weight: 600; color: #1d1d1f; margin-bottom: 12px;">⚠️ 직원 인증 전용 열람 구간 ⚠️</h3>
-            <p style="font-size: 15px; color: #6e6e73; margin-bottom: 24px; line-height: 1.5;">여기서부터는 진양엔지니어링 내부 실무 데이터, 프롬프트 엔지니어링 사례, 시스템 기밀 정보가 포함되어 있어 권한이 필요합니다.</p>
-            <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 24px;">
-                <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
-                <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 14px 16px; border-radius: 8px; border: 1px solid #d2d2d7; font-size: 15px;">
-            </div>
-            <div style="display:flex; justify-content:center; gap:12px;">
-                <button onclick="unlockContent()" style="background: #0066cc; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">접근 권한 요청</button>
-                <button onclick="masterLogin()" style="background: #1d1d1f; color: white; border: none; padding: 14px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s;">마스터 인증</button>
-            </div>
+        <div style="display:flex; justify-content:center; gap:16px;">
+            <button onclick="unlockContent()" style="background: var(--primary); color: white; border: none; padding: 16px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">접근 권한 요청</button>
+            <button onclick="masterLogin()" style="background: var(--surface-black); color: var(--canvas); border: none; padding: 16px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">마스터 인증</button>
         </div>
     </div>
     
-    <div style="margin-top: 60px; display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--hairline);">
+    <!-- Footer Navigation -->
+    <div style="margin-top: 80px; display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--hairline);">
         
-        <a href="page_0.html" class="action-btn" style="text-decoration:none;">← 이전 문서</a>
+        <a href="page_0.html" class="action-btn" style="text-decoration:none; padding: 12px 24px; background: var(--canvas-parchment); border-radius: 999px;">← 이전 문서</a>
         
         
-        <a href="page_2.html" class="action-btn" style="text-decoration:none;">다음 문서 →</a>
+        
+        <a href="page_2.html" class="action-btn" style="text-decoration:none; padding: 12px 24px; background: var(--primary); color: white; border-radius: 999px;">다음 문서 →</a>
         
     </div>
 
     <!-- Feedback UI -->
-    <div style="margin-top:40px; padding:32px; background:var(--canvas); border-radius:18px; border:1px solid var(--hairline); text-align:center;">
-        <h3 style="font-size:17px; font-weight:600; margin-bottom:12px;">이 문서가 실무에 도움이 되었나요?</h3>
+    <div style="margin-top: 60px; padding: 40px; background: var(--canvas); border-radius: 24px; border: 1px solid var(--hairline); text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+        <h3 class="tagline" style="margin-bottom: 24px; color: var(--ink);">이 문서가 실무에 도움이 되었나요?</h3>
         <div style="display:flex; justify-content:center; gap:16px;">
-            <button onclick="submitFeedback(true, 1)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👍 도움이 됨</button>
-            <button onclick="submitFeedback(false, 1)" style="padding:12px 24px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;" onmouseover="this.style.background='var(--hairline)'" onmouseout="this.style.background='var(--canvas-parchment)'">👎 개선 필요</button>
+            <button onclick="submitFeedback(true, 1)" style="padding:14px 28px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); color:var(--ink); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;">👍 실무에 도움됨</button>
+            <button onclick="submitFeedback(false, 1)" style="padding:14px 28px; border-radius:999px; border:1px solid var(--hairline); background:var(--canvas-parchment); color:var(--ink); cursor:pointer; font-size:15px; font-weight:600; transition:all 0.2s;">👎 개선이 필요함</button>
         </div>
-        <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:14px; font-weight:600; margin-top:16px;">소중한 피드백이 전송되었습니다. 감사합니다!</p>
+        <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:15px; font-weight:600; margin-top:24px;">소중한 피드백이 전송되었습니다. 시스템 개선에 반영하겠습니다!</p>
     </div>
 </div>
 
-    </div> <!-- end main-content-wrapper -->
 
     <!-- Common Scripts -->
     <script>

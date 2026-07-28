@@ -41,10 +41,22 @@
         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
         -webkit-font-smoothing: antialiased;
         line-height: 1.47;
-        letter-spacing: -0.3px;
+        letter-spacing: -0.374px;
         padding-top: 96px; 
         transition: background-color 0.3s, color 0.3s;
     }
+    
+    /* APPLE TYPOGRAPHY & SPACING TOKENS */
+    .hero-display { font-size: 56px; font-weight: 600; line-height: 1.07; letter-spacing: -0.28px; }
+    .display-lg { font-size: 40px; font-weight: 600; line-height: 1.1; letter-spacing: 0; }
+    .display-md { font-size: 34px; font-weight: 600; line-height: 1.47; letter-spacing: -0.374px; }
+    .lead { font-size: 28px; font-weight: 400; line-height: 1.14; letter-spacing: 0.196px; }
+    .lead-airy { font-size: 24px; font-weight: 300; line-height: 1.5; letter-spacing: 0; }
+    .tagline { font-size: 21px; font-weight: 600; line-height: 1.19; letter-spacing: 0.231px; }
+    
+    .section-pad { padding: 80px 0; }
+    .section-margin { margin-top: 80px; margin-bottom: 80px; }
+
     
     /* PROGRESS BAR */
     .progress-container {
@@ -527,8 +539,6 @@
     
     </div> <!-- end desktop-sidebar -->
 
-    <div class="main-content-wrapper" id="mainWrapper">
-
     <!-- Mobile Overlay Menu -->
     <div class="mobile-menu-overlay" id="mobileMenu">
         <button class="close-btn" onclick="closeMobileMenu()">×</button>
@@ -598,305 +608,320 @@
 
     <!-- Main Content Block -->
     
-<div class="main-content-wrapper" id="mainWrapper">
-    <div class="main-content">
-        <div class="viewer-card" style="background: transparent; border: none; box-shadow: none; padding: 40px 0;">
-            <h1 class="page-title" style="margin-bottom: 10px;">J-Hub 지식 포털</h1>
-            <p style="color: var(--ink-muted); font-size: 16px; margin-bottom: 8px;">진양엔지니어링의 AI 활용 가이드 및 실무 통합 매뉴얼입니다.</p>
-            <p style="color: var(--ink-muted); font-size: 14px;">나의 역할에 맞는 <strong style="color:var(--primary);">학습 트랙</strong>을 선택하여 시작하세요. 총 <strong>18편</strong>의 교육 문서가 준비되어 있습니다.</p>
-            
-            <div class="progress-widget" id="progressWidget">
-                <div class="progress-info">
-                    <div class="progress-title">나의 학습 진도율</div>
-                    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-                    <div class="progress-stats">
-                        <span id="progressText">계산 중...</span>
-                        <span>총 18개 과정</span>
-                    </div>
+<div class="main-content" style="max-width: 1200px; padding: 0;">
+    
+    <!-- Hero Section (Apple Style: Edge-to-edge light tile) -->
+    <div class="section-pad" style="padding: 120px 40px; background: var(--canvas); text-align: center;">
+        <h1 class="hero-display" style="margin-bottom: 24px; color: var(--ink);">J-Hub 지식 포털</h1>
+        <p class="lead-airy" style="color: var(--ink-muted); max-width: 700px; margin: 0 auto 32px;">
+            진양엔지니어링의 AI 활용 가이드 및 실무 통합 매뉴얼.<br>
+            복잡한 설계 검증을 자동화하고 업무의 본질에 집중하세요.
+        </p>
+        
+        <div class="progress-widget" id="progressWidget" style="max-width: 600px; margin: 0 auto; background: var(--canvas-parchment); border-radius: 999px; padding: 16px 32px; display: flex; align-items: center; gap: 24px;">
+            <div style="flex-grow: 1;">
+                <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px;">
+                    <span>나의 학습 진도율</span>
+                    <span id="progressText">계산 중...</span>
                 </div>
-                <div class="quiz-widget">
-                    <div class="quiz-score" id="quizScoreText">-</div>
-                    <div class="quiz-label">평균 퀴즈 점수</div>
-                </div>
-            </div>
-            
-            <div id="favoritesSection" style="display:none; margin-top:40px; margin-bottom:40px;">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                    <span style="font-size:18px;">⭐</span>
-                    <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">즐겨찾기 문서</h3>
-                </div>
-                <div id="favoritesList" style="display:flex; flex-direction:column; gap:12px;"></div>
-            </div>
-            
-            <!-- 🚀 실무 고민 해결 퀵메뉴 -->
-            <div style="margin-top: 40px; margin-bottom: 20px;">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
-                    <span style="font-size:18px;">🎯</span>
-                    <h3 style="font-size:17px; font-weight:600; color:var(--ink); margin:0;">실무 고민 빠른 해결 (Task-driven)</h3>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('용적률 프롬프트')">
-                        <div style="font-size: 24px; margin-bottom: 12px;">📊</div>
-                        <h4 style="font-size: 15px; margin-bottom: 8px;">엑셀 용적률 자동화가 필요해요</h4>
-                        <p style="font-size: 13px; color: var(--ink-muted);">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
-                    </div>
-                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('환각 방지')">
-                        <div style="font-size: 24px; margin-bottom: 12px;">🤖</div>
-                        <h4 style="font-size: 15px; margin-bottom: 8px;">AI가 없는 법규를 지어내서 난감해요</h4>
-                        <p style="font-size: 13px; color: var(--ink-muted);">AI 환각 방지 및 교차 검증 매뉴얼 확인하기</p>
-                    </div>
-                    <div class="dash-card" style="padding: 20px; cursor: pointer;" onclick="openSearch('게이트키퍼 세대수')">
-                        <div style="font-size: 24px; margin-bottom: 12px;">🏢</div>
-                        <h4 style="font-size: 15px; margin-bottom: 8px;">자동 배치 결과 세대수가 안 맞아요</h4>
-                        <p style="font-size: 13px; color: var(--ink-muted);">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
-                    </div>
+                <div class="progress-track" style="height: 6px; background: var(--hairline); border-radius: 999px; overflow: hidden;">
+                    <div class="progress-fill" id="progressFill" style="height: 100%; background: var(--primary); width: 0%; transition: width 0.5s;"></div>
                 </div>
             </div>
+            <div style="text-align: right; border-left: 1px solid var(--hairline); padding-left: 24px;">
+                <div class="quiz-score" id="quizScoreText" style="font-size: 24px; font-weight: 700; color: var(--primary);">-</div>
+                <div class="quiz-label" style="font-size: 12px; color: var(--ink-muted); font-weight: 600;">평균 퀴즈 점수</div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Quick Actions (Utility Cards) -->
+    <div class="section-pad" style="background: var(--canvas-parchment); padding: 80px 40px;">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <h2 class="display-md" style="margin-bottom: 40px; text-align: center; color: var(--ink);">실무 고민 빠른 해결</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+                <div class="dash-card" style="padding: 32px; border-radius: 18px; cursor: pointer; background: var(--canvas);" onclick="openSearch('용적률 프롬프트')">
+                    <div style="color: var(--primary); margin-bottom: 20px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    </div>
+                    <h4 style="font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--ink); letter-spacing: -0.374px;">엑셀 용적률 자동화</h4>
+                    <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.5;">복사해서 바로 쓰는 마법의 프롬프트 템플릿 찾기</p>
+                </div>
+                <div class="dash-card" style="padding: 32px; border-radius: 18px; cursor: pointer; background: var(--canvas);" onclick="openSearch('환각 방지')">
+                    <div style="color: var(--primary); margin-bottom: 20px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"></path><path d="M12 12 2.1 7.1"></path><path d="M12 12l9.9 4.9"></path></svg>
+                    </div>
+                    <h4 style="font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--ink); letter-spacing: -0.374px;">AI 환각 검증하기</h4>
+                    <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.5;">없는 법규를 지어내는 현상을 막는 교차 검증 매뉴얼</p>
+                </div>
+                <div class="dash-card" style="padding: 32px; border-radius: 18px; cursor: pointer; background: var(--canvas);" onclick="openSearch('게이트키퍼 세대수')">
+                    <div style="color: var(--primary); margin-bottom: 20px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    </div>
+                    <h4 style="font-size: 17px; font-weight: 600; margin-bottom: 8px; color: var(--ink); letter-spacing: -0.374px;">자동 배치 결과 검토</h4>
+                    <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.5;">건축사의 수동 게이트키퍼 검증 SOP 확인하기</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Section -->
+    <div id="favoritesSection" class="section-pad" style="display:none; padding: 60px 40px; background: var(--canvas);">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                <h3 class="tagline" style="color:var(--ink); margin:0;">자주 찾는 문서 (즐겨찾기)</h3>
+            </div>
+            <div id="favoritesList" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:16px;"></div>
+        </div>
+    </div>
+
+    <!-- Tracks (The Learning Journey) -->
+    <div class="section-pad" style="padding: 80px 40px; background: var(--surface-black);">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <h2 class="display-md" style="margin-bottom: 60px; color: white;">나의 역할에 맞는 트랙 선택하기</h2>
+            
             <div class="dashboard-grid">
                 
-                <div class="track-section">
-                    <div class="track-header">
-                        <span class="track-icon">📚</span>
+                <div class="track-section" style="margin-bottom: 60px;">
+                    <div class="track-header" style="border-bottom: 1px solid var(--hairline); padding-bottom: 16px; margin-bottom: 24px;">
                         <div>
-                            <div class="track-title">📚 공통 모듈 <span class="track-badge track-badge-common">1편</span></div>
-                            <div class="track-desc">전 트랙 공유 — 학습 로드맵, 용어 해설, 사내 소통 체계</div>
+                            <div class="track-title" style="color: white;">📚 공통 모듈 <span class="track-badge track-badge-common">1편</span></div>
+                            <div class="track-desc" style="color: #a1a1a6;">전 트랙 공유 — 학습 로드맵, 용어 해설, 사내 소통 체계</div>
                         </div>
                     </div>
-                    <div class="dashboard-grid">
+                    <div class="dashboard-grid" style="gap: 16px;">
                         
-                        <a href="page_0.html" class="dash-card" id="card_0">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_0.html" class="dash-card" id="card_0" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
-                                <span class="badge-new">N</span>
+                                
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">전체 목차 및 학습 로드맵</h3>
-                            <p style="margin-top:10px;">전체 매뉴얼의 구조와 학습 경로를 안내하는 로드맵</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">전체 목차 및 학습 로드맵</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">전체 매뉴얼의 구조와 학습 경로를 안내하는 로드맵</p>
                         </a>
                         
                     </div>
                 </div>
                 
-                <div class="track-section">
-                    <div class="track-header">
-                        <span class="track-icon">📄</span>
+                <div class="track-section" style="margin-bottom: 60px;">
+                    <div class="track-header" style="border-bottom: 1px solid var(--hairline); padding-bottom: 16px; margin-bottom: 24px;">
                         <div>
-                            <div class="track-title">📘 실전 가이드 <span class="track-badge track-badge-common">5편</span></div>
-                            <div class="track-desc"></div>
+                            <div class="track-title" style="color: white;">📘 실전 가이드 <span class="track-badge track-badge-common">5편</span></div>
+                            <div class="track-desc" style="color: #a1a1a6;"></div>
                         </div>
                     </div>
-                    <div class="dashboard-grid">
+                    <div class="dashboard-grid" style="gap: 16px;">
                         
-                        <a href="page_1.html" class="dash-card" id="card_1">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_1.html" class="dash-card" id="card_1" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">01 진양 AI 마인드셋 및 보안규정</h3>
-                            <p style="margin-top:10px;">01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">01 진양 AI 마인드셋 및 보안규정</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">01 진양 AI 마인드셋 및 보안규정 통합 매뉴얼입니다.</p>
                         </a>
                         
-                        <a href="page_2.html" class="dash-card" id="card_2">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_2.html" class="dash-card" id="card_2" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">02 실전 SOP: 수작업 3일에서 AI 3분으로</h3>
-                            <p style="margin-top:10px;">AI를 활용한 5단계 사업성 검토 워크플로우와 교차 검증(Cross-Check) 실전 교본</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">02 실전 SOP: 수작업 3일에서 AI 3분으로</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">AI를 활용한 5단계 사업성 검토 워크플로우와 교차 검증(Cross-Check) 실전 교본</p>
                         </a>
                         
-                        <a href="page_3.html" class="dash-card" id="card_3">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_3.html" class="dash-card" id="card_3" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">03 K 제너러티브 배치 및 용어해설</h3>
-                            <p style="margin-top:10px;">03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">03 K 제너러티브 배치 및 용어해설</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">03 K 제너러티브 배치 및 용어해설 통합 매뉴얼입니다.</p>
                         </a>
                         
-                        <a href="page_4.html" class="dash-card" id="card_4">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_4.html" class="dash-card" id="card_4" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">04 AI 환각 방지 및 교차 검증 매뉴얼</h3>
-                            <p style="margin-top:10px;">04 AI 환각 방지 및 교차 검증 매뉴얼 통합 매뉴얼입니다.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">04 AI 환각 방지 및 교차 검증 매뉴얼</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">04 AI 환각 방지 및 교차 검증 매뉴얼 통합 매뉴얼입니다.</p>
                         </a>
                         
-                        <a href="page_5.html" class="dash-card" id="card_5">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_5.html" class="dash-card" id="card_5" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">05 진양저널 주간보고 및 밴드연동 가이드</h3>
-                            <p style="margin-top:10px;">05 진양저널 주간보고 및 밴드연동 가이드 통합 매뉴얼입니다.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">05 진양저널 주간보고 및 밴드연동 가이드</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">05 진양저널 주간보고 및 밴드연동 가이드 통합 매뉴얼입니다.</p>
                         </a>
                         
                     </div>
                 </div>
                 
-                <div class="track-section">
-                    <div class="track-header">
-                        <span class="track-icon">🛡️</span>
+                <div class="track-section" style="margin-bottom: 60px;">
+                    <div class="track-header" style="border-bottom: 1px solid var(--hairline); padding-bottom: 16px; margin-bottom: 24px;">
                         <div>
-                            <div class="track-title">🛡️ 보안 및 데이터 거버넌스 <span class="track-badge track-badge-c">4편</span></div>
-                            <div class="track-desc">전사 보안 규정, 데이터 해시화, 클라우드 인프라, API 연동 보안</div>
+                            <div class="track-title" style="color: white;">🛡️ 보안 및 데이터 거버넌스 <span class="track-badge track-badge-c">4편</span></div>
+                            <div class="track-desc" style="color: #a1a1a6;">전사 보안 규정, 데이터 해시화, 클라우드 인프라, API 연동 보안</div>
                         </div>
                     </div>
-                    <div class="dashboard-grid">
+                    <div class="dashboard-grid" style="gap: 16px;">
                         
-                        <a href="page_6.html" class="dash-card" id="card_6">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_6.html" class="dash-card" id="card_6" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</h3>
-                            <p style="margin-top:10px;">온프레미스 서버와 클라우드의 차이, 진양저널의 클라우드 선택 이유</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">일반 서버 vs 클라우드 서버: 진양저널이 클라우드를 선택한 이유</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">온프레미스 서버와 클라우드의 차이, 진양저널의 클라우드 선택 이유</p>
                         </a>
                         
-                        <a href="page_8.html" class="dash-card" id="card_8">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_8.html" class="dash-card" id="card_8" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-2">🔧 Lv.2 실무</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</h3>
-                            <p style="margin-top:10px;">최신 RAG(검색 증강 생성) 기술 도입 및 클라우드 백엔드 인프라, 그리고 철저한 가명화 보안 파이프라인에...</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">통합문서관리 플랫폼 기술 및 교육 가이드: RAG와 클라우드</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">최신 RAG(검색 증강 생성) 기술 도입 및 클라우드 백엔드 인프라, 그리고 철저한 가명화 보안 파이프라인에...</p>
                         </a>
                         
-                        <a href="page_13.html" class="dash-card" id="card_13">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_13.html" class="dash-card" id="card_13" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-2">🔧 Lv.2 실무</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-19)</h3>
-                            <p style="margin-top:10px;">2026-07-19 실무 교훈 6건 (자동 생성)</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">레드팀 데일리 인사이트 (2026-07-19)</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">2026-07-19 실무 교훈 6건 (자동 생성)</p>
                         </a>
                         
-                        <a href="page_14.html" class="dash-card" id="card_14">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_14.html" class="dash-card" id="card_14" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-2">🔧 Lv.2 실무</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">레드팀 데일리 인사이트 (2026-07-18)</h3>
-                            <p style="margin-top:10px;">2026-07-18 레드팀 의견 8건 + 보완사항 7건 (소급 수집)</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">레드팀 데일리 인사이트 (2026-07-18)</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">2026-07-18 레드팀 의견 8건 + 보완사항 7건 (소급 수집)</p>
                         </a>
                         
                     </div>
                 </div>
                 
-                <div class="track-section">
-                    <div class="track-header">
-                        <span class="track-icon">🏗️</span>
+                <div class="track-section" style="margin-bottom: 60px;">
+                    <div class="track-header" style="border-bottom: 1px solid var(--hairline); padding-bottom: 16px; margin-bottom: 24px;">
                         <div>
-                            <div class="track-title">🏗️ 플랫폼 개발 <span class="track-badge track-badge-d">5편</span></div>
-                            <div class="track-desc">UX/UI 고도화, 포털 구축, DocReview, 빅데이터 자동 추출</div>
+                            <div class="track-title" style="color: white;">🏗️ 플랫폼 개발 <span class="track-badge track-badge-d">5편</span></div>
+                            <div class="track-desc" style="color: #a1a1a6;">UX/UI 고도화, 포털 구축, DocReview, 빅데이터 자동 추출</div>
                         </div>
                     </div>
-                    <div class="dashboard-grid">
+                    <div class="dashboard-grid" style="gap: 16px;">
                         
-                        <a href="page_7.html" class="dash-card" id="card_7">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_7.html" class="dash-card" id="card_7" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-3">🏗️ Lv.3 심화</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
-                            <p style="margin-top:10px;">VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개...</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">서울시 빅데이터 연동: 도시·정비업체가 탐내는 궁극의 자동 추출 도구</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">VWorld 공간정보 연동을 통해 통합검토보고서의 데이터 추출 오차율을 0%로 줄인 기술적 혁신 과정을 소개...</p>
                         </a>
                         
-                        <a href="page_10.html" class="dash-card" id="card_10">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_10.html" class="dash-card" id="card_10" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-3">🏗️ Lv.3 심화</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</h3>
-                            <p style="margin-top:10px;">FastAPI+React 기반의 건축 문서 검토 플랫폼(DocReviewPlatform)의 시스템 아키텍처,...</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">SOP 04: DocReviewPlatform 개발 교육 매뉴얼 — 건축 문서 통합 관리 플랫폼</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">FastAPI+React 기반의 건축 문서 검토 플랫폼(DocReviewPlatform)의 시스템 아키텍처,...</p>
                         </a>
                         
-                        <a href="page_11.html" class="dash-card" id="card_11">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_11.html" class="dash-card" id="card_11" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-2">🔧 Lv.2 실무</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</h3>
-                            <p style="margin-top:10px;">J-Hub(진양저널) 사내 포털의 기획부터 구축, 배포, 운영까지를 하나로 통합한 완전판 실전 매뉴얼</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">SOP: J-Hub 사내 포털 기획·구축·운영 통합 실전 매뉴얼</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">J-Hub(진양저널) 사내 포털의 기획부터 구축, 배포, 운영까지를 하나로 통합한 완전판 실전 매뉴얼</p>
                         </a>
                         
-                        <a href="page_12.html" class="dash-card" id="card_12">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_12.html" class="dash-card" id="card_12" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-3">🏗️ Lv.3 심화</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</h3>
-                            <p style="margin-top:10px;">정비사업 통합검토보고서 자동화 플랫폼의 7단계 워크플로우(구역설정→노후도분석→사업방식비교→변수입력→대안비교→...</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">SOP 06: 정비사업 통합검토보고서 플랫폼 — 구축 교육 가이드</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">정비사업 통합검토보고서 자동화 플랫폼의 7단계 워크플로우(구역설정→노후도분석→사업방식비교→변수입력→대안비교→...</p>
                         </a>
                         
-                        <a href="page_17.html" class="dash-card" id="card_17">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_17.html" class="dash-card" id="card_17" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-2">🔧 Lv.2 실무</span>
                                 
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</h3>
-                            <p style="margin-top:10px;">레드팀 v9 감사 피드백을 반영한 모바일 UX/UI 고도화 SOP</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">SOP 03: 레드팀 v9 감사 피드백 기반 모바일 UX/UI 고도화 실무</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">레드팀 v9 감사 피드백을 반영한 모바일 UX/UI 고도화 SOP</p>
                         </a>
                         
                     </div>
                 </div>
                 
-                <div class="track-section">
-                    <div class="track-header">
-                        <span class="track-icon">🌱</span>
+                <div class="track-section" style="margin-bottom: 60px;">
+                    <div class="track-header" style="border-bottom: 1px solid var(--hairline); padding-bottom: 16px; margin-bottom: 24px;">
                         <div>
-                            <div class="track-title">🌱 AI 입문 <span class="track-badge track-badge-a">3편</span></div>
-                            <div class="track-desc">AI 시대의 건축 비전, 7대 전략, Archi-Synapse 철학, 레드팀 방법론</div>
+                            <div class="track-title" style="color: white;">🌱 AI 입문 <span class="track-badge track-badge-a">3편</span></div>
+                            <div class="track-desc" style="color: #a1a1a6;">AI 시대의 건축 비전, 7대 전략, Archi-Synapse 철학, 레드팀 방법론</div>
                         </div>
                     </div>
-                    <div class="dashboard-grid">
+                    <div class="dashboard-grid" style="gap: 16px;">
                         
-                        <a href="page_9.html" class="dash-card" id="card_9">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_9.html" class="dash-card" id="card_9" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</h3>
-                            <p style="margin-top:10px;">AI를 인간 사고의 확장(아키-시냅스)으로 볼 것인가, 시스템(플랫폼)으로 볼 것인가에 대한 레드팀 토론 실...</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">1-4. 진양 AI 철학: 아키-시냅스와 플랫폼, 그리고 레드팀 실전 사례</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">AI를 인간 사고의 확장(아키-시냅스)으로 볼 것인가, 시스템(플랫폼)으로 볼 것인가에 대한 레드팀 토론 실...</p>
                         </a>
                         
-                        <a href="page_15.html" class="dash-card" id="card_15">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_15.html" class="dash-card" id="card_15" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</h3>
-                            <p style="margin-top:10px;">코드를 한 줄도 모르는 50대 건축사의 AI 실전 기록. Canva 시각화 완성본을 책처럼 넘겨보세요.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">📙 AI를 직원처럼 부리는 CEO의 매니지먼트 룰 (전자책 뷰어)</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">코드를 한 줄도 모르는 50대 건축사의 AI 실전 기록. Canva 시각화 완성본을 책처럼 넘겨보세요.</p>
                         </a>
                         
-                        <a href="page_16.html" class="dash-card" id="card_16">
-                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                        <a href="page_16.html" class="dash-card" id="card_16" style="background: var(--surface-tile-1); border: none; color: white;">
+                            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
                                 <span class="level-tag level-1">🌱 Lv.1 입문</span>
                                 <span class="badge-new">N</span>
                             </div>
-                            <h3 style="font-size:17px; line-height:1.3;">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</h3>
-                            <p style="margin-top:10px;">AI 시스템을 대하는 통찰과 실전 매니지먼트 룰. 가이드북 V2의 핵심 내용을 책처럼 넘겨보세요.</p>
+                            <h3 style="font-size:17px; line-height:1.3; color: white;">📙 AI는 요술지팡이 맞지만, 또 아니다 (전자책 뷰어)</h3>
+                            <p style="margin-top:10px; color: #a1a1a6;">AI 시스템을 대하는 통찰과 실전 매니지먼트 룰. 가이드북 V2의 핵심 내용을 책처럼 넘겨보세요.</p>
                         </a>
                         
                     </div>
                 </div>
                 
             </div>
-            
-            <!-- 익명 피드백 버튼 -->
-            <div style="margin-top:60px; text-align:center; padding-bottom:40px;">
-                <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:8px; padding:14px 28px; background:var(--canvas-parchment); color:var(--ink); border:1px solid var(--hairline); border-radius:9999px; text-decoration:none; font-weight:600; font-size:15px; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.2s;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                    익명으로 시스템 개선 제안 및 피드백 남기기
-                </a>
-            </div>
-            
         </div>
     </div>
+    
+    <!-- Footer CTA -->
+    <div class="section-pad" style="padding: 120px 40px; text-align: center; background: var(--canvas-parchment);">
+        <h2 class="display-lg" style="margin-bottom: 24px; color: var(--ink);">더 나은 시스템을 함께 만듭니다.</h2>
+        <p class="lead" style="color: var(--ink-muted); margin-bottom: 40px;">실무에서 느끼는 불편함이나 아이디어를 남겨주세요.</p>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc8xlSTxcEyxRCVUlQXRGiVtiJNQlbARLlAVWTmvjV2ZAg8aQ/viewform?usp=publish-editor" target="_blank" style="display:inline-flex; align-items:center; gap:12px; padding:18px 36px; background:var(--primary); color:white; border-radius:9999px; text-decoration:none; font-weight:600; font-size:17px; transition:all 0.2s; letter-spacing: -0.374px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+            익명으로 피드백 남기기
+        </a>
+    </div>
+
 </div>
 
-    </div> <!-- end main-content-wrapper -->
 
     <!-- Common Scripts -->
     <script>
