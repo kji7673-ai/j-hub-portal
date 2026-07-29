@@ -900,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
     <script>
         // Lead Magnet Unlock Logic
         function initLeadMagnet() {
-            const wrapper = document.getElementById('mdContentWrapper');
+            const wrapper = document.querySelector('.gated-content');
             if (!wrapper) return;
             
             if (localStorage.getItem('jhub_unlocked') === 'true') {
@@ -954,8 +954,9 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log('[Lead Capture] ' + email + ' / ' + company);
             
             localStorage.setItem('jhub_unlocked', 'true');
-            const wrapper = document.getElementById('mdContentWrapper');
+            const wrapper = document.querySelector('.gated-content');
             if (wrapper) wrapper.classList.add('unlocked');
+            location.reload();
         }
         document.addEventListener('DOMContentLoaded', initLeadMagnet);
 
