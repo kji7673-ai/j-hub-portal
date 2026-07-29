@@ -127,7 +127,6 @@
     
     .main-content {
         padding: 40px; max-width: 1200px; margin: 0 auto; position: relative;
-        display: flex; gap: 40px; align-items: flex-start;
     }
     
     .content-column {
@@ -615,6 +614,7 @@
     <!-- Main Content Block -->
     
 <!-- Use content-column wrapper for new flex layout -->
+<div class="main-content" style="display: flex; gap: 40px; align-items: flex-start; max-width: 1200px; margin: 0 auto; padding: 40px;">
 <div class="content-column" id="mdContentWrapper" style="position:relative; overflow:hidden;">
     
     <!-- Meta Info & Breadcrumb -->
@@ -1243,6 +1243,7 @@ graph LR
             ↑ 맨 위로 이동
         </button>
     </div>
+</div>
 </div>
 
 <script>
