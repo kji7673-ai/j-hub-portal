@@ -126,7 +126,12 @@
     .main-content-wrapper.collapsed { padding-left: 0; }
     
     .main-content {
-        padding: 40px; max-width: 1000px; margin: 0 auto; position: relative;
+        padding: 40px; max-width: 1200px; margin: 0 auto; position: relative;
+        display: flex; gap: 40px; align-items: flex-start;
+    }
+    
+    .content-column {
+        flex: 1; min-width: 0;
     }
     
     .viewer-card {
@@ -186,10 +191,11 @@
     
     /* ARTICLE IN-PAGE TOC */
     .article-toc {
-        position: absolute; top: 80px; right: -260px; width: 240px;
-        background: var(--canvas-parchment); border-radius: 12px; padding: 20px;
-        font-size: 13px; border: 1px solid var(--hairline);
+        position: sticky; top: 120px; width: 260px;
+        background: var(--canvas-parchment); border-radius: 16px; padding: 24px;
+        font-size: 14px; border: 1px solid var(--hairline);
         max-height: calc(100vh - 140px); overflow-y: auto;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
     }
     .article-toc strong { display: block; margin-bottom: 12px; color: var(--ink); font-size: 14px; }
     .article-toc a { color: var(--ink-muted); text-decoration: none; display: block; margin-bottom: 8px; line-height: 1.4; }
@@ -608,29 +614,40 @@
 
     <!-- Main Content Block -->
     
-<div class="main-content" id="mdContentWrapper" style="position:relative; overflow:hidden; padding-top: 60px;">
+<!-- Use content-column wrapper for new flex layout -->
+<div class="content-column" id="mdContentWrapper" style="position:relative; overflow:hidden;">
     
-    <!-- Meta Info -->
-    <div class="doc-meta-header" style="margin-bottom: 24px;">
-        <span class="level-tag level-1" style="padding: 4px 12px; font-size: 12px; border-radius: 999px;">🌱 Lv.1 입문</span>
-        <span class="doc-date" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px;">2026-07-28</span>
-        <span class="doc-id-badge" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px; border: 1px solid var(--hairline); padding: 2px 8px; border-radius: 4px;">ID: 2</span>
+    <!-- Meta Info & Breadcrumb -->
+    <div style="margin-bottom: 24px;">
+        <div class="breadcrumb">
+            <a href="index.html">홈</a> <span style="margin: 0 8px;">/</span> 
+            <span>02 실전 SOP: 수작업 3일에서 AI 3분으로</span>
+        </div>
+        <div class="doc-meta-header" style="margin-top: 12px;">
+            <span class="level-tag level-1" style="padding: 4px 12px; font-size: 12px; border-radius: 999px;">🌱 Lv.1 입문</span>
+            <span class="doc-date" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px;">2026-07-28</span>
+            <span class="doc-id-badge" style="font-size: 13px; color: var(--ink-muted); margin-left: 12px; border: 1px solid var(--hairline); padding: 2px 8px; border-radius: 4px;">ID: 2</span>
+        </div>
     </div>
     
     <!-- Title -->
     <h1 class="display-lg" style="margin-bottom: 32px; color: var(--ink);">02 실전 SOP: 수작업 3일에서 AI 3분으로</h1>
     
-    <!-- Summary (The 'Why you should read this' storytelling block) -->
-    <div style="margin-bottom: 60px; padding: 32px; background: var(--surface-pearl); border-radius: 18px; border: 1px solid var(--hairline);">
-        <div style="font-size: 13px; font-weight: 700; color: var(--primary); letter-spacing: -0.2px; margin-bottom: 12px; text-transform: uppercase;">핵심 요약</div>
+    <!-- Summary / Hook -->
+    <div style="margin-bottom: 60px; padding: 40px; background: var(--surface-pearl); border-radius: 20px; border: 1px solid var(--hairline); box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--primary); letter-spacing: -0.2px; margin-bottom: 16px; text-transform: uppercase;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            핵심 요약 (Key Takeaway)
+        </div>
         <div class="lead-airy" style="color: var(--ink);">
             AI를 활용한 5단계 사업성 검토 워크플로우와 교차 검증(Cross-Check) 실전 교본
         </div>
     </div>
 
-    <!-- Main Content Body (Markdown) -->
-    <div class="markdown-body" style="font-size: 17px; line-height: 1.6; letter-spacing: -0.374px;">
-        <h3>AI 전투 교본: 수작업의 종말과 '검증'의 시작</h3>
+    <!-- Gated Markdown Content -->
+    <div class="gated-content" style="position: relative;">
+        <div class="markdown-body md-content" style="font-size: 17px; line-height: 1.6; letter-spacing: -0.374px;">
+            <h3>AI 전투 교본: 수작업의 종말과 '검증'의 시작</h3>
 <div class="alert alert-info" style="margin-top:20px;"><strong>⏱️ 핵심 30초 요약</strong><br>과거 우리는 VWorld를 열어 지적도를 확인하고, 디스코(Disco)에서 실거래가를 검색하며, 국가법령정보센터에서 조례를 뒤적이는 데 <strong>꼬박 3일</strong>을 썼습니다. 이제 J-Hub AI 플랫폼은 지번 하나만으로 이 모든 데이터를 <strong>단 3분</strong> 만에 긁어옵니다.</div>
 
 <p>본 매뉴얼은 '어떻게 검색하는가'를 가르치지 않습니다. 대신 <strong>'AI가 3분 만에 가져온 데이터를 어떻게 의심하고, 어떤 치트키로 교차 검증(Cross-Check)할 것인가'</strong>를 가르치는 전투 교본입니다.</p>
@@ -732,26 +749,29 @@ graph TD
 
 <h3>결론: AI는 조수일 뿐, 책임은 건축사에게 있다</h3>
 <p>수작업 3일의 고통이 AI를 통해 3분으로 줄어들었습니다. 하지만 그 3분 만에 나온 결과물이 수백억 단위의 정비사업 향방을 결정짓습니다. <strong>AI가 주는 데이터를 100% 맹신하지 말고, 끊임없이 의심하고 집요하게 검증하는 것.</strong> 그것이 진양의 J-Hub를 지배하는 '마스터 건축사'의 길입니다.</p>
-    </div>
-    
-    <!-- Lead Magnet Gate (Employee Authentication) -->
-    <div class="lead-magnet-gate" style="margin-top: 80px; padding: 60px 40px; background: var(--canvas); border: 1px solid var(--hairline); border-radius: 24px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.03);">
-        <div style="margin-bottom: 20px; color: var(--primary);">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-        </div>
-        <h3 class="tagline" style="color: var(--ink); margin-bottom: 16px;">사내 기밀 데이터 열람 권한 필요</h3>
-        <p style="font-size: 15px; color: var(--ink-muted); max-width: 400px; margin: 0 auto 32px; line-height: 1.5;">
-            여기서부터는 진양엔지니어링 내부 실무 데이터 및 프롬프트 엔지니어링 사례가 포함되어 있어 권한이 필요합니다.
-        </p>
-        
-        <div style="display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 0 auto 32px;">
-            <input type="email" id="lmEmail" placeholder="사내 이메일 주소 (@jinyang.com)" style="padding: 16px 20px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--canvas-parchment); color: var(--ink); font-size: 15px; outline: none; transition: border-color 0.2s;">
-            <input type="text" id="lmCompany" placeholder="소속 부서" style="padding: 16px 20px; border-radius: 12px; border: 1px solid var(--hairline); background: var(--canvas-parchment); color: var(--ink); font-size: 15px; outline: none; transition: border-color 0.2s;">
         </div>
         
-        <div style="display:flex; justify-content:center; gap:16px;">
-            <button onclick="unlockContent()" style="background: var(--primary); color: white; border: none; padding: 16px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">접근 권한 요청</button>
-            <button onclick="masterLogin()" style="background: var(--surface-black); color: var(--canvas); border: none; padding: 16px 32px; border-radius: 9999px; font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;">마스터 인증</button>
+        <!-- Premium Lead Magnet / Paywall Gate -->
+        <div class="lead-magnet-overlay">
+            <div class="lead-magnet-box">
+                <div style="margin-bottom: 24px; color: var(--primary); display: flex; justify-content: center;">
+                    <div style="width: 56px; height: 56px; background: rgba(0, 102, 204, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                </div>
+                <h3>사내 기밀 실무 데이터 잠금</h3>
+                <p>프롬프트 엔지니어링 사례 및 실제 적용 가이드는 진양엔지니어링 임직원에게만 제공됩니다.</p>
+                
+                <div style="margin-bottom: 16px;">
+                    <input type="email" id="lmEmail" class="lm-input" placeholder="사내 이메일 주소 (@jinyang.com)">
+                    <input type="text" id="lmCompany" class="lm-input" placeholder="소속 부서">
+                </div>
+                
+                <button onclick="unlockContent()" class="lm-btn">권한 요청 및 열람하기</button>
+                <div style="margin-top: 20px;">
+                    <button onclick="masterLogin()" style="background: none; border: none; font-size: 13px; font-weight: 600; color: var(--ink-muted); text-decoration: underline; cursor: pointer;">마스터 계정 인증</button>
+                </div>
+            </div>
         </div>
     </div>
     
@@ -776,6 +796,43 @@ graph TD
         <p id="feedbackThanks" style="display:none; color:var(--primary); font-size:15px; font-weight:600; margin-top:24px;">소중한 피드백이 전송되었습니다. 시스템 개선에 반영하겠습니다!</p>
     </div>
 </div>
+
+<!-- Right Side Sticky TOC (Outside of content-column) -->
+<div class="article-toc" id="articleToc">
+    <strong>본문 목차</strong>
+    <!-- TOC will be dynamically injected by a JS script traversing h2/h3 -->
+    <div id="dynamicTocList"></div>
+    <div style="margin-top: 24px; border-top: 1px solid var(--hairline); padding-top: 20px;">
+        <button onclick="window.scrollTo({top:0, behavior:'smooth'})" style="background: none; border: none; font-size: 13px; font-weight: 600; color: var(--ink-muted); cursor: pointer; display: flex; align-items: center; gap: 6px;">
+            ↑ 맨 위로 이동
+        </button>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Dynamic In-page TOC Generator
+    const mdContent = document.querySelector('.md-content');
+    const tocList = document.getElementById('dynamicTocList');
+    if(mdContent && tocList) {
+        const headings = mdContent.querySelectorAll('h2, h3');
+        if (headings.length === 0) {
+            document.getElementById('articleToc').style.display = 'none';
+            return;
+        }
+        
+        headings.forEach((heading, idx) => {
+            if (!heading.id) heading.id = 'heading-' + idx;
+            const a = document.createElement('a');
+            a.href = '#' + heading.id;
+            a.textContent = heading.textContent;
+            a.style.marginLeft = heading.tagName === 'H3' ? '12px' : '0';
+            a.style.fontSize = heading.tagName === 'H3' ? '13px' : '14px';
+            tocList.appendChild(a);
+        });
+    }
+});
+</script>
 
 
     <!-- Common Scripts -->
@@ -840,6 +897,15 @@ graph TD
             if (wrapper) wrapper.classList.add('unlocked');
         }
         document.addEventListener('DOMContentLoaded', initLeadMagnet);
+
+        // Scroll Progress
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            const pb = document.getElementById('progressBar');
+            if(pb) pb.style.width = scrolled + '%';
+        });
 
         // Menu Logic
         function toggleMenu() {

@@ -72,11 +72,19 @@ def main():
     # 1. 파일 복사
     shutil.copy2(latest_report, target_path)
     
+    with open(target_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+        
+    print("🧹 이전 주차 정적 데이터(하드코딩 HTML)를 삭제하고 Cover Page만 남깁니다.")
+    cover_end_marker = '<div class="page page-intro">'
+    idx = content.find(cover_end_marker)
+    if idx != -1:
+        content = content[:idx] + '</body>\n</html>'
+    else:
+        print("⚠️ 주의: Cover Page 끝을 찾지 못했습니다.")
+
     # 2. 내용 일부 수정 (제목 업데이트 등)
     try:
-        with open(target_path, 'r', encoding='utf-8') as f:
-            content = f.read()
-            
         # 기존 주입 블록 제거 (멱등성 보장 및 찌꺼기 방지)
         content = re.sub(
             r'<!-- ═+\s*-->\s*<!-- 📷 OCR 승인 텍스트 자동 주입 섹션.*?</section>\s*',

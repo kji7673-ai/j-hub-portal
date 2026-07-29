@@ -41,6 +41,9 @@ executor = ThreadPoolExecutor(max_workers=2)
 
 app = Flask(__name__, static_folder='.', static_url_path='', template_folder='templates')
 
+from routes.api_journal import api_journal_bp
+app.register_blueprint(api_journal_bp)
+
 # SEC-03 FIX: 시크릿 키 — 환경변수 우선, 없으면 고정 키 (단, 운영 시 반드시 환경변수 설정 권장)
 _secret = os.environ.get("FLASK_SECRET_KEY")
 if not _secret:
@@ -228,7 +231,7 @@ def get_hash(text):
 def _load_workspace_data():
     """workspace.json(또는 Supabase)을 읽어 각 섹션의 HTML을 렌더링하여 반환"""
     ws = None
-    
+
     # 1. Supabase 실시간 로드 (오프라인 환경이므로 주석 처리하여 로컬 훼손 방지)
     # if supabase_client:
     #     try:
@@ -238,7 +241,7 @@ def _load_workspace_data():
     #             print("✅ Supabase에서 workspace_data(latest)를 실시간 로드했습니다.")
     #     except Exception as e:
     #         print(f"⚠️ Supabase workspace_data 로드 실패: {e}. 로컬 파일로 Fallback합니다.")
-            
+
     # 2. 로컬 파일 로드
     if not ws:
         ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
@@ -280,12 +283,12 @@ def _load_workspace_data():
         ph += f'<div class="card"><div class="card-header"><div class="card-title">{title}</div></div>'
         changed = [it for it in items if it.get('highlight', False)]
         unchanged = [it for it in items if not it.get('highlight', False)]
-        
+
         def render_project_item(it, is_hidden=False):
             disp = 'display:none;' if is_hidden else 'display:block;'
             cls = 'proj-hidden-row' if is_hidden else ''
             hl = 'border-left: 3px solid #ff4444; background: #fffcfc;' if it.get('highlight') else 'border-left: 3px solid #e0e0e0;'
-            
+
             # Extract dates and keywords for badges
             status = it.get("status", "")
             badges = []
@@ -293,27 +296,27 @@ def _load_workspace_data():
             for dm in date_matches:
                 badges.append(f'<span class="chip red">{dm}</span>')
                 status = status.replace(dm, '')
-            
+
             for kw in ['심의', '총회', '설명회', '인가', '접수', '자문']:
                 if kw in status:
                     badges.append(f'<span class="chip blue">{kw}</span>')
-                    
+
             status_clean = status.strip(' ;').replace(';', '<br>• ').strip()
             if status_clean.startswith('• '):
                 status_clean = status_clean[2:]
-            
+
             badge_html = f'<div style="margin-bottom: 4px;">{" ".join(badges)}</div>' if badges else ''
             status_html = f'<div style="font-size: 13px; color: #555; line-height: 1.5;">• {status_clean}</div>' if status_clean else ''
-            
+
             return f'<div class="{cls}" style="{disp} padding: 12px; margin-bottom: 8px; {hl} border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">' \
                    f'<div style="font-weight: 700; margin-bottom: 4px; font-size: 15px;">{it["name"]}</div>' \
                    f'{badge_html}{status_html}</div>'
-                   
+
         for it in changed:
             ph += render_project_item(it, False)
         for it in unchanged:
             ph += render_project_item(it, True)
-            
+
         if unchanged:
             ph += f'<button onclick="toggleHiddenRows(this)" style="background:none; border:none; color:#0066cc; font-size:13px; cursor:pointer; padding:8px 0; width:100%; text-align:center;">▸ 전체 {len(items)}개 프로젝트 보기</button>'
         ph += '</div>'
@@ -488,6 +491,9 @@ def serve_journal():
 def serve_register():
     if session.get('logged_in'):
         return redirect('/')
+    import user_db
+    if user_db.get_setting('registration_open', 'true') != 'true':
+        return "<h2 style='text-align:center;padding:100px;font-family:sans-serif;'>⚠️ 현재 신규 가입 기간이 종료되었습니다. 관리자에게 문의하세요.</h2>", 403
     return render_template('register.html')
 
 @app.route('/workspace')
@@ -598,6 +604,9 @@ def search_api():
 
 @app.route('/api/register', methods=['POST'])
 def api_register_invite():
+    import user_db
+    if user_db.get_setting('registration_open', 'true') != 'true':
+        return jsonify({"success": False, "message": "현재 신규 가입이 차단되어 있습니다."}), 403
     data = request.get_json()
     invite_code = data.get('invite_code', '').strip()
     name = data.get('name', '').strip()
@@ -637,24 +646,24 @@ def login():
     data = request.get_json()
     if not data or 'name' not in data or 'password' not in data:
         return jsonify({"success": False, "message": "Invalid request"}), 400
-    
+
     name = data['name'].strip()
     password = data['password'].strip()
-    
+
     name_hash = get_hash(name)
     password_hash = get_hash(password)
-    
+
     auth_success = False
     department = '미지정본부'
-    
+
     # 1. 단일 진실 공급원(SSOT) SQLite 검증 (1인용)
     import user_db
     user = user_db.check_user_login(name, password)
-    
+
     if user:
         auth_success = True
         department = user.get('department', '미지정본부')
-            
+
     if auth_success:
         _clear_login_attempts(client_ip)
         session['logged_in'] = True
@@ -676,7 +685,7 @@ def change_password():
     data = request.get_json()
     current_password = data.get('current_password', '').strip()
     new_password = data.get('new_password', '').strip()
-    
+
     if not current_password or not new_password:
         return jsonify({"success": False, "message": "비밀번호를 입력해주세요."}), 400
 
@@ -691,7 +700,7 @@ def change_password():
     # 단일 진실 공급원(SSOT) SQLite 검증 및 업데이트
     import user_db
     user = user_db.verify_password_by_display_name(name, current_password)
-    
+
     if not user:
         return jsonify({"success": False, "message": "현재 비밀번호가 일치하지 않습니다."}), 401
 
@@ -727,10 +736,10 @@ def calendar_feed():
         import hashlib
         import re
         from datetime import datetime, timedelta
-        
+
         with open('data/weekly_articles.json', 'r', encoding='utf-8') as f:
             articles = json.load(f)
-            
+
         lines = [
             "BEGIN:VCALENDAR",
             "VERSION:2.0",
@@ -740,9 +749,9 @@ def calendar_feed():
             "X-APPLE-CALENDAR-COLOR:#0066cc",
             "X-WR-TIMEZONE:Asia/Seoul"
         ]
-        
+
         now_str = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
-        
+
         for article in articles:
             meta = article.get('meta', '')
             date_str = ""
@@ -751,22 +760,22 @@ def calendar_feed():
                 if token.startswith('20'):
                     date_str = token
                     break
-            
+
             if not date_str:
                 continue
-                
+
             try:
                 dt = datetime.strptime(date_str, "%Y.%m.%d")
                 # 해당 주의 월요일을 구해서 월~금 일정을 표시
                 weekday = dt.weekday()
                 monday = dt - timedelta(days=weekday)
                 friday = monday + timedelta(days=4)
-                
+
                 dt_start = monday.strftime("%Y%m%d")
                 dt_end = (friday + timedelta(days=1)).strftime("%Y%m%d")
             except:
                 continue
-                
+
             uid = hashlib.md5(article.get('title', '').encode('utf-8')).hexdigest()
             title = article.get('title', '').replace("\n", " ")
             excerpt_raw = article.get('excerpt', '')
@@ -774,7 +783,7 @@ def calendar_feed():
             excerpt = re.sub(r'<br\s*/?>', '\\n', excerpt_raw, flags=re.IGNORECASE)
             excerpt = re.sub(r'<[^>]+>', '', excerpt)
             excerpt = excerpt.replace('\r', '').replace('\n', '\\n')
-            
+
             lines.append("BEGIN:VEVENT")
             lines.append(f"UID:{uid}@jinyang")
             lines.append(f"DTSTAMP:{now_str}")
@@ -783,14 +792,14 @@ def calendar_feed():
             lines.append(f"SUMMARY:{title}")
             lines.append(f"DESCRIPTION:{excerpt}")
             lines.append("END:VEVENT")
-            
+
         lines.append("END:VCALENDAR")
-        
+
         from flask import Response
         return Response("\r\n".join(lines), mimetype='text/calendar', headers={
             "Content-Disposition": "attachment; filename=jinyang_schedule.ics"
         })
-        
+
     except Exception as e:
         return str(e), 500
 
@@ -799,7 +808,7 @@ def calendar_feed():
 def check_session():
     if session.get('logged_in'):
         return jsonify({
-            "success": True, 
+            "success": True,
             "user_name": session.get('user_name'),
             "is_master": session.get('is_master', False)
         })
@@ -812,12 +821,12 @@ def get_today_analects():
         supabase = get_supabase_client()
         # 오늘 날짜를 시드로 사용하여 매일 자정마다 변경되도록 함
         today_idx = datetime.date.today().toordinal()
-        
+
         response = supabase.table('analects').select('*').order('id', desc=False).execute()
         data = response.data
         if not data:
             return jsonify({"hanja": "DB 연결 오류", "korean": "데이터가 없습니다.", "characters": []})
-        
+
         analect = data[today_idx % len(data)]
         return jsonify(analect)
     except Exception as e:
@@ -839,17 +848,17 @@ def get_articles():
 def submit_feedback():
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "Unauthorized"}), 401
-    
+
     data = request.json
     project_name = data.get('project_name', data.get('feedback_type', ''))
     content = data.get('content', '')
     is_anonymous = data.get('is_anonymous', False)
-    
+
     if not content:
         return jsonify({"success": False, "message": "Content is required"}), 400
-        
+
     author = "익명" if is_anonymous else session.get('user_name', 'Unknown')
-    
+
     try:
         from db.supabase_client import get_supabase_client
         supabase = get_supabase_client()
@@ -867,7 +876,7 @@ def submit_feedback():
 def get_feedbacks():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "Unauthorized"}), 401
-        
+
     try:
         from db.supabase_client import get_supabase_client
         supabase = get_supabase_client()
@@ -875,6 +884,61 @@ def get_feedbacks():
         return jsonify(response.data)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+# ======================================================
+# 실시간 댓글 & 피드백 모듈 (본부별 주간 업무보고 의견 작성용)
+# ======================================================
+COMMENTS_JSON = os.path.join(os.path.dirname(__file__), 'data', 'comments.json')
+
+def load_comments():
+    if not os.path.exists(COMMENTS_JSON):
+        return []
+    with open(COMMENTS_JSON, 'r', encoding='utf-8') as f:
+        try:
+            return json.load(f)
+        except:
+            return []
+
+def save_comments(data):
+    os.makedirs(os.path.dirname(COMMENTS_JSON), exist_ok=True)
+    with open(COMMENTS_JSON, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+@app.route('/api/comments', methods=['GET', 'POST'])
+def handle_comments():
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "권한이 없습니다."}), 401
+
+    if request.method == 'GET':
+        week_id = request.args.get('week_id', 'current')
+        comments = load_comments()
+        filtered = [c for c in comments if c.get('week_id') == week_id]
+        return jsonify({"success": True, "comments": filtered})
+
+    if request.method == 'POST':
+        data = request.json
+        week_id = data.get('week_id', 'current')
+        target = data.get('target', 'general') # e.g. "디자인1본부"
+        content = data.get('content', '')
+
+        if not content:
+            return jsonify({"success": False, "message": "내용을 입력해주세요."}), 400
+
+        author = session.get('user_name', 'Unknown')
+
+        comments = load_comments()
+        new_comment = {
+            "id": hashlib.md5(f"{time.time()}-{author}".encode()).hexdigest()[:8],
+            "week_id": week_id,
+            "target": target,
+            "author": author,
+            "content": content,
+            "created_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        }
+        comments.append(new_comment)
+        save_comments(comments)
+
+        return jsonify({"success": True, "comment": new_comment})
 
 # ======================================================
 # 주간 계획서 이미지 업로드 API
@@ -900,7 +964,7 @@ def load_manifest():
                 blob.download_to_filename(MANIFEST_FILE)
         except Exception as e:
             print(f"GCS manifest load error: {e}")
-            
+
     if os.path.exists(MANIFEST_FILE):
         with open(MANIFEST_FILE, 'r', encoding='utf-8') as f:
             try:
@@ -916,7 +980,7 @@ def save_manifest(data):
         fcntl.flock(f, fcntl.LOCK_EX)
         json.dump(data, f, ensure_ascii=False, indent=2)
         fcntl.flock(f, fcntl.LOCK_UN)
-        
+
     if gcs_bucket:
         try:
             from google.cloud import storage
@@ -933,7 +997,7 @@ def upload_images():
     print(f"[DEBUG] request.headers: {request.headers}")
     print(f"[DEBUG] request.files: {request.files}")
     print(f"[DEBUG] request.form: {request.form}")
-    
+
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
 
@@ -974,7 +1038,7 @@ def upload_images():
         ext = f.filename.rsplit('.', 1)[1].lower()
         safe_name = f"{uuid.uuid4().hex[:8]}_{len(uploaded)+1}.{ext}"
         save_path = os.path.join(save_dir, safe_name)
-        
+
         try:
             f.save(save_path)
             gcs_url = None
@@ -1013,16 +1077,16 @@ def upload_images():
         }
         manifest.append(entry)
         uploaded.append(entry)
-        
+
         # [백그라운드 처리 예약] 업로드 즉시 백그라운드 큐 전송
         # user_credentials에서 부서 정보를 가져오는 대신 session에서 부서 정보를 가져와야 합니다.
         department = session.get('department', '미지정본부')
         if process_and_save_upload:
             executor.submit(
-                process_and_save_upload, 
-                entry["id"], 
-                save_path, 
-                uploader, 
+                process_and_save_upload,
+                entry["id"],
+                save_path,
+                uploader,
                 f.filename,
                 department,
                 week_folder
@@ -1043,14 +1107,14 @@ def get_uploads():
 
     week = request.args.get('week', None)
     manifest = load_manifest()
-    
+
     # Auto-heal legacy status strings
     changed = False
     for m in manifest:
         if m.get('status') == '승인 대기중':
             m['status'] = 'pending'
             changed = True
-            
+
     if changed:
         save_manifest(manifest)
 
@@ -1065,9 +1129,9 @@ def get_uploads():
 def get_weekly_reports():
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
-    
+
     week = request.args.get('week', None)
-    
+
     try:
         manifest = load_manifest()
         if week:
@@ -1075,7 +1139,7 @@ def get_weekly_reports():
             filtered = [m for m in manifest if m.get('week') == week]
         else:
             filtered = manifest
-            
+
         # 최신 순 정렬
         filtered.sort(key=lambda x: x.get('timestamp', ''), reverse=True)
         # 상위 50개 리턴
@@ -1084,21 +1148,47 @@ def get_weekly_reports():
         print(f"Weekly reports fetch error: {e}")
         return jsonify([])
 
+@app.route('/api/archive_reports', methods=['GET'])
+def get_archive_reports():
+    import glob
+    reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
+    html_files = glob.glob(os.path.join(reports_dir, '*주간*보고*.html'))
+    if not html_files:
+        return jsonify({"success": False, "reports": []})
+
+    # 파일명 기준 역순 정렬 (최신순)
+    html_files.sort(reverse=True)
+
+    reports_list = []
+    for f in html_files:
+        basename = os.path.basename(f)
+        # 확장자(.html) 제거한 이름을 title로 사용
+        title = basename.replace('.html', '')
+        reports_list.append({
+            "title": title,
+            "url": f"./reports/{basename}?v={int(os.path.getmtime(f))}"
+        })
+
+    return jsonify({
+        "success": True,
+        "reports": reports_list
+    })
+
 @app.route('/api/latest_weekly_report', methods=['GET'])
 def get_latest_weekly_report():
     import glob
     reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
     # 보고서 디렉토리 내의 HTML 파일들을 검색 (예: 2026년 7월 5주차 주간 보고.html)
-    html_files = glob.glob(os.path.join(reports_dir, '*.html'))
+    html_files = glob.glob(os.path.join(reports_dir, '*주간*보고*.html'))
     if not html_files:
         return jsonify({"success": False, "message": "보고서가 없습니다."})
-        
-    # 최근 수정된 순으로 정렬
-    html_files.sort(key=os.path.getmtime, reverse=True)
+
+    # 파일명(연/월/주차) 기준 역순 정렬 (mtime은 클라우드런 배포시 초기화되므로 파일명으로 정렬)
+    html_files.sort(reverse=True)
     latest_file = os.path.basename(html_files[0])
-    
+
     return jsonify({
-        "success": True, 
+        "success": True,
         "url": f"./reports/{latest_file}?v={int(os.path.getmtime(html_files[0]))}"
     })
 
@@ -1106,7 +1196,7 @@ def get_latest_weekly_report():
 def serve_upload(filepath):
     if not session.get('logged_in'):
         return "Unauthorized", 401
-    
+
     is_cloud_run = os.environ.get('K_SERVICE') is not None
     if is_cloud_run:
         # Extract week and filename from filepath (e.g. 2026_07_W31/file.jpg)
@@ -1115,7 +1205,7 @@ def serve_upload(filepath):
     else:
         upload_base = os.path.join(os.path.dirname(__file__), 'reports', 'weekly', 'uploads')
         fpath = os.path.join(upload_base, filepath)
-        
+
     if not os.path.exists(fpath) and gcs_bucket:
         try:
             from google.cloud import storage
@@ -1132,18 +1222,72 @@ def serve_upload(filepath):
         except Exception as e:
             import sys
             print(f"GCS download error in serve_upload: {e}", file=sys.stderr)
-            
+
     return send_from_directory(upload_base, filepath)
+
+@app.route('/api/new_weekly_session', methods=['POST'])
+def new_weekly_session():
+    """새로운 주간보고 세션을 시작합니다.
+    이전 주차는 manifest에 남겨두고, 현재 주차 데이터만 초기화합니다."""
+    if not session.get('logged_in') or not session.get('is_master'):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+
+    try:
+        now = datetime.datetime.now()
+        biz_date = get_business_date(now)
+        week_num = biz_date.isocalendar()[1]
+        current_week = f"{biz_date.year}_{biz_date.month:02d}_W{week_num}"
+
+        manifest = load_manifest()
+        new_manifest = []
+        files_to_delete = []
+
+        # manifest 정리: 현재 주차의 항목들 필터링
+        for item in manifest:
+            if item.get('week') == current_week:
+                files_to_delete.append(item.get('path'))
+            else:
+                new_manifest.append(item)
+
+        save_manifest(new_manifest)
+
+        # 현재 주차의 실제 파일 삭제
+        if gcs_bucket:
+            from google.cloud import storage
+            storage_client = storage.Client()
+            bucket = storage_client.bucket(gcs_bucket)
+            for path in files_to_delete:
+                if path:
+                    blob = bucket.blob(path)
+                    if blob.exists():
+                        blob.delete()
+        else:
+            upload_dir = '/tmp/uploads' if os.environ.get('K_SERVICE') is not None else UPLOAD_DIR
+            current_week_dir = os.path.join(upload_dir, current_week)
+            if os.path.exists(current_week_dir):
+                import shutil
+                shutil.rmtree(current_week_dir)
+
+        # 파이프라인 상태 초기화
+        global _publish_status
+        _publish_status = {"running": False, "log": "", "result": None, "timestamp": None}
+
+        return jsonify({
+            "success": True,
+            "message": f"과거 보고서는 보존되었으며, 이번 주({current_week}) 데이터가 백지화되었습니다."
+        })
+    except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
 
 @app.route('/api/upload/reset_all', methods=['POST'])
 def reset_all_uploads():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
-    
+
     try:
         # Clear manifest
         save_manifest([])
-        
+
         # Delete blobs from GCS if exists
         if gcs_bucket:
             from google.cloud import storage
@@ -1159,7 +1303,7 @@ def reset_all_uploads():
             for f in os.listdir(d):
                 if f != "manifest.json" and f != ".gitkeep":
                     os.remove(os.path.join(d, f))
-        
+
         return jsonify({"success": True, "message": "모든 업로드된 파일과 기록이 완전히 초기화되었습니다."})
     except Exception as e:
         return jsonify({"success": False, "message": str(e)}), 500
@@ -1167,23 +1311,23 @@ def reset_all_uploads():
 @app.route('/api/upload/ocr_fix_all', methods=['POST'])
 def run_ocr_fix_all():
     manifest = load_manifest()
-    
+
     if not manifest:
         return jsonify({"success": False, "message": "매니페스트가 비어있습니다."}), 404
-        
+
     is_cloud_run = os.environ.get('K_SERVICE') is not None
     changed = False
     results = []
-    
+
     from scripts.weekly_parser import extract_text_from_image
-    
+
     for target_entry in manifest:
         if not target_entry.get('ocr_text'):
             if is_cloud_run:
                 fpath = os.path.join('/tmp/uploads', target_entry.get('week', ''), target_entry.get('filename', ''))
             else:
                 fpath = os.path.join(os.path.dirname(__file__), target_entry.get('path', ''))
-            
+
             if not os.path.exists(fpath) and gcs_bucket:
                 try:
                     from google.cloud import storage
@@ -1199,10 +1343,10 @@ def run_ocr_fix_all():
                 except Exception as e:
                     print(f"GCS download error: {e}", file=sys.stderr)
                     continue
-                    
+
             if not os.path.exists(fpath):
                 continue
-                
+
             try:
                 import time
                 time.sleep(4)
@@ -1211,7 +1355,7 @@ def run_ocr_fix_all():
                     extracted_text = extract_text_from_pdf(fpath)
                 else:
                     extracted_text = extract_text_from_image(fpath)
-                
+
                 if extracted_text and not extracted_text.startswith("[Error]"):
                     target_entry['ocr_text'] = extracted_text
                     target_entry['status'] = 'pending'
@@ -1221,10 +1365,10 @@ def run_ocr_fix_all():
                     results.append({"filename": target_entry['filename'], "status": "error", "message": extracted_text})
             except Exception as e:
                 results.append({"filename": target_entry['filename'], "status": "error", "message": str(e)})
-                
+
     if changed:
         save_manifest(manifest)
-        
+
     return jsonify({"success": True, "results": results})
 
 @app.route('/api/upload/ocr', methods=['POST'])
@@ -1236,17 +1380,17 @@ def run_ocr_on_upload():
     data = request.get_json()
     file_id = data.get('id', '')
     manifest = load_manifest()
-    
+
     target_entry = next((e for e in manifest if e.get('id') == file_id), None)
     if not target_entry:
         return jsonify({"success": False, "message": "파일을 찾을 수 없습니다."}), 404
-        
+
     is_cloud_run = os.environ.get('K_SERVICE') is not None
     if is_cloud_run:
         fpath = os.path.join('/tmp/uploads', target_entry.get('week', ''), target_entry.get('filename', ''))
     else:
         fpath = os.path.join(os.path.dirname(__file__), target_entry.get('path', ''))
-    
+
     if not os.path.exists(fpath) and gcs_bucket:
         try:
             from google.cloud import storage
@@ -1263,7 +1407,7 @@ def run_ocr_on_upload():
         except Exception as e:
             import sys
             print(f"GCS download error in run_ocr_on_upload: {e}", file=sys.stderr)
-            
+
     if not os.path.exists(fpath):
         return jsonify({"success": False, "message": "실제 파일이 서버에 없습니다."}), 404
 
@@ -1278,12 +1422,12 @@ def run_ocr_on_upload():
             check=True
         )
         extracted_text = result.stdout.strip()
-        
+
         target_entry['ocr_text'] = extracted_text
         if target_entry.get('status') == '승인 대기중':
             target_entry['status'] = 'pending'
         save_manifest(manifest)
-        
+
         return jsonify({"success": True, "text": extracted_text})
     except subprocess.CalledProcessError as e:
         return jsonify({"success": False, "message": f"OCR 실패: {e.stderr}"}), 500
@@ -1294,16 +1438,16 @@ def run_ocr_on_upload():
 def update_ocr_text():
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "권한이 없습니다."}), 401
-        
+
     data = request.get_json()
     file_id = data.get('id', '')
     new_text = data.get('text', '')
-    
+
     manifest = load_manifest()
     target_entry = next((e for e in manifest if e.get('id') == file_id), None)
     if not target_entry:
         return jsonify({"success": False, "message": "파일을 찾을 수 없습니다."}), 404
-        
+
     target_entry['ocr_text'] = new_text
     save_manifest(manifest)
     return jsonify({"success": True})
@@ -1312,7 +1456,7 @@ def update_ocr_text():
 def parse_approved_items():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "권한이 없습니다."}), 401
-        
+
     import subprocess
     script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
     try:
@@ -1326,17 +1470,17 @@ def parse_approved_items():
 def change_upload_status():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
-        
+
     data = request.get_json()
     file_id = data.get('id', '')
     new_status = data.get('status', 'pending') # 'pending', 'approved', 'rejected'
     reject_reason = data.get('reject_reason', None)
-    
+
     manifest = load_manifest()
     target_entry = next((e for e in manifest if e.get('id') == file_id), None)
     if not target_entry:
         return jsonify({"success": False, "message": "파일을 찾을 수 없습니다."}), 404
-        
+
     target_entry['status'] = new_status
     if new_status == 'approved':
         target_entry['approved_by'] = session.get('user_name', '대표이사')
@@ -1346,7 +1490,7 @@ def change_upload_status():
         target_entry['reject_reason'] = reject_reason
         target_entry['approved_by'] = None
         target_entry['approved_at'] = None
-        
+
     save_manifest(manifest)
 
     # 승인 시 즉시 주간 보고서 + workspace.json에 반영 (비동기)
@@ -1369,7 +1513,7 @@ def change_upload_status():
 def revert_all_approved():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
-        
+
     manifest = load_manifest()
     success_count = 0
     for target_entry in manifest:
@@ -1378,10 +1522,10 @@ def revert_all_approved():
             target_entry['approved_by'] = None
             target_entry['approved_at'] = None
             success_count += 1
-            
+
     if success_count == 0:
         return jsonify({"success": False, "message": "승인대기로 전환할 완료건이 없습니다."})
-        
+
     save_manifest(manifest)
     return jsonify({"success": True, "message": f"기존 승인건 {success_count}건을 모두 '승인대기' 상태로 전환했습니다."})
 
@@ -1389,13 +1533,13 @@ def revert_all_approved():
 def approve_all_pending():
     if not session.get('logged_in') or not session.get('is_master'):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
-        
+
     manifest = load_manifest()
-    
+
     success_count = 0
     failed_count = 0
     approved_ids = []
-    
+
     # 1. Update status to approved for all pending with ocr_text
     for target_entry in manifest:
         if target_entry.get('status') == 'pending' and target_entry.get('ocr_text'):
@@ -1405,10 +1549,10 @@ def approve_all_pending():
             target_entry['reject_reason'] = None
             success_count += 1
             approved_ids.append(target_entry.get('id'))
-    
+
     if success_count > 0:
         save_manifest(manifest)
-    
+
     # 2. Run parser synchronously so the frontend waits for it
     import subprocess as _sp
     script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
@@ -1416,24 +1560,24 @@ def approve_all_pending():
         proc = _sp.run(['python3', script], cwd=os.path.dirname(__file__),
                 capture_output=True, text=True, check=True)
         print(f"✅ [AUTO-PARSE] 자동 파싱 완료: {proc.stdout}")
-        
+
         parse_msg = "일괄 승인 및 AI 파싱이 완료되었습니다."
         if "❌ 파싱 실패:" in proc.stdout or "[Gemini API Error]" in proc.stdout:
             import re
             err_match = re.search(r"❌ 파싱 실패: (.+)|\[Gemini API Error\] (.+)", proc.stdout)
             err_detail = err_match.group(1) if err_match and err_match.group(1) else (err_match.group(2) if err_match else "원인 불명")
             parse_msg = f"승인 완료. (일부 AI 변환 실패: {err_detail})"
-            
+
     except Exception as e:
         err_out = getattr(e, 'stderr', str(e))
         if getattr(e, 'stdout', None):
             err_out += "\\nSTDOUT: " + e.stdout
         print(f"⚠️ [AUTO-PARSE] 일괄 자동 파싱 실패: {err_out}")
         parse_msg = f"승인은 완료되었으나 AI 파서 실행 중 에러 발생: {err_out}"
-            
+
     return jsonify({
-        "success": True, 
-        "success_count": success_count, 
+        "success": True,
+        "success_count": success_count,
         "failed_count": failed_count,
         "message": parse_msg
     })
@@ -1532,25 +1676,85 @@ def get_approved_content():
         "total_count": len(approved)
     })
 
+@app.route('/api/project_history', methods=['GET'])
+def get_project_history():
+    """특정 프로젝트의 최근 4주간 변경 이력을 반환합니다."""
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "권한이 없습니다."}), 401
+
+    project_name = request.args.get('name')
+    if not project_name:
+        return jsonify({"success": False, "message": "프로젝트명이 제공되지 않았습니다."}), 400
+
+    manifest = load_manifest()
+
+    # week 기준으로 역순 정렬을 위해 주차 목록 수집 (예: 2026_07_W31)
+    weeks_found = set()
+    for item in manifest:
+        if item.get('status') == 'approved' and item.get('week'):
+            weeks_found.add(item.get('week'))
+
+    sorted_weeks = sorted(list(weeks_found), reverse=True)
+    # 최근 4주만 추출
+    target_weeks = sorted_weeks[:4]
+
+    history_records = []
+
+    for week in target_weeks:
+        week_records = []
+        for item in manifest:
+            if item.get('status') != 'approved' or item.get('week') != week:
+                continue
+
+            parsed_data = item.get('parsed_data')
+            if not isinstance(parsed_data, dict) or not parsed_data.get('rows'):
+                continue
+
+            for row in parsed_data['rows']:
+                norm_name = row.get('normalized_project_name', '')
+                orig_name = row.get('project_name', '')
+
+                # 정규화된 이름이 매칭되거나, 원본 이름에 포함되어 있는 경우
+                if (norm_name and norm_name == project_name) or (project_name in orig_name):
+                    week_records.append({
+                        "department": item.get('department', '기타'),
+                        "filename": item.get('original_name', item.get('filename', '')),
+                        "row_data": row
+                    })
+
+        if week_records:
+            history_records.append({
+                "week": week,
+                "records": week_records
+            })
+
+    return jsonify({
+        "success": True,
+        "project_name": project_name,
+        "history": history_records
+    })
+
+
+
 
 @app.route('/api/debug/manifest_status', methods=['GET'])
 def debug_manifest_status():
     """디버그용: manifest.json의 실제 데이터 상태를 확인."""
     manifest = load_manifest()
-    
+
     status_items = []
     approved_count = 0
     has_parsed = 0
     has_html_table = 0
     has_ocr_text = 0
-    
+
     for item in manifest:
         is_approved = item.get('status') == 'approved'
         pd = item.get('parsed_data')
         pd_is_dict = isinstance(pd, dict)
         has_ht = pd_is_dict and bool(pd.get('html_table'))
         has_ocr = bool(item.get('ocr_text', '').strip()) if item.get('ocr_text') else False
-        
+
         if is_approved:
             approved_count += 1
             if pd:
@@ -1559,7 +1763,7 @@ def debug_manifest_status():
                 has_html_table += 1
             if has_ocr:
                 has_ocr_text += 1
-            
+
             status_items.append({
                 'id': item.get('id', '')[:8],
                 'filename': item.get('original_name', item.get('filename', '')),
@@ -1572,7 +1776,7 @@ def debug_manifest_status():
                 'parsed_data_keys': list(pd.keys()) if pd_is_dict else None,
                 'html_table_preview': str(pd.get('html_table', ''))[:100] if has_ht else None,
             })
-    
+
     return jsonify({
         "total_manifest_items": len(manifest),
         "approved_count": approved_count,
@@ -1646,7 +1850,7 @@ def _run_pipeline():
 
         # Step 2: 승인된 OCR 텍스트를 보고서에 주입
         _publish_status["log"] += "\n[2/3] 💉 승인 텍스트 주입 중...\n"
-        inject_script = os.path.join(scripts_dir, 'inject_approved_text.py')
+        inject_script = os.path.join(scripts_dir, 'render_journals.py')
         if os.path.exists(inject_script):
             proc2 = subprocess.run(
                 ['python3', inject_script],
@@ -1655,7 +1859,7 @@ def _run_pipeline():
             )
             _publish_status["log"] += proc2.stdout + (proc2.stderr or "")
         else:
-            _publish_status["log"] += "  ⚠️ inject_approved_text.py 없음 — 건너뜀\n"
+            _publish_status["log"] += "  ⚠️ render_journals.py 없음 — 건너뜀\n"
 
         # Step 3: 기존 동기화 스크립트 (크롤링 + 포털 갱신)
         _publish_status["log"] += "\n[3/3] 🔄 동기화 스크립트 실행 중...\n"
@@ -1775,10 +1979,10 @@ def trigger_daily_sync():
     # 보안 토큰 확인
     token = request.headers.get('Authorization')
     expected_token = f"Bearer {os.environ.get('SYNC_TOKEN', 'jinyang-default-sync-token')}"
-    
+
     if token != expected_token:
         return jsonify({"success": False, "message": "Unauthorized"}), 401
-        
+
     print("🚀 [Webhook] Running run_daily_sync.sh...")
     script_path = os.path.join(os.path.dirname(__file__), 'scripts', 'run_daily_sync.sh')
     if os.path.exists(script_path):
@@ -1799,20 +2003,23 @@ def trigger_daily_sync():
 def api_dept_update():
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
-        
+
     data = request.get_json()
     if not data or 'content' not in data:
         return jsonify({"success": False, "message": "내용을 입력해주세요."}), 400
-        
+
     import user_db
     user_name = session.get('user_name', '알수없음')
     department = session.get('department', '미지정본부')
-    
+
     success = user_db.insert_department_update(user_name, department, data['content'])
     if success:
         return jsonify({"success": True})
     else:
         return jsonify({"success": False, "message": "업데이트 저장에 실패했습니다."}), 500
+
+
+
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8080))

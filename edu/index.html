@@ -126,7 +126,12 @@
     .main-content-wrapper.collapsed { padding-left: 0; }
     
     .main-content {
-        padding: 40px; max-width: 1000px; margin: 0 auto; position: relative;
+        padding: 40px; max-width: 1200px; margin: 0 auto; position: relative;
+        display: flex; gap: 40px; align-items: flex-start;
+    }
+    
+    .content-column {
+        flex: 1; min-width: 0;
     }
     
     .viewer-card {
@@ -186,10 +191,11 @@
     
     /* ARTICLE IN-PAGE TOC */
     .article-toc {
-        position: absolute; top: 80px; right: -260px; width: 240px;
-        background: var(--canvas-parchment); border-radius: 12px; padding: 20px;
-        font-size: 13px; border: 1px solid var(--hairline);
+        position: sticky; top: 120px; width: 260px;
+        background: var(--canvas-parchment); border-radius: 16px; padding: 24px;
+        font-size: 14px; border: 1px solid var(--hairline);
         max-height: calc(100vh - 140px); overflow-y: auto;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
     }
     .article-toc strong { display: block; margin-bottom: 12px; color: var(--ink); font-size: 14px; }
     .article-toc a { color: var(--ink-muted); text-decoration: none; display: block; margin-bottom: 8px; line-height: 1.4; }
@@ -985,6 +991,15 @@
             if (wrapper) wrapper.classList.add('unlocked');
         }
         document.addEventListener('DOMContentLoaded', initLeadMagnet);
+
+        // Scroll Progress
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            const pb = document.getElementById('progressBar');
+            if(pb) pb.style.width = scrolled + '%';
+        });
 
         // Menu Logic
         function toggleMenu() {

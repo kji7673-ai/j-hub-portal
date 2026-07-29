@@ -1,4 +1,4 @@
-#!/usr/import/env python3
+#!/usr/bin/env python3
 """
 parse_to_template.py
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -48,6 +48,7 @@ def parse_text_with_gemini(text: str, filename: str) -> dict:
       "no": "순번 (없으면 번호 매기기)",
       "category": "구분 (신규/진행/완료 등)",
       "project_name": "프로젝트명",
+      "normalized_project_name": "특수기호, 공백, 구역/지구 단어 등을 제거한 핵심 고유명사 (예: 태평24, 신길역세권, 당산1 등. 프로젝트 이력 추적용 DB 키로 사용됨)",
       "stakeholders": "발주처/시공사 등",
       "main_tasks": "주요 업무 내용",
       "considerations": "고려사항 또는 리스크",
@@ -62,6 +63,8 @@ def parse_text_with_gemini(text: str, filename: str) -> dict:
   "type": "meeting",
   "rows": [
     {{
+      "project_name": "프로젝트명",
+      "normalized_project_name": "특수기호, 공백, 구역/지구 단어 등을 제거한 핵심 고유명사",
       "date_place": "일시 및 장소",
       "attendees": "참석자",
       "agenda": "주요 안건",
@@ -86,6 +89,11 @@ def parse_text_with_gemini(text: str, filename: str) -> dict:
         response = requests.post(url, headers=headers, json=payload, timeout=30)
         response.raise_for_status()
         result = response.json()
+        
+        if not result.get('candidates') or not result['candidates'][0].get('content') or not result['candidates'][0]['content'].get('parts'):
+            print(f"[Gemini API Error] Unexpected response format: {result}")
+            return {"error": "Unexpected API response format"}
+            
         content = result['candidates'][0]['content']['parts'][0]['text'].strip()
         
         # 안전한 JSON 파싱을 위해 마크다운 블록 제거
