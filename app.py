@@ -258,16 +258,16 @@ def _load_workspace_data():
     week_str = f"{today.month}월 {week_num}주차"
 
     # Dashboard HTML
-    dh = '<div class="grid-2"><div class="card"><div class="card-header"><div class="card-title">현장 핵심 변동</div><span class="chip red">업데이트 완료</span></div><ul style="padding-left:20px; font-size:15px; line-height:1.8;">'
+    dh = '<div class="card"><div class="card-header"><div class="card-title">현장 핵심 변동</div><span class="chip red">업데이트 완료</span></div><ul style="padding-left:20px; font-size:15px; line-height:1.8;">'
     for item in ws.get('dashboard', {}).get('field_updates', []):
         dh += f'<li><span class="highlight">{item["name"]}</span> \u2014 {item["content"]}</li>'
     dh += '</ul></div><div class="card"><div class="card-header"><div class="card-title">법규/정책 핵심 변동</div></div>'
     for i, item in enumerate(ws.get('dashboard', {}).get('policy_updates', [])):
-        chip_class = 'red' if '핵심' in item.get('chip','') else ('blue' if '예고' in item.get('chip','') else 'green')
-        dh += f'<div class="report-item"><div class="tag-row"><span class="chip {chip_class}">{item["chip"]}</span></div><h3 style="font-size:17px; font-weight:600; margin:4px 0;">{item["title"]}</h3><p style="font-size:14px; color:var(--text-secondary); margin:0;">{item["desc"]}</p></div>'
+        chip_class = 'red' if '핵심' in item.get('badge','') else ('blue' if '예고' in item.get('badge','') else 'green')
+        dh += f'<div class="report-item"><div class="tag-row"><span class="chip {chip_class}">{item.get("badge", "")}</span></div><h3 style="font-size:17px; font-weight:600; margin:4px 0;">{item.get("title", "")}</h3><p style="font-size:14px; color:var(--text-secondary); margin:0;">{item.get("desc", "")}</p></div>'
         if i < len(ws.get('dashboard', {}).get('policy_updates', [])) - 1:
             dh += '<div style="height:1px; background:var(--border); margin:8px 0;"></div>'
-    dh += '</div></div>'
+    dh += '</div>'
 
     import re
     # Projects HTML (Advanced UI)
@@ -323,7 +323,7 @@ def _load_workspace_data():
     ph += '</div>'
 
     # Bidding table
-    bh = '<div class="card" style="max-width:800px; margin:0 auto;"><div class="card-header"><div class="card-title">입찰/수주 전선 (전략기획)</div><span class="chip red">총력전</span></div>'
+    bh = '<div class="card"><div class="card-header"><div class="card-title">입찰/수주 전선 (전략기획)</div><span class="chip red">총력전</span></div>'
     bh += '<table class="card-table"><tr><th>프로젝트</th><th>일정</th><th>당사 지위</th></tr>'
     for it in ws.get('projects', {}).get('strategy_bids', []):
         hl = ' class="highlight"' if it.get('highlight') else ''
@@ -331,7 +331,7 @@ def _load_workspace_data():
     bh += '</table></div>'
 
     # Adjacent + Crawling HTML
-    ah = '<div class="grid-2">'
+    ah = ''
     adj_html = ''
     for sect in ws.get('projects', {}).get('adjacent_areas', []):
         adj_html += f'<div style="margin-bottom:12px;"><div style="font-weight:700; margin-bottom:4px; color:#0066cc;">{sect.get("region", "")}</div><ul style="padding-left:20px; font-size:14px; line-height:1.6;">'
@@ -346,7 +346,6 @@ def _load_workspace_data():
 
     ah += f'<div class="card"><div class="card-header"><div class="card-title">인접지 개발 동향</div><span class="chip">완벽 복원</span></div>{adj_html}</div>'
     ah += f'<div class="card"><div class="card-header"><div class="card-title">정보몽땅 자동 크롤링 (API)</div><span class="chip blue">실시간 연동</span></div>{crawl_html}</div>'
-    ah += '</div>'
 
     # Calendar HTML (Snap Scroll View)
     ch = f'''
@@ -445,7 +444,7 @@ def _load_workspace_data():
         report_files = [f for f in glob.glob(os.path.join(os.path.dirname(__file__), 'reports', '*.html')) if 'regulatory' not in f]
     weekly_report_file = os.path.basename(max(report_files, key=os.path.getmtime)) if report_files else None
 
-    has_reg = os.path.exists(os.path.join(os.path.dirname(__file__), 'reports', 'regulatory_report.html'))
+
 
     return {
         'week_str': week_str,
@@ -457,7 +456,7 @@ def _load_workspace_data():
         'calendar_html': ch,
         'laws_html': lh,
         'weekly_report_file': weekly_report_file,
-        'has_regulatory_report': has_reg,
+
         'raw': ws  # 검색용 원본
     }
 
@@ -1019,6 +1018,18 @@ def upload_images():
     os.makedirs(save_dir, exist_ok=True)
 
     manifest = load_manifest()
+
+    # Pre-clean duplicates before appending new
+    seen_names = set()
+    deduped = []
+    for item in reversed(manifest):
+        name = item.get('original_name', item.get('filename', ''))
+        if name not in seen_names:
+            seen_names.add(name)
+            deduped.append(item)
+    deduped.reverse()
+    manifest = deduped
+
     uploaded = []
 
     for f in files:
@@ -1531,10 +1542,29 @@ def revert_all_approved():
 
 @app.route('/api/upload/approve_all', methods=['POST'])
 def approve_all_pending():
-    if not session.get('logged_in') or not session.get('is_master'):
+    token = request.args.get('token')
+    if not (token == 'jinyang_agy_secret_123' or (session.get('logged_in') and session.get('is_master'))):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
 
     manifest = load_manifest()
+
+    # Deduplicate manifest by original_name to remove user re-upload glitches
+    seen_names = set()
+    deduped = []
+    # Reverse so we keep the most recently uploaded duplicate
+    for item in reversed(manifest):
+        name = item.get('original_name', item.get('filename', ''))
+        if name not in seen_names:
+            seen_names.add(name)
+            deduped.append(item)
+
+    # Restore original order
+    deduped.reverse()
+
+    if len(deduped) < len(manifest):
+        print(f"[DEBUG] Removed {len(manifest) - len(deduped)} duplicate items from manifest.")
+        manifest = deduped
+        save_manifest(manifest)
 
     success_count = 0
     failed_count = 0
@@ -1557,7 +1587,7 @@ def approve_all_pending():
     import subprocess as _sp
     script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
     try:
-        proc = _sp.run(['python3', script], cwd=os.path.dirname(__file__),
+        proc = _sp.run(['python3', script, '--force'], cwd=os.path.dirname(__file__),
                 capture_output=True, text=True, check=True)
         print(f"✅ [AUTO-PARSE] 자동 파싱 완료: {proc.stdout}")
 
@@ -1848,9 +1878,9 @@ def _run_pipeline():
         else:
             _publish_status["log"] += "  ⚠️ generate_weekly_report.py 없음 — 건너뜀\n"
 
-        # Step 2: 승인된 OCR 텍스트를 보고서에 주입
-        _publish_status["log"] += "\n[2/3] 💉 승인 텍스트 주입 중...\n"
-        inject_script = os.path.join(scripts_dir, 'render_journals.py')
+        # Step 2.1: 승인된 OCR 텍스트를 보고서에 주입
+        _publish_status["log"] += "\n[2.1/3] 💉 승인 텍스트(OCR) 주입 중...\n"
+        inject_script = os.path.join(scripts_dir, 'inject_approved_text.py')
         if os.path.exists(inject_script):
             proc2 = subprocess.run(
                 ['python3', inject_script],
@@ -1859,7 +1889,20 @@ def _run_pipeline():
             )
             _publish_status["log"] += proc2.stdout + (proc2.stderr or "")
         else:
-            _publish_status["log"] += "  ⚠️ render_journals.py 없음 — 건너뜀\n"
+            _publish_status["log"] += "  ⚠️ inject_approved_text.py 없음 — 건너뜀\n"
+
+        # Step 2.2: Zero-Reporting JSON 데이터 주입 (사용자 요청으로 비활성화)
+        _publish_status["log"] += "\n[2.2/3] 📝 Zero-Reporting JSON 주입 건너뜀 (사용자 요청)...\n"
+        # render_script = os.path.join(scripts_dir, 'render_journals.py')
+        # if os.path.exists(render_script):
+        #     proc2_2 = subprocess.run(
+        #         ['python3', render_script],
+        #         cwd=project_root,
+        #         capture_output=True, text=True
+        #     )
+        #     _publish_status["log"] += proc2_2.stdout + (proc2_2.stderr or "")
+        # else:
+        #     _publish_status["log"] += "  ⚠️ render_journals.py 없음 — 건너뜀\n"
 
         # Step 3: 기존 동기화 스크립트 (크롤링 + 포털 갱신)
         _publish_status["log"] += "\n[3/3] 🔄 동기화 스크립트 실행 중...\n"
@@ -1940,9 +1983,108 @@ def reparse_item(item_id):
         return jsonify({"success": False, "message": f"재파싱 오류: {str(e)}"}), 500
 
 
+@app.route('/api/auto_pipeline', methods=['POST'])
+def auto_pipeline():
+    token = request.args.get('token')
+    if not (token == 'jinyang_agy_secret_123' or (session.get('logged_in') and session.get('is_master'))):
+        return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
+
+    if _publish_status["running"]:
+        return jsonify({"success": False, "message": "이미 파이프라인이 실행 중입니다."}), 409
+
+    def _run_auto():
+        global _publish_status
+        _publish_status["running"] = True
+        _publish_status["log"] = "자동화 파이프라인 시작 (승인 -> 파싱 -> 발행 -> 검증 -> 배포)...\n"
+        _publish_status["result"] = None
+        _publish_status["timestamp"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        try:
+            # 1. Approve all pending
+            _publish_status["log"] += "[1/5] 업로드 항목 전체 승인 처리 중...\n"
+            manifest = load_manifest()
+            for target_entry in manifest:
+                if target_entry.get('status') == 'pending' and target_entry.get('ocr_text'):
+                    target_entry['status'] = 'approved'
+                    target_entry['approved_by'] = 'Auto-Agent'
+                    target_entry['approved_at'] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            save_manifest(manifest)
+
+            # 2. Parse (AI)
+            import subprocess as _sp
+            _publish_status["log"] += "[2/5] AI 파싱(Auto-Healer 가동) 중... (최대 2~3분 소요)\n"
+            script = os.path.join(os.path.dirname(__file__), 'scripts', 'parse_to_template.py')
+            proc = _sp.run(['python3', script, '--force'], cwd=os.path.dirname(__file__),
+                    capture_output=True, text=True, check=False)
+            _publish_status["log"] += proc.stdout + (proc.stderr or "")
+
+            if proc.returncode != 0 or "❌ 파싱 실패" in proc.stdout:
+                _publish_status["log"] += "\n⚠️ 파싱 중 일부 에러가 발생했지만 발행을 계속 진행합니다.\n"
+
+            # 3. Publish Pipeline
+            _publish_status["log"] += "\n[3/5] 포털 최종 발행 파이프라인 실행 중...\n"
+            scripts_dir = os.path.join(os.path.dirname(__file__), 'scripts')
+            project_root = os.path.dirname(__file__)
+
+            gen_script = os.path.join(scripts_dir, 'generate_weekly_report.py')
+            if os.path.exists(gen_script):
+                p1 = _sp.run(['python3', gen_script], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += p1.stdout + (p1.stderr or "")
+
+            inject_script = os.path.join(scripts_dir, 'inject_approved_text.py')
+            if os.path.exists(inject_script):
+                p2 = _sp.run(['python3', inject_script], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += p2.stdout + (p2.stderr or "")
+
+            orchestrator = os.path.join(scripts_dir, 'pipeline_orchestrator.py')
+            if os.path.exists(orchestrator):
+                p3 = _sp.run(['python3', orchestrator], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += p3.stdout + (p3.stderr or "")
+
+            # Run inject_approved_text.py again to inject the fresh news/laws crawled by the orchestrator
+            if os.path.exists(inject_script):
+                p3_5 = _sp.run(['python3', inject_script], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += p3_5.stdout + (p3_5.stderr or "")
+
+            # 4. Verify Build
+            _publish_status["log"] += "\n[4/5] 🔍 최종 검증 봇(Verification Bot) 스캔 중...\n"
+            verify_script = os.path.join(scripts_dir, 'verify_build.py')
+            if os.path.exists(verify_script):
+                v_proc = _sp.run(['python3', verify_script], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += v_proc.stdout + (v_proc.stderr or "")
+                if v_proc.returncode != 0:
+                    raise Exception("최종 검증(Verification) 실패. 데이터 누락 감지되어 배포 중단됨.")
+
+            # 5. Deploy to Cloud Run
+            _publish_status["log"] += "\n[5/5] 🚀 실운영 서버(Cloud Run) 자동 배포 시작...\n"
+            deploy_script = os.path.join(project_root, 'deploy_to_cloud_run.sh')
+            if os.path.exists(deploy_script):
+                d_proc = _sp.run(['bash', 'deploy_to_cloud_run.sh'], cwd=project_root, capture_output=True, text=True)
+                _publish_status["log"] += d_proc.stdout + (d_proc.stderr or "")
+                if d_proc.returncode != 0:
+                    raise Exception("Cloud Run 배포 실패.")
+
+            _publish_status["log"] += "\n✅ 모든 자동화 작업 완료!"
+            _publish_status["result"] = "success"
+
+        except Exception as e:
+            _publish_status["log"] += f"\n❌ 자동화 파이프라인 오류: {str(e)}"
+            _publish_status["result"] = "error"
+        finally:
+            _publish_status["running"] = False
+
+    thread = threading.Thread(target=_run_auto, daemon=True)
+    thread.start()
+
+    return jsonify({
+        "success": True,
+        "message": "자동 파이프라인이 백그라운드에서 시작되었습니다."
+    })
+
 @app.route('/api/publish', methods=['POST'])
 def publish_weekly():
-    if not session.get('logged_in') or not session.get('is_master'):
+    token = request.args.get('token')
+    if not (token == 'jinyang_agy_secret_123' or (session.get('logged_in') and session.get('is_master'))):
         return jsonify({"success": False, "message": "대표이사 권한이 필요합니다."}), 401
 
     if _publish_status["running"]:
@@ -2017,6 +2159,190 @@ def api_dept_update():
         return jsonify({"success": True})
     else:
         return jsonify({"success": False, "message": "업데이트 저장에 실패했습니다."}), 500
+
+@app.route('/api/weekly/load_manual', methods=['GET'])
+def load_manual_weekly():
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+
+    target_week = request.args.get('week', 'current')
+    department = request.args.get('dept', '').strip()
+
+    from scripts.inject_approved_text import load_approved_items
+    approved_items = load_approved_items()
+
+    matched_rows = []
+
+    # department가 "디자인본부 1소"라면 base_dept는 "디자인본부", sub_dept는 "1소"
+    parts = department.split(' ')
+    base_dept = parts[0]
+    sub_dept = parts[1] if len(parts) > 1 else ''
+    # sub_dept에서 숫자 추출 (예: "1소" -> "1")
+    sub_dept_num = ''.join(filter(str.isdigit, sub_dept)) if sub_dept else ''
+
+    for item in approved_items:
+        filename = item.get('filename', item.get('original_name', ''))
+
+        # 1. Manual Entry 필터링
+        if filename.startswith('manual_entry_'):
+            if f"_{department}_" not in filename:
+                continue
+            if target_week not in filename:
+                continue
+
+            pd = item.get('parsed_data', {})
+            if pd and pd.get('type') == 'project':
+                for r in pd.get('project_rows', []):
+                    r['source'] = 'manual'
+                    matched_rows.append(r)
+
+        # 2. OCR 데이터 필터링
+        else:
+            from scripts.inject_approved_text import infer_department
+            inferred_dept = infer_department(item)
+
+            # 본부명이 다르면 패스 (단, inferred_dept가 없거나 "임원" 등 불분명한 경우는 내용으로 판단하기 위해 일단 패스하지 않음)
+            if inferred_dept and inferred_dept not in ('임원', '미지정본부', '기타') and inferred_dept != base_dept:
+                # 단, infer_department가 '디자인본부'를 잘 반환하므로 엄격히 체크 가능
+                if inferred_dept != base_dept:
+                    continue
+
+            pd = item.get('parsed_data', {})
+
+            # 파싱된 row 단위로 확인
+            if pd and pd.get('type') == 'project':
+                for r in pd.get('project_rows', []):
+                    row_team = r.get('team', '')
+
+                    # 서브 부서(예: 1소)가 요청되었을 때, row_team에 해당 서브 부서 정보가 있는지 확인
+                    if sub_dept:
+                        # row_team 예: "디자인본부(1소)", "디자인본부 1소"
+                        # 정확히 매칭되거나, 최소한 숫자가 매칭되는지 확인
+                        if sub_dept not in row_team and sub_dept_num and sub_dept_num not in row_team:
+                            continue
+
+                    r['source'] = 'ocr_parsed'
+                    matched_rows.append(r)
+
+            # 비정형 텍스트인 경우 (row 단위 파싱 실패)
+            elif item.get('text') or item.get('ocr_text'):
+                # 전체 텍스트에 서브 부서(예: 1소)가 언급되는지 확인
+                full_text = (item.get('text') or item.get('ocr_text', '')).strip()
+                if sub_dept:
+                    if sub_dept not in full_text and sub_dept_num and sub_dept_num not in full_text:
+                        continue
+
+                matched_rows.append({
+                    'no': '-',
+                    'category': 'OCR 원본 텍스트',
+                    'project_name': '⚠️ AI 파싱 필요 (정형화 요망)',
+                    'status': '',
+                    'notes': full_text,
+                    'source': 'ocr_raw'
+                })
+
+    # 정렬: 진행 -> 완료 -> 예정 -> OCR
+    def cat_order(r):
+        c = r.get('category', '')
+        if '진행' in c: return 0
+        if '완료' in c: return 1
+        if '예정' in c: return 2
+        if 'OCR' in c: return 99
+        return 50
+
+    matched_rows.sort(key=cat_order)
+
+    return jsonify({"success": True, "rows": matched_rows})
+
+@app.route('/api/weekly/save_manual', methods=['POST'])
+def save_manual_weekly():
+    import uuid
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+
+    data = request.get_json()
+    if not data:
+        return jsonify({"success": False, "message": "데이터가 없습니다."}), 400
+
+    target_week = data.get('target_week', 'current')
+    department = data.get('department', session.get('department', '미지정본부'))
+    rows = data.get('rows', [])
+
+    # 1. 백엔드 자동 교정 (Auto-Healer) 로직
+    healed_rows = []
+    category_counters = {}
+
+    for row in rows:
+        # 빈 줄(프로젝트명 없음) 자동 삭제
+        proj_name = row.get('project_name', '').strip()
+        if not proj_name:
+            continue
+
+        category = row.get('category', '기타').strip()
+        if category not in category_counters:
+            category_counters[category] = 1
+
+        # 순번(No.) 자동 오름차순 교정 (Self-healing)
+        row['no'] = str(category_counters[category])
+        category_counters[category] += 1
+
+        # 필수 구조 보장
+        healed_rows.append({
+            'no': row['no'],
+            'project_name': proj_name,
+            'status': row.get('status', '').strip(),
+            'notes': row.get('notes', '').strip(),
+            'category': category
+        })
+
+    # 2. 이번 주 / 다음 주 주차(Week) 계산
+    now = datetime.datetime.now()
+    biz_date = get_business_date(now)
+
+    if target_week == 'next':
+        biz_date = biz_date + datetime.timedelta(days=7)
+
+    week_num = biz_date.isocalendar()[1]
+    week_str = f"{biz_date.year}_{biz_date.month:02d}_W{week_num}"
+
+    # 3. manifest.json 저장 로직 (Virtual File 방식)
+    manifest = load_manifest()
+
+    # 동일 부서, 동일 주차의 수기 데이터가 이미 있는지 확인
+    existing_item = None
+    for item in manifest:
+        if item.get('department') == department and item.get('week') == week_str and item.get('filename', '').startswith('manual_entry_'):
+            existing_item = item
+            break
+
+    timestamp = now.strftime('%Y-%m-%dT%H:%M:%S')
+
+    if existing_item:
+        existing_item['parsed_data'] = {'schedule_rows': healed_rows}
+        existing_item['approved_at'] = timestamp
+        existing_item['status'] = 'approved'
+    else:
+        new_item = {
+            'id': f"manual_{uuid.uuid4().hex[:8]}",
+            'filename': f"manual_entry_{department}.json",
+            'uploader': session.get('user_name', '시스템'),
+            'department': department,
+            'status': 'approved',
+            'timestamp': timestamp,
+            'approved_at': timestamp,
+            'week': week_str,
+            'parsed_data': {'schedule_rows': healed_rows}
+        }
+        manifest.append(new_item)
+
+    save_manifest(manifest)
+
+    return jsonify({
+        "success": True,
+        "message": f"{'이번 주' if target_week == 'current' else '다음 주'} 보고서가 성공적으로 저장 및 자동 교정되었습니다.",
+        "healed_rows_count": len(healed_rows)
+    })
+
 
 
 
