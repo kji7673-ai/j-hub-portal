@@ -9,7 +9,7 @@ with open('/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/a
 match = re.search(r'const articlesData = (\[.*?\]);', content, re.DOTALL)
 if match:
     data_str = match.group(1)
-    
+
     # Simple eval replacing logic to parse the js object since it's just JSON-like
     # It might have unquoted keys or trailing commas. Fortunately, the previous script generated clean JSON.
     try:
@@ -17,7 +17,7 @@ if match:
     except json.JSONDecodeError:
         print("Could not parse JSON. Attempting manual replacement.")
         articles = []
-        
+
     if articles:
         # Generate some mock "main content" sentences
         mock_contents = {
@@ -38,36 +38,36 @@ if match:
                 "친환경 자재 사용 비율에 따른 취득세 감면 혜택이 연장될 가능성이 높으나, 증빙 서류의 요건이 한층 강화되어 시공사와의 긴밀한 데이터 공유가 필수적입니다."
             ]
         }
-        
+
         default_contents = [
             "사업성 분석 시, 최근 급격히 상승한 건설 공사비 지수를 반영하여 예비비를 기존 대비 15% 이상 보수적으로 책정하는 가이드라인이 배포되었습니다.",
             "이와 함께, 도급 계약서 작성 시 물가 변동으로 인한 계약 금액 조정(Escalation) 조항을 발주처와 시공사 양측이 명확히 합의하는 것이 분쟁 예방의 핵심입니다."
         ]
-        
+
         for article in articles:
             cat = article.get("category", "")
-            
+
             # Select 2 random sentences based on category
             pool = default_contents
             if "건축" in cat or "설계" in cat: pool = mock_contents["건축"]
             elif "도시" in cat or "정비" in cat or "복합" in cat: pool = mock_contents["도시"]
             elif "정책" in cat or "법규" in cat or "인허가" in cat: pool = mock_contents["법규"]
             elif "ESG" in cat or "친환경" in cat: pool = mock_contents["ESG"]
-            
+
             added_content = random.choice(pool) + " " + random.choice(default_contents)
-            
+
             # If excerpt ends with <br><br>, append directly, else add <br><br>
             excerpt = article.get("excerpt", "")
             if "<br><br>" not in excerpt:
                 excerpt += "<br><br>"
             else:
                 excerpt += "<br><br>"
-                
+
             article["excerpt"] = excerpt + added_content
-            
+
         new_data_str = json.dumps(articles, ensure_ascii=False, indent=4)
         new_content = content.replace(data_str, new_data_str)
-        
+
         with open('/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/articles.js', 'w', encoding='utf-8') as f:
             f.write(new_content)
         print("Updated articles with richer main content.")

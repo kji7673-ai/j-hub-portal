@@ -60,6 +60,11 @@ RSS_FEEDS = [
         "default_cat": "사회 트렌드",
         "name": "주거트렌드·라이프스타일"
     },
+    {
+        "url": "https://news.google.com/rss/search?q=%EC%B0%BD%EC%8B%A0%EB%8F%99+%EC%9E%AC%EA%B0%9C%EB%B0%9C+%EC%A2%85%EB%A1%9C%EA%B5%AC&hl=ko&gl=KR&ceid=KR:ko",
+        "default_cat": "부동산 · 경제",
+        "name": "관심구역(종로/창신)"
+    },
 ]
 
 # 카테고리 키워드 매핑 (제목 기반 자동 분류)
@@ -106,52 +111,52 @@ def parse_google_news_date(pub_date_str):
 def run_pipeline():
     print("🚀 뉴스 크롤링 파이프라인 시작...")
     print(f"   대상 RSS 피드: {len(RSS_FEEDS)}개")
-    
+
     articles = []
     seen_titles = set()  # 중복 제거용
-    
+
     for feed_info in RSS_FEEDS:
         feed_url = feed_info["url"]
         default_cat = feed_info["default_cat"]
         feed_name = feed_info["name"]
-        
+
         # 피드별 최대 15건으로 제한 — 9개 카테고리 균형 분배
         MAX_PER_FEED = 15
-        
+
         try:
             req = urllib.request.Request(feed_url, headers={
                 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
             })
             with urllib.request.urlopen(req, timeout=15) as response:
                 xml_data = response.read()
-            
+
             root = ET.fromstring(xml_data)
             items = root.findall('.//item')
             feed_count = 0
-            
+
             for item in items:
                 raw_title = item.find('title').text if item.find('title') is not None else ""
                 if not raw_title:
                     continue
-                
+
                 # 중복 제거
                 title_key = clean_title(raw_title)[:40]
                 if title_key in seen_titles:
                     continue
                 seen_titles.add(title_key)
-                
+
                 publisher = extract_publisher(raw_title)
                 title = clean_title(raw_title)
-                
+
                 desc = item.find('description').text if item.find('description') is not None else ""
                 pub_date = item.find('pubDate').text if item.find('pubDate') is not None else ""
                 date_str = parse_google_news_date(pub_date)
-                
+
                 # description에서 HTML 제거
                 excerpt = re.sub(r'<[^>]+>', '', desc).strip()[:200] if desc else f"{title}에 대한 최신 뉴스입니다."
-                
+
                 category = classify_category(title, default_cat)
-                
+
                 articles.append({
                     "category": category,
                     "title": title,
@@ -159,26 +164,26 @@ def run_pipeline():
                     "meta": f"{publisher} | {date_str}"
                 })
                 feed_count += 1
-                
+
                 if feed_count >= MAX_PER_FEED or len(articles) >= 100:
                     break
-            
+
             print(f"   ✅ [{feed_name}] {feed_count}건 수집 (누적: {len(articles)}건)")
-            
+
         except Exception as e:
             print(f"   ⚠️ [{feed_name}] 실패: {str(e)[:80]}")
             continue
-        
+
         if len(articles) >= 100:
             break
-    
+
     print(f"\n📊 크롤링 결과: 실제 기사 {len(articles)}건 수집")
-    
+
     # 100건 미만이면 나머지를 다른 카테고리 검색으로 보충
     if len(articles) < 100:
         shortfall = 100 - len(articles)
         print(f"   ⚠️ {shortfall}건 부족 — 추가 검색 시도")
-        
+
         extra_queries = [
             ("%EA%B1%B4%EC%B6%95%EC%82%AC+%EC%84%A4%EA%B3%84+%EC%82%AC%EB%AC%B4%EC%86%8C", "건축사·설계", "도시 인문학"),
             ("%EC%95%84%ED%8C%8C%ED%8A%B8+%EC%8B%9C%EC%84%B8+%EB%B6%84%EC%96%91", "아파트·분양", "부동산 · 경제"),
@@ -198,7 +203,7 @@ def run_pipeline():
                     if title_key in seen_titles:
                         continue
                     seen_titles.add(title_key)
-                    
+
                     publisher = extract_publisher(raw_title)
                     pub_date = item.find('pubDate').text or ""
                     articles.append({
@@ -212,11 +217,11 @@ def run_pipeline():
                 print(f"   ✅ [보충: {name}] 누적 {len(articles)}건")
             except Exception as e:
                 print(f"   ⚠️ [보충: {name}] 실패: {e}")
-    
+
     # 최종 100건으로 잘라내기 + 셔플
     articles = articles[:100]
     random.shuffle(articles)
-    
+
     # 카테고리별 통계 출력
     cat_stats = {}
     for a in articles:
@@ -225,15 +230,15 @@ def run_pipeline():
     print(f"\n📋 카테고리 분포:")
     for c, n in sorted(cat_stats.items(), key=lambda x: -x[1]):
         print(f"   {c}: {n}건")
-    
+
     # 저장
     data_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
     os.makedirs(data_dir, exist_ok=True)
-    
+
     out_path = os.path.join(data_dir, 'daily_articles.json')
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(articles, f, ensure_ascii=False, indent=4)
-        
+
     print(f"\n✅ {len(articles)}건 저장 완료: {out_path}")
 
 if __name__ == "__main__":

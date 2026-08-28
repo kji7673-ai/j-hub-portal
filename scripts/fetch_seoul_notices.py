@@ -76,7 +76,7 @@ def strip_html(html_str):
 def parse_xml(xml_content):
     """XML 응답을 파싱하여 고유 공고 목록 반환 (중복 BOARD_ID 통합)"""
     root = ET.fromstring(xml_content)
-    
+
     # 에러 체크
     result = root.find('RESULT')
     if result is not None:
@@ -85,17 +85,17 @@ def parse_xml(xml_content):
             msg = result.findtext('MESSAGE', '')
             print(f"❌ API 에러: {code} - {msg}", file=sys.stderr)
             return []
-    
+
     total = root.findtext('list_total_count', '0')
     print(f"📊 전체 공고 수: {total}건", file=sys.stderr)
-    
+
     # 중복 BOARD_ID 통합 (첨부파일만 합침)
     notices = {}
     for row in root.findall('row'):
         board_id = row.findtext('BOARD_ID', '')
         if not board_id:
             continue
-        
+
         if board_id not in notices:
             notices[board_id] = {
                 'board_id': board_id,
@@ -117,7 +117,7 @@ def parse_xml(xml_content):
                 'files': [],
                 'trackback': row.findtext('TRACKBACK', ''),
             }
-        
+
         # 첨부파일 추가
         file_name = row.findtext('APPD_FILE_NAME', '')
         file_url = row.findtext('FILE_URL', '')
@@ -127,7 +127,7 @@ def parse_xml(xml_content):
                 'url': file_url,
                 'size': int(row.findtext('FILE_SIZE', '0')),
             })
-    
+
     print(f"📋 중복 제거 후 고유 공고: {len(notices)}건", file=sys.stderr)
     return list(notices.values())
 
@@ -135,19 +135,19 @@ def parse_xml(xml_content):
 def filter_notices(notices, days=None):
     """정비사업/건축 관련 공고만 필터링"""
     filtered = []
-    
+
     for notice in notices:
         search_text = f"{notice['title']} {notice['contents_text']} {notice['position']}"
-        
+
         # 제외 키워드 체크
         if any(kw in search_text for kw in EXCLUDE_KEYWORDS):
             continue
-        
+
         # 포함 키워드 체크
         matched_keywords = [kw for kw in INCLUDE_KEYWORDS if kw in search_text]
         if not matched_keywords:
             continue
-        
+
         # 날짜 필터 (선택적)
         if days and notice['create_date']:
             try:
@@ -157,14 +157,14 @@ def filter_notices(notices, days=None):
                     continue
             except ValueError:
                 pass
-        
+
         notice['matched_keywords'] = matched_keywords
         notice['relevance_score'] = len(matched_keywords)
         filtered.append(notice)
-    
+
     # 관련도 높은 순 정렬
     filtered.sort(key=lambda x: x['relevance_score'], reverse=True)
-    
+
     print(f"🎯 정비사업 관련 필터링 결과: {len(filtered)}건", file=sys.stderr)
     return filtered
 
@@ -184,41 +184,41 @@ def to_report_markdown(notices):
     """일일 동향 보고서 섹션용 마크다운 생성"""
     if not notices:
         return "해당 기간 내 정비사업 관련 서울시 공고/입찰 없음.\n"
-    
+
     lines = []
     lines.append(f"### 서울시 공고/입찰 동향 (자동 수집 {len(notices)}건)\n")
     lines.append(f"> 📎 출처: 서울 열린데이터광장 ListNewsTender API | 수집일: {datetime.now().strftime('%Y-%m-%d %H:%M')}\n")
-    
+
     lines.append("| # | 공고명 | 부서 | 게시일 | 키워드 | 조회수 |")
     lines.append("|---|--------|------|--------|--------|--------|")
-    
+
     for i, n in enumerate(notices, 1):
         title = n['title'][:40] + ('...' if len(n['title']) > 40 else '')
         keywords = ', '.join(n.get('matched_keywords', [])[:3])
         lines.append(
             f"| {i} | {title} | {n['position']} | {format_date(n['create_date'])} | {keywords} | {n['read_cnt']} |"
         )
-    
+
     lines.append("")
-    
+
     # 상세 내용 (상위 5건)
     for i, n in enumerate(notices[:5], 1):
         lines.append(f"#### {i}. {n['title']}")
         lines.append(f"- **기관**: {n['organ']} {n['position']}")
         lines.append(f"- **게시일**: {format_date(n['create_date'])}")
         lines.append(f"- **담당자**: {n['author']} ({n['tel']})")
-        
+
         # 내용 요약 (첫 200자)
         summary = n['contents_text'][:200]
         if len(n['contents_text']) > 200:
             summary += "..."
         lines.append(f"- **요약**: {summary}")
-        
+
         if n['files']:
             lines.append(f"- **첨부파일**: {', '.join(f['name'] for f in n['files'])}")
-        
+
         lines.append("")
-    
+
     return "\n".join(lines)
 
 
@@ -229,10 +229,10 @@ def to_report_markdown(notices):
 def fetch_from_api(api_key, start=1, end=100):
     """서울시 Open API 호출"""
     import urllib.request
-    
+
     url = f"http://openapi.seoul.go.kr:8088/{api_key}/xml/ListNewsTender/{start}/{end}/"
     print(f"🌐 API 호출: {url}", file=sys.stderr)
-    
+
     req = urllib.request.Request(url)
     with urllib.request.urlopen(req, timeout=30) as response:
         return response.read().decode('utf-8')
@@ -251,9 +251,9 @@ def main():
     parser.add_argument('--format', choices=['json', 'markdown', 'both'], default='both',
                         help='출력 형식 (기본: both)')
     parser.add_argument('--output', help='출력 파일 경로 (기본: stdout)')
-    
+
     args = parser.parse_args()
-    
+
     # XML 데이터 획득
     if args.xml:
         xml_content = Path(args.xml).read_text(encoding='utf-8')
@@ -262,23 +262,23 @@ def main():
     else:
         print("❌ --key 또는 --xml 중 하나를 지정해주세요.", file=sys.stderr)
         sys.exit(1)
-    
+
     # 파싱 → 필터링
     notices = parse_xml(xml_content)
     filtered = filter_notices(notices, days=args.days)
-    
+
     # 출력
     output_parts = []
-    
+
     if args.format in ('json', 'both'):
         # JSON 출력 (contents_html 제거하여 용량 절감)
         json_data = []
         for n in filtered:
             clean = {k: v for k, v in n.items() if k != 'contents_html'}
             json_data.append(clean)
-        
+
         json_str = json.dumps(json_data, ensure_ascii=False, indent=2)
-        
+
         if args.format == 'json':
             output_parts.append(json_str)
         else:
@@ -287,19 +287,19 @@ def main():
             if json_path:
                 Path(json_path).write_text(json_str, encoding='utf-8')
                 print(f"💾 JSON 저장: {json_path}", file=sys.stderr)
-    
+
     if args.format in ('markdown', 'both'):
         md = to_report_markdown(filtered)
         output_parts.append(md)
-    
+
     result = "\n\n".join(output_parts)
-    
+
     if args.output:
         Path(args.output).write_text(result, encoding='utf-8')
         print(f"💾 저장 완료: {args.output}", file=sys.stderr)
     else:
         print(result)
-    
+
     # 요약 통계
     print(f"\n{'='*50}", file=sys.stderr)
     print(f"📊 처리 요약:", file=sys.stderr)

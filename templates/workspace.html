@@ -11,93 +11,19 @@
     <div style="font-size:15px; color:var(--text-secondary); font-weight:500;">{{ updated_at }}</div>
 </div>
 
-<!-- 1. 진양 일일 및 종합 동향 -->
-<div class="wa-container">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">1. 진양 일일 및 종합 동향</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;"><span class="dynamic-week-label">{{ week_str }}</span> 주요 변동 사항 및 핵심 요약</p>
-        {{ dashboard_html | safe }}
-    </div>
-</div>
-
-<!-- 2. 본부별 프로젝트 리스크 대시보드 -->
-<div class="wa-container collapsed">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">2. 본부별 프로젝트 리스크 대시보드</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">디자인, 도시개발, 도시계획 본부의 핵심 리스크 현장</p>
-        {{ projects_html | safe }}
-    </div>
-</div>
-
-<!-- 3. 입찰 및 수주 전선 보드 -->
-<div class="wa-container collapsed">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">3. 입찰 및 수주 전선 보드</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">전략기획본부 주도 입찰 진행 현황</p>
-        {{ bidding_html | safe }}
-    </div>
-</div>
-
-<!-- 4. 인접지 및 정보몽땅 동향 -->
-<div class="wa-container collapsed">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">4. 인접지 및 정보몽땅 동향</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">당사 현장 주변 주요 이슈 및 공공 API 자동 수집 현황</p>
-        {{ adjacent_html | safe }}
-    </div>
-</div>
-
-<!-- 5. 통합 핵심 일정표 -->
-<div class="wa-container">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">5. 통합 핵심 일정표</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">향후 2주간의 본부별 총회, 미팅, 인허가 일정</p>
+<div class="dashboard-grid">
+    {{ dashboard_html | safe }}
+    
+    {{ bidding_html | safe }}
+    
+    {{ adjacent_html | safe }}
+    
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+            <div class="card-title">통합 핵심 일정표</div>
+            <span class="chip blue">2주 내외</span>
+        </div>
         {{ calendar_html | safe }}
     </div>
 </div>
-
-<!-- 6. 법규 아카이브 -->
-<div class="wa-container">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">6. 법규 아카이브</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">최근 30일 이내 신규 시행 법령 및 10대 건의안 추적</p>
-        {{ laws_html | safe }}
-    </div>
-</div>
-
-<!-- 5. 주간 회의록 원본 (삭제: 상단 주간보고 메뉴와 중복 방지 - RT-20260721-005) -->
-
-<!-- 7. 법규 동향 보고서 -->
-{% if has_regulatory_report %}
-<div class="wa-container">
-    <div class="wa-header" onclick="toggleAccordion(this)">
-        <h2 class="wa-title">7. 법규 동향 보고서 (풀 리포트)</h2>
-        <div class="wa-icon">▼</div>
-    </div>
-    <div class="wa-content">
-        <p style="color:var(--text-secondary); margin-top:0;">법규, 정책, 인허가 동향에 대한 상세 8+2 섹션 풀 리포트</p>
-        <div class="card" style="padding:0; overflow:hidden; height:1600px; border:2px dashed #ccc;">
-            <iframe src="/reports/regulatory_report.html" style="width:100%; height:100%; border:none;" loading="lazy"></iframe>
-        </div>
-    </div>
-</div>
-{% endif %}
 {% endblock %}

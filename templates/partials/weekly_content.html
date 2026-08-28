@@ -22,13 +22,15 @@
                         align-items: center;
                         flex-wrap: wrap;
                         gap: 8px;
-                    ">
+                        cursor: pointer;
+                    " onclick="const zone = document.getElementById('upload-zone-container'); const icon = document.getElementById('upload-toggle-icon'); if(zone.style.display==='none'){zone.style.display='block'; icon.innerHTML='&#9650;';}else{zone.style.display='none'; icon.innerHTML='&#9660;';}">
                         <div>
-                            <div style="font-size: 20px; font-weight: 600; letter-spacing: -0.28px;">
+                            <div style="font-size: 20px; font-weight: 600; letter-spacing: -0.28px; display: flex; align-items: center; gap: 8px;">
                                 📷 본부별 주간일정 · 회의록 업로드
+                                <span id="upload-toggle-icon" style="font-size: 14px; color: #7a7a7a; margin-top: 2px;">&#9650;</span>
                             </div>
-                            <div style="font-size: 13px; color: #cccccc; margin-top: 4px;">
-                                이미지/PDF를 드래그하거나 클릭하여 업로드 → OCR 텍스트 추출 → 대표이사 승인 → 리포트 자동 반영
+                            <div style="font-size: 13px; color: #cccccc; margin-top: 6px;">
+                                <strong style="color: #2997ff;">1. 새 주간보고 시작</strong> → 2. 이미지/PDF 업로드 → 3. 텍스트 확인 및 수정 → 4. 최종 승인 및 발행
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px;">
@@ -38,7 +40,7 @@
                     </div>
 
                     <!-- Drop-zone 본체 -->
-                    <div style="padding: 24px 28px;">
+                    <div id="upload-zone-container" style="padding: 24px 28px; display: block;">
                         <div id="upload-drop-zone" style="
                             border: 3px dashed #0066cc; 
                             border-radius: 12px; 
@@ -100,10 +102,8 @@
                         <div class="card-title">📸 업로드된 파일 열람 · OCR · 승인 관리 <span id="gallery-toggle-icon">▼</span></div>
                         <div>
                             <button id="btn-run-ocr-all" class="chip" onclick="event.stopPropagation(); runOcrAll()" style="cursor:pointer; background:#0066cc; color:#fff; border:none; display:none;">전체 미추출건 일괄 추출</button>
-                            <button id="btn-revert-all" class="chip" onclick="event.stopPropagation(); revertAllApproved()" style="cursor:pointer; background:#dc3545; color:#fff; border:none; display:none;">기존 승인건 일괄 대기 전환</button>
                             <button id="btn-approve-all" class="chip" onclick="event.stopPropagation(); approveAll()" style="cursor:pointer; background:#28a745; color:#fff; border:none; display:none;">전체 승인대기건 일괄 승인</button>
                             <button id="btn-new-week" class="chip" onclick="event.stopPropagation(); newWeeklySession()" style="cursor:pointer; background:#0066cc; color:#fff; border:none; display:none;">🔄 새 주간보고 시작</button>
-                            <button id="btn-reset-all" class="chip" onclick="event.stopPropagation(); resetAllData()" style="cursor:pointer; background:#dc3545; color:#fff; border:none; display:none;">데이터 전체 초기화</button>
                             <button class="chip" onclick="event.stopPropagation(); loadUploadedImages()" style="cursor:pointer;">새로고침</button>
                         </div>
                     </div>
@@ -137,13 +137,17 @@
                             <select id="archive-dropdown" style="padding: 6px 12px; border-radius: 4px; border: 1px solid #ccc; font-size: 13px; font-weight: bold; background: #f8f9fa; cursor: pointer; min-width: 200px;">
                                 <option value="">불러오는 중...</option>
                             </select>
-                            <button id="btn-export-pdf" onclick="exportPdf()" style="padding: 6px 16px; background: #212121; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer;">📥 PDF 다운로드</button>
+                            <button id="btn-toggle-editor" onclick="toggleEditor()" style="padding: 6px 16px; background: #0066cc; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; transition: background 0.3s;">✏️ 내용 수정하기</button>
+                            <button id="btn-export-pdf" onclick="exportPdf()" style="padding: 6px 16px; background: #212121; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: opacity 0.2s;">📥 PDF 다운로드</button>
                         </div>
                     </div>
-                    <div style="width: 100%; height: 45vh; overflow: hidden; border: 1px solid #e0e0e0; border-radius: 8px;">
+                    <div style="width: 100%; height: 85vh; overflow: hidden; border: 1px solid #e0e0e0; border-radius: 8px;">
                         <iframe id="report-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
-                        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
                         <script>
+                            /**
+                             * PDF 다운로드 - 브라우저 네이티브 인쇄 방식
+                             * html2pdf.js 방식을 대체: 한글 깨짐/이미지 누락/표 분할 문제 해결
+                             */
                             function exportPdf() {
                                 const dropdown = document.getElementById('archive-dropdown');
                                 const url = dropdown.value;
@@ -151,60 +155,68 @@
                                     alert("선택된 보고서가 없습니다.");
                                     return;
                                 }
-                                
-                                const title = dropdown.options[dropdown.selectedIndex].text;
-                                const iframe = document.getElementById('report-iframe');
+
                                 const btn = document.getElementById('btn-export-pdf');
-                                const originalText = btn.innerHTML;
-                                
-                                try {
-                                    const element = iframe.contentDocument.body;
-                                    const opt = {
-                                        margin:       10,
-                                        filename:     title + '.pdf',
-                                        image:        { type: 'jpeg', quality: 0.98 },
-                                        html2canvas:  { scale: 2, useCORS: true, logging: false },
-                                        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
-                                    };
-                                    
-                                    btn.innerHTML = '⏳ PDF 생성 중...';
-                                    btn.style.opacity = '0.7';
-                                    btn.disabled = true;
-                                    
-                                    html2pdf().set(opt).from(element).save().then(() => {
-                                        btn.innerHTML = originalText;
-                                        btn.style.opacity = '1';
-                                        btn.disabled = false;
-                                    }).catch(err => {
-                                        console.error('PDF Generate Error:', err);
-                                        // Fallback
-                                        const printWin = window.open(url, '_blank');
-                                        if(printWin) {
-                                            printWin.onload = () => { setTimeout(() => printWin.print(), 500); };
-                                        }
-                                        btn.innerHTML = originalText;
-                                        btn.style.opacity = '1';
-                                        btn.disabled = false;
-                                    });
-                                } catch (e) {
-                                    console.error("iframe access error:", e);
-                                    // Fallback for CORS or access issues
-                                    const printWin = window.open(url, '_blank');
-                                    if(printWin) {
-                                        printWin.onload = () => { setTimeout(() => printWin.print(), 500); };
-                                    } else {
-                                        alert("팝업 차단이 설정되어 있습니다. 해제해 주세요.");
-                                    }
-                                    btn.innerHTML = originalText;
-                                    btn.style.opacity = '1';
-                                    btn.disabled = false;
+                                const originalHTML = btn.innerHTML;
+
+                                // 버튼 로딩 상태
+                                btn.innerHTML = '⏳ 준비 중...';
+                                btn.disabled = true;
+                                btn.style.opacity = '0.7';
+
+                                // 보고서 파일명 추출 (예: ./reports/2026년 8월 1주차 주간 보고.html?v=123)
+                                // → 인쇄 전용 라우트: /weekly/print/2026년 8월 1주차 주간 보고.html
+                                let reportFilename = url;
+                                // './reports/' 또는 '/reports/' 제거
+                                reportFilename = reportFilename.replace(/^.*\/reports\//, '');
+                                // 쿼리스트링 제거 (?v=...)
+                                reportFilename = reportFilename.split('?')[0];
+
+                                const printUrl = '/weekly/print/' + reportFilename;
+
+                                // 새 탭에서 인쇄 전용 페이지 열기
+                                // 해당 페이지에서 자동으로 window.print() 실행됨
+                                const printWin = window.open(printUrl, '_blank');
+
+                                if (!printWin) {
+                                    alert('팝업 차단이 설정되어 있습니다.\n브라우저 주소창 오른쪽의 팝업 차단 아이콘을 클릭하여 허용해 주세요.');
                                 }
+
+                                // 버튼 복원
+                                setTimeout(() => {
+                                    btn.innerHTML = originalHTML;
+                                    btn.disabled = false;
+                                    btn.style.opacity = '1';
+                                }, 1500);
                             }
                         </script>
                         <script>
                             document.addEventListener("DOMContentLoaded", async function() {
                                 const dropdown = document.getElementById('archive-dropdown');
                                 const iframe = document.getElementById('report-iframe');
+                                iframe.addEventListener('load', function() {
+                                    try {
+                                        const doc = iframe.contentDocument || iframe.contentWindow.document;
+                                        if (doc && !doc.getElementById('scroll-listener-script')) {
+                                            const script = doc.createElement('script');
+                                            script.id = 'scroll-listener-script';
+                                            script.innerHTML = `
+                                                window.addEventListener('message', function(e) {
+                                                    if (e.data && e.data.type === 'SCROLL_TO_DEPT') {
+                                                        const deptName = e.data.department.split(' ')[0];
+                                                        const target = document.getElementById('dept-heading-' + deptName);
+                                                        if (target) {
+                                                            target.scrollIntoView({behavior: 'smooth', block: 'start'});
+                                                        }
+                                                    }
+                                                });
+                                            `;
+                                            doc.body.appendChild(script);
+                                        }
+                                    } catch(e) {
+                                        console.error("Cannot inject scroll script into iframe", e);
+                                    }
+                                });
                                 
                                 try {
                                     // 1. 과거 보고서 목록 불러오기
@@ -241,7 +253,7 @@
                     </div>
                     
                     <!-- MASTER EDITOR MODAL -->
-        <div id="master-editor-section" style="margin-top:16px; margin-bottom:24px; height:45vh; border:2px solid #0066cc; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(0,102,204,0.1); display:flex; flex-direction:column;">
+        <div id="master-editor-section" style="margin-top:16px; margin-bottom:24px; height:85vh; border:2px solid #0066cc; border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(0,102,204,0.1); display:none; flex-direction:column;">
             <div style="background:#fff; width:100%; display:flex; flex-direction:column; overflow:hidden;">
                 <!-- Header -->
                 <div style="padding:20px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; background:#f5f5f7;">
@@ -257,7 +269,8 @@
                             <button id="btn-week-current" onclick="setEditorWeek('current')" style="padding:8px 16px; border-radius:6px; border:none; background:#0066cc; color:#fff; font-weight:600; cursor:pointer; transition:all 0.2s;">이번 주 보고서 반영</button>
                             <button id="btn-week-next" onclick="setEditorWeek('next')" style="padding:8px 16px; border-radius:6px; border:none; background:transparent; color:#555; font-weight:600; cursor:pointer; transition:all 0.2s;">다음 주 초안(예정) 작성</button>
                         </div>
-                        <div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button id="btn-new-project" onclick="openNewProjectModal()" style="display:none; padding:8px 12px; border-radius:6px; border:none; background:#0066cc; color:#fff; font-weight:bold; cursor:pointer; box-shadow:0 2px 5px rgba(0,0,0,0.1);">+ 신규 프로젝트 생성</button>
                             <select id="editor-dept-select" onchange="loadEditorData()" style="padding:8px 12px; border-radius:6px; border:1px solid #ccc; font-weight:bold; font-size:14px; background:#f8f9fa;">
                                 <option value="디자인본부 1소">디자인본부 1소</option>
                                 <option value="디자인본부 2소">디자인본부 2소</option>
@@ -282,24 +295,45 @@
                     
                     <div id="editor-error-msg" style="color:#d93025; font-size:13px; font-weight:bold; margin-bottom:10px; display:none;"></div>
                     
-                    <table style="width:100%; border-collapse:collapse; font-size:13px;" id="editor-table">
-                        <thead>
-                            <tr style="background:#f0f0f0; border-bottom:2px solid #ccc; text-align:left;">
-                                <th style="padding:10px; width:40px; text-align:center;">순서</th>
-                                <th style="padding:10px; width:120px;">분류 (Category)</th>
-                                <th style="padding:10px; width:200px;">프로젝트명 <span style="color:red">*</span></th>
-                                <th style="padding:10px; width:100px;">상태</th>
-                                <th style="padding:10px;">주요 내용</th>
-                                <th style="padding:10px; width:50px; text-align:center;">삭제</th>
-                            </tr>
-                        </thead>
-                        <tbody id="editor-tbody">
-                            <!-- Rows will be dynamically injected here -->
+                    
+                    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;" id="editor-table">
+                        <thead><tr>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:8%;">구분</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:5%;">순번</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:15%;">프로젝트명 <span style="color:red">*</span></th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:30%;">주요 업무 내용</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:15%;">고려사항</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:15%;">향후 진행방향</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:8%;">비고</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 5px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:4%;">관리</th>
+                        </tr></thead>
+                        <tbody id="manual-rows">
                         </tbody>
                     </table>
+
                     
                     <div style="margin-top:16px; text-align:center;">
-                        <button onclick="addEditorRow()" style="padding:10px 20px; border-radius:20px; border:1px dashed #0066cc; background:#f0f8ff; color:#0066cc; font-weight:bold; cursor:pointer; font-size:13px;">+ 항목 추가</button>
+                        <button onclick="addEditorRow()" style="padding:10px 20px; border-radius:20px; border:1px dashed #0066cc; background:#f0f8ff; color:#0066cc; font-weight:bold; cursor:pointer; font-size:13px;">+ 업무보고 항목 추가</button>
+                    </div>
+
+                    <!-- 수기 회의록 작성 에디터 -->
+                    <div style="margin-top:40px; margin-bottom:10px; font-size:16px; font-weight:bold; color:#0066cc; padding-top:20px; border-top:2px dashed #0066cc;">
+                        📝 수기 회의록 작성 에디터
+                    </div>
+                    <table style="width:100%; border-collapse:collapse; font-size:12px; margin-bottom:20px;" id="meeting-editor-table">
+                        <thead><tr>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:20%;">회의 주제 (프로젝트명) <span style="color:red">*</span></th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:15%;">일시 및 장소</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:15%;">참석자</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:20%;">회의 안건</th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 10px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:26%;">회의 내용 <span style="color:red">*</span></th>
+                            <th style="background:#0066cc; color:#fff; padding:8px 5px; text-align:center; font-weight:600; font-size:12px; border:1px solid #005bb5; width:4%;">관리</th>
+                        </tr></thead>
+                        <tbody id="meeting-rows">
+                        </tbody>
+                    </table>
+                    <div style="margin-top:16px; text-align:center;">
+                        <button onclick="addMeetingRow()" style="padding:10px 20px; border-radius:20px; border:1px dashed #0066cc; background:#f0f8ff; color:#0066cc; font-weight:bold; cursor:pointer; font-size:13px;">+ 회의록 항목 추가</button>
                     </div>
                 </div>
                 
@@ -308,8 +342,8 @@
                     
                     <button id="btn-save-editor" onclick="saveEditorData()" style="padding:10px 30px; border:none; border-radius:8px; background:#0066cc; color:#fff; font-weight:bold; cursor:pointer; font-size:14px; transition:background 0.3s;">💾 수정 완료 및 배포</button>
                 </div>
-            </div>
-        </div>\n                    <!-- 💬 댓글 및 피드백 모듈 -->
+        </div>
+                    <!-- 💬 댓글 및 피드백 모듈 -->
                     <div id="comments-section" style="margin-top: 16px; border-top: 1px solid #e0e0e0; padding-top: 16px;">
                         <div style="font-weight: bold; color: #333; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
                             <span style="font-size: 16px;">💬</span> 부서별 피드백 및 의견
@@ -507,11 +541,10 @@
                 }
 
                 // --- 갤러리 로드 ---
-                // --- 갤러리 로드 ---
                 async function loadUploadedImages() {
                     const container = document.getElementById('gallery-container');
                     try {
-                        const resp = await fetch('/api/uploads');
+                        const resp = await fetch(`/api/uploads?week=current&_t=${new Date().getTime()}`);
                         const data = await resp.json();
                         if (!data || data.length === 0) {
                             container.innerHTML = '<p style="color:#999; text-align:center; padding:20px;">아직 업로드된 파일이 없습니다.</p>';
@@ -522,12 +555,8 @@
                         if (isMaster) {
                             const btn1 = document.getElementById('btn-run-ocr-all');
                             if (btn1) btn1.style.display = 'inline-block';
-                            const btn2 = document.getElementById('btn-revert-all');
-                            if (btn2) btn2.style.display = 'inline-block';
                             const btn3 = document.getElementById('btn-approve-all');
                             if (btn3) btn3.style.display = 'inline-block';
-                            const btn4 = document.getElementById('btn-reset-all');
-                            if (btn4) btn4.style.display = 'inline-block';
                             const btn5 = document.getElementById('btn-new-week');
                             if (btn5) btn5.style.display = 'inline-block';
                         }
@@ -559,7 +588,7 @@
                                     if (item.ocr_text) {
                                         actionBtns += `<button onclick="toggleInlineEdit('${item.id}')" style="background:#0066cc; color:#fff; border:none; padding:4px 8px; border-radius:4px; margin-right:4px; font-size:11px; cursor:pointer;">✏️ 텍스트 수정 및 승인</button>`;
                                     } else {
-                                        actionBtns += `<button onclick="runOcr('${item.id}')" style="background:#28a745; color:#fff; border:none; padding:4px 8px; border-radius:4px; margin-right:4px; font-size:11px; cursor:pointer;">⚡ OCR 추출</button>`;
+                                        actionBtns += `<button onclick="runOcr('${item.id}', this)" style="background:#28a745; color:#fff; border:none; padding:4px 8px; border-radius:4px; margin-right:4px; font-size:11px; cursor:pointer;">⚡ OCR 추출</button>`;
                                     }
                                 } else if (item.status === 'approved') {
                                     actionBtns += `<button onclick="toggleInlineEdit('${item.id}')" style="background:#6c757d; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">✏️ 내용 수정</button>`;
@@ -603,6 +632,23 @@
                     }
                 }
 
+                
+                function toggleEditor() {
+                    const editor = document.getElementById('master-editor-section');
+                    const btn = document.getElementById('btn-toggle-editor');
+                    if (editor.style.display === 'none' || editor.style.display === '') {
+                        editor.style.display = 'flex';
+                        btn.innerHTML = '❌ 수정 취소 (닫기)';
+                        btn.style.background = '#d9534f';
+                        // scroll to editor smoothly
+                        setTimeout(() => editor.scrollIntoView({behavior: "smooth", block: "start"}), 100);
+                    } else {
+                        editor.style.display = 'none';
+                        btn.innerHTML = '✏️ 내용 수정하기';
+                        btn.style.background = '#0066cc';
+                    }
+                }
+
                 function previewImage(src) {
                     const overlay = document.createElement('div');
                     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:99999;display:flex;justify-content:center;align-items:center;cursor:pointer;';
@@ -612,9 +658,13 @@
                     document.body.appendChild(overlay);
                 }
                 
-                async function runOcr(fileId) {
+                async function runOcr(fileId, btnElement) {
                     if(!confirm("OCR 엔진(macOS Vision)을 가동하여 텍스트를 추출합니다. 계속하시겠습니까?")) return;
-                    
+                    if(btnElement) {
+                        btnElement.disabled = true;
+                        btnElement.innerText = "⏳ 처리중...";
+                        btnElement.style.opacity = '0.5';
+                    }
                     try {
                         const resp = await fetch('/api/upload/ocr', {
                             method: 'POST',
@@ -713,7 +763,7 @@
                     btn.style.opacity = '0.5';
                     
                     try {
-                        const resp = await fetch('/api/uploads');
+                        const resp = await fetch(`/api/uploads?_t=${new Date().getTime()}`);
                         const data = await resp.json();
                         const targets = data.filter(item => item.status === 'pending' && !item.ocr_text);
                         
@@ -846,7 +896,7 @@
 
                 async function openOcrModal(fileId, imgSrc) {
                     // 데이터 페치
-                    const resp = await fetch('/api/uploads');
+                    const resp = await fetch(`/api/uploads?_t=${new Date().getTime()}`);
                     const data = await resp.json();
                     const item = data.find(e => e.id === fileId);
                     if(!item) return;
@@ -1047,17 +1097,13 @@
                 async function loadSubmissionStatus() {
                     const container = document.getElementById('submission-dashboard');
                     try {
-                        const resp = await fetch('/api/uploads');
+                        const resp = await fetch(`/api/uploads?week=current&_t=${new Date().getTime()}`);
                         const data = await resp.json();
                         
-                        const depts = ['디자인본부', '도시개발본부', '도시계획본부', '전략기획본부', 'CM감리본부', '경영관리본부'];
-                        const now = new Date();
-                        const onejan = new Date(now.getFullYear(),0,1);
-                        const wn = Math.ceil((((now - onejan) / 86400000) + onejan.getDay()+1)/7);
-                        const currentWeek = now.getFullYear() + '-W' + String(wn).padStart(2,'0');
+                        const depts = ['디자인본부', '도시개발본부', '도시재생본부', '도시계획본부', '전략기획본부', '전략계획본부', 'CM및감리본부', '경영관리본부', '삼정건축', 'QC팀'];
                         
-                        // 현재 주차 업로드 필터
-                        const thisWeek = Array.isArray(data) ? data.filter(d => d.week === currentWeek) : [];
+                        // 백엔드에서 이미 이번 주차(week=current) 데이터를 필터링하여 전달함
+                        const thisWeek = Array.isArray(data) ? data : [];
                         
                         // 업로더별 그룹
                         const byUploader = {};
@@ -1103,13 +1149,7 @@
                         <strong>대표이사 전용</strong> — 약 30초~1분 소요
                     </p>
                     
-                    <div style="margin-bottom: 24px; padding: 16px; background: #fff; border: 1px dashed #ccc; border-radius: 8px; display: inline-block;">
-                        <p style="margin: 0 0 12px 0; font-size: 13px; color: #333; font-weight: bold;">🛠️ 템플릿 복구 / 렌더링 강제 패치</p>
-                        <button onclick="revertAllApproved()" style="background: #fff; color: #dc3545; border: 1px solid #dc3545; padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-right: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">1. 기존 승인건 전체 대기 전환</button>
-                        <button onclick="approveAll()" style="background: #fff; color: #28a745; border: 1px solid #28a745; padding: 8px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">2. 전체 승인 (신규 양식 강제 적용)</button>
-                        <p style="margin: 8px 0 0 0; font-size: 11px; color: #7a7a7a;">보고서 내용이 표출되지 않을 경우 1번 → 2번을 차례로 누르신 후 아래 발행 버튼을 누르세요.</p>
-                    </div>
-                    <br>
+
                     
                     <button id="auto-pipeline-btn" onclick="autoPipeline()" style="
                         background: #6f42c1; color: white; border: none; 
@@ -1117,7 +1157,7 @@
                         cursor: pointer; box-shadow: 0 4px 12px rgba(111,66,193,0.3);
                         transition: all 0.3s;
                         margin-right: 16px;
-                    ">🤖 완전 자동화 실행 (승인→파싱→발행)</button>
+                    ">🤖 완전 자동화 1-Click (추출→파싱→발행)</button>
 
                     <button id="publish-btn" onclick="publishWeeklyReport()" style="
                         background: #0066cc; color: white; border: none; 
@@ -1159,9 +1199,48 @@
                     btn.style.opacity = '0.6';
                     btn.style.cursor = 'not-allowed';
                     logArea.style.display = 'block';
-                    logPre.textContent = '완전 자동화 파이프라인 시작 대기 중...\n';
+                    logPre.textContent = '완전 자동화 1-Click 파이프라인 가동...\n';
 
                     try {
+                        // 1. OCR 일괄 추출 체크 및 실행
+                        logPre.textContent += '🔍 [1단계] 미추출 이미지 OCR 자동 추출 검사...\n';
+                        const upResp = await fetch(`/api/uploads?_t=${new Date().getTime()}`);
+                        const upData = await upResp.json();
+                        const targets = upData.filter(item => item.status === 'pending' && !item.ocr_text);
+                        
+                        if (targets.length > 0) {
+                            logPre.textContent += `⚡ 미추출 파일 ${targets.length}건이 발견되어 OCR 자동 추출을 시작합니다.\n`;
+                            let successCount = 0;
+                            for (let i = 0; i < targets.length; i++) {
+                                logPre.textContent += `  - [${i+1}/${targets.length}] ${targets[i].original_name || targets[i].filename} 추출 중... `;
+                                logPre.scrollTop = logPre.scrollHeight;
+                                try {
+                                    const ocrResp = await fetch('/api/upload/ocr', {
+                                        method: 'POST',
+                                        headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify({id: targets[i].id})
+                                    });
+                                    const ocrData = await ocrResp.json();
+                                    if (ocrData.success) {
+                                        logPre.textContent += `완료 ✅\n`;
+                                        successCount++;
+                                    } else {
+                                        logPre.textContent += `실패 ❌ (${ocrData.message})\n`;
+                                    }
+                                } catch(e) {
+                                    logPre.textContent += `오류 🚨\n`;
+                                }
+                            }
+                            logPre.textContent += `✨ 1단계 완료: OCR 추출 성공 (${successCount}/${targets.length}건)\n\n`;
+                            if (typeof loadUploadedImages === 'function') loadUploadedImages();
+                        } else {
+                            logPre.textContent += '✅ 모든 파일의 OCR 추출이 준비되어 있습니다.\n\n';
+                        }
+                        
+                        logPre.scrollTop = logPre.scrollHeight;
+
+                        // 2. 백엔드 오토 파이프라인 호출
+                        logPre.textContent += '🚀 [2단계] 자동화 파이프라인(AI 파싱 및 발행) 서버 요청...\n';
                         const resp = await fetch('/api/auto_pipeline', { method: 'POST' });
                         const data = await resp.json();
                         
@@ -1169,7 +1248,7 @@
                             logPre.textContent = '❌ ' + data.message;
                             btn.disabled = false;
                             pubBtn.disabled = false;
-                            btn.textContent = '🤖 완전 자동화 실행 (승인→파싱→발행)';
+                            btn.textContent = '🤖 완전 자동화 1-Click (추출→파싱→발행)';
                             btn.style.opacity = '1';
                             btn.style.cursor = 'pointer';
                             return;
@@ -1196,7 +1275,7 @@
                                     setTimeout(() => {
                                         btn.disabled = false;
                                         pubBtn.disabled = false;
-                                        btn.textContent = '🤖 완전 자동화 실행 (승인→파싱→발행)';
+                                        btn.textContent = '🤖 완전 자동화 1-Click (추출→파싱→발행)';
                                         btn.style.background = '#6f42c1';
                                         btn.style.opacity = '1';
                                         btn.style.cursor = 'pointer';
@@ -1209,7 +1288,7 @@
                         logPre.textContent = '🚨 서버 통신 오류: ' + e.message;
                         btn.disabled = false;
                         pubBtn.disabled = false;
-                        btn.textContent = '🤖 완전 자동화 실행 (승인→파싱→발행)';
+                        btn.textContent = '🤖 완전 자동화 1-Click (추출→파싱→발행)';
                         btn.style.opacity = '1';
                         btn.style.cursor = 'pointer';
                     }
@@ -1338,7 +1417,7 @@
                                 <div style="margin-bottom:12px; padding-bottom:12px; border-bottom:1px dashed #eee;">
                                     <div style="display:flex; gap:12px; margin-bottom:8px;">
                                         <span style="background:#e8f0fe; color:#1967d2; padding:2px 8px; border-radius:4px; font-size:12px; font-weight:600;">${dept}</span>
-                                        <span style="font-weight:600;">${row.project_name || normName}</span>
+                                        <span style="font-weight:600;">${row.project_name || row.agenda || row.category || normName || '공통/기타업무'}</span>
                                     </div>
                                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                                         <div>
@@ -1404,23 +1483,38 @@
                         department: dept
                     }, '*');
                 }
-                const tbody = document.getElementById('editor-tbody');
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#999;">데이터를 불러오는 중입니다...</td></tr>';
+                const tbody = document.getElementById('manual-rows');
+                const mtbody = document.getElementById('meeting-rows');
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:20px; color:#999;">데이터를 불러오는 중입니다...</td></tr>';
+                mtbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#999;">데이터를 불러오는 중입니다...</td></tr>';
                 
                 try {
                     const res = await fetch(`/api/weekly/load_manual?week=${currentEditorWeek}&dept=${encodeURIComponent(dept)}`);
                     const data = await res.json();
                     
                     tbody.innerHTML = '';
-                    if (data.success && data.rows && data.rows.length > 0) {
-                        data.rows.forEach(row => addEditorRow(row));
+                    mtbody.innerHTML = '';
+                    if (data.success) {
+                        if (data.rows && data.rows.length > 0) {
+                            data.rows.forEach(row => addEditorRow(row));
+                        } else {
+                            addEditorRow();
+                        }
+                        if (data.meeting_rows && data.meeting_rows.length > 0) {
+                            data.meeting_rows.forEach(row => addMeetingRow(row));
+                        } else {
+                            addMeetingRow();
+                        }
                     } else {
-                        addEditorRow(); // 빈 줄 하나 추가
+                        addEditorRow();
+                        addMeetingRow();
                     }
                 } catch (e) {
                     console.error("에디터 데이터 로딩 실패", e);
                     tbody.innerHTML = '';
+                    mtbody.innerHTML = '';
                     addEditorRow();
+                    addMeetingRow();
                 }
             }
 
@@ -1430,73 +1524,114 @@
                 loadEditorData();
             }
 
-            function addEditorRow(rowData = null) {
-                const tbody = document.getElementById('editor-tbody');
+            
+            function addEditorRow(data = null) {
+                const tbody = document.getElementById('manual-rows');
                 const tr = document.createElement('tr');
-                tr.classList.add('editor-row');
-                
-                let category = "진행 프로젝트";
-                let project_name = "";
-                let status = "";
-                let notes = "";
-                let source = "manual";
-                
-                if (rowData) {
-                    category = rowData.category || "기타";
-                    project_name = rowData.project_name || "";
-                    status = rowData.status || "";
-                    notes = rowData.notes || "";
-                    source = rowData.source || "manual";
-                }
-                
-                // Get next order number
-                let maxOrder = 0;
-                document.querySelectorAll('.row-order').forEach(input => {
-                    const val = parseInt(input.value);
-                    if (!isNaN(val) && val > maxOrder) maxOrder = val;
-                });
-                const currentOrder = maxOrder + 1;
-                
-                const isOcr = source === 'ocr_raw' || source === 'ocr_parsed';
-                const highlightStyle = isOcr ? 'background-color: #fff9e6;' : '';
-                tr.style = `border-bottom: 1px solid #eee; transition: all 0.3s; ${highlightStyle}`;
+                tr.style.background = '#fff';
+                tr.style.borderBottom = '1px solid #e0e0e0';
+                tr.className = 'editor-data-row';
 
-                const trackChange = `oninput="this.style.borderColor='#0071e3'; this.style.backgroundColor='#eaf4ff'; syncPreview();"`;
+                const orderValue = data ? data.no : (tbody.children.length + 1);
+                const projName = data ? (data.project_name || data.agenda || data.category || '') : '';
+                let cat = data ? (data.category || data.status || '진행') : '진행';
+                if (cat === '기타' && data && data.status && data.status !== '기타') {
+                    cat = data.status;
+                }
+                const mainTasks = data ? (data.main_tasks || data.notes || '') : '';
+                const considerations = data ? (data.considerations || '') : '';
+                const futurePlans = data ? (data.future_plans || '') : '';
+                const remarks = data ? (data.remarks || data.note || '') : '';
+
+                const categories = ['진행', '검토', '보류', '완료', '기타'];
+                let catOptions = categories.map(c => `<option value="${c}" ${c === cat ? 'selected' : ''}>${c}</option>`).join('');
 
                 tr.innerHTML = `
-                    <td style="padding:10px; text-align:center;">
-                        <input type="number" class="row-order" value="${currentOrder}" onchange="autoSortRows(this)" style="width:40px; padding:4px; text-align:center; border:1px solid #ccc; border-radius:4px; font-weight:bold;">
-                    </td>
-                    <td style="padding:10px;">
-                        <select class="row-category" ${trackChange} style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; font-size:13px;">
-                            <option value="진행 프로젝트" ${category === '진행 프로젝트' ? 'selected' : ''}>진행 프로젝트</option>
-                            <option value="검토 프로젝트" ${category === '검토 프로젝트' ? 'selected' : ''}>검토 프로젝트</option>
-                            <option value="완료 프로젝트" ${category === '완료 프로젝트' ? 'selected' : ''}>완료 프로젝트</option>
-                            <option value="OCR 원본 텍스트" ${category === 'OCR 원본 텍스트' ? 'selected' : ''}>OCR 원본 텍스트</option>
-                            <option value="기타" ${category === '기타' ? 'selected' : ''}>기타</option>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0; text-align:center;">
+                        <select class="row-category" style="width:100%; border:none; background:transparent; font-size:12px; font-weight:600; outline:none; text-align:center; cursor:pointer;">
+                            ${catOptions}
                         </select>
                     </td>
-                    <td style="padding:10px;">
-                        <input type="text" class="row-project-name" value="${project_name.replace(/"/g, '&quot;')}" ${trackChange} placeholder="프로젝트명" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; font-size:13px;">
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0; text-align:center;">
+                        <div contenteditable="true" class="row-no" style="width:100%; min-height:20px; outline:none;">${orderValue}</div>
                     </td>
-                    <td style="padding:10px;">
-                        <input type="text" class="row-status" value="${status.replace(/"/g, '&quot;')}" ${trackChange} placeholder="상태(설계중 등)" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; font-size:13px;">
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="row-proj" style="width:100%; min-height:20px; outline:none; font-weight:600;">${projName.replace(/\n/g, '<br>')}</div>
                     </td>
-                    <td style="padding:10px;">
-                        <textarea class="row-notes" rows="2" ${trackChange} placeholder="주요 내용을 입력하세요" style="width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; resize:vertical; font-size:13px;">${notes.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="row-tasks" style="width:100%; min-height:20px; outline:none;">${mainTasks.replace(/\n/g, '<br>')}</div>
                     </td>
-                    <td style="padding:10px; text-align:center;">
-                        <button onclick="this.closest('tr').remove(); autoSortRows(); syncPreview();" style="background:none; border:none; color:red; cursor:pointer; font-size:16px;">🗑</button>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="row-cons" style="width:100%; min-height:20px; outline:none;">${considerations.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="row-future" style="width:100%; min-height:20px; outline:none;">${futurePlans.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="row-remarks" style="width:100%; min-height:20px; outline:none;">${remarks.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 5px; vertical-align:middle; border:1px solid #e0e0e0; text-align:center;">
+                        <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
+                            <button onclick="moveRow(this, -1)" style="padding:2px 4px; border:1px solid #ccc; border-radius:4px; background:#f9f9f9; cursor:pointer; font-size:10px;" title="위로">▲</button>
+                            <button onclick="moveRow(this, 1)" style="padding:2px 4px; border:1px solid #ccc; border-radius:4px; background:#f9f9f9; cursor:pointer; font-size:10px;" title="아래로">▼</button>
+                            <button onclick="this.closest('tr').remove()" style="padding:2px 4px; border:1px solid #ff4d4d; color:white; border-radius:4px; background:#ff4d4d; cursor:pointer; font-size:10px;" title="삭제">✖</button>
+                        </div>
                     </td>
                 `;
                 tbody.appendChild(tr);
-                
-                // Re-sort after append if this was manually added
-                if (!rowData) autoSortRows();
-                syncPreview();
             }
 
-            function autoSortRows(changedInput = null) {
+            function addMeetingRow(data = null) {
+                const tbody = document.getElementById('meeting-rows');
+                const tr = document.createElement('tr');
+                tr.style.background = '#fff';
+                tr.style.borderBottom = '1px solid #e0e0e0';
+                tr.className = 'meeting-data-row';
+
+                const projName = data ? (data.project_name || '') : '';
+                const datePlace = data ? (data.date_place || '') : '';
+                const attendees = data ? (data.attendees || '') : '';
+                const agenda = data ? (data.agenda || '') : '';
+                const contents = data ? (data.contents || '') : '';
+
+                tr.innerHTML = `
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="m-row-proj" style="width:100%; min-height:20px; outline:none; font-weight:600;">${projName.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="m-row-date" style="width:100%; min-height:20px; outline:none;">${datePlace.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="m-row-attendees" style="width:100%; min-height:20px; outline:none;">${attendees.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="m-row-agenda" style="width:100%; min-height:20px; outline:none;">${agenda.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 10px; vertical-align:top; border:1px solid #e0e0e0;">
+                        <div contenteditable="true" class="m-row-contents" style="width:100%; min-height:20px; outline:none;">${contents.replace(/\n/g, '<br>')}</div>
+                    </td>
+                    <td style="padding:8px 5px; vertical-align:middle; border:1px solid #e0e0e0; text-align:center;">
+                        <div style="display:flex; flex-direction:column; gap:4px; align-items:center;">
+                            <button onclick="moveRow(this, -1)" style="padding:2px 4px; border:1px solid #ccc; border-radius:4px; background:#f9f9f9; cursor:pointer; font-size:10px;" title="위로">▲</button>
+                            <button onclick="moveRow(this, 1)" style="padding:2px 4px; border:1px solid #ccc; border-radius:4px; background:#f9f9f9; cursor:pointer; font-size:10px;" title="아래로">▼</button>
+                            <button onclick="this.closest('tr').remove()" style="padding:2px 4px; border:1px solid #ff4d4d; color:white; border-radius:4px; background:#ff4d4d; cursor:pointer; font-size:10px;" title="삭제">✖</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            }
+
+            function moveRow(btn, direction) {
+                const tr = btn.closest('tr');
+                const tbody = tr.parentNode;
+                const index = Array.from(tbody.children).indexOf(tr);
+                if (direction === -1 && index > 0) {
+                    tbody.insertBefore(tr, tbody.children[index - 1]);
+                } else if (direction === 1 && index < tbody.children.length - 1) {
+                    tbody.insertBefore(tr, tbody.children[index + 2]);
+                }
+            }
+function autoSortRows(changedInput = null) {
                 const tbody = document.getElementById('editor-tbody');
                 const rows = Array.from(tbody.querySelectorAll('tr.editor-row'));
                 
@@ -1525,14 +1660,6 @@
                 // 에디터의 최신 상태를 추출
                 const dept = document.getElementById('editor-dept-select').value;
                 
-                // 미리보기 화면(iframe)을 해당 부서 위치로 자동 스크롤
-                const iframe = document.getElementById('report-iframe');
-                if (iframe && iframe.contentWindow) {
-                    iframe.contentWindow.postMessage({
-                        type: 'SCROLL_TO_DEPT',
-                        department: dept
-                    }, '*');
-                }
                 const rows = [];
                 document.querySelectorAll('#editor-tbody tr.editor-row').forEach(tr => {
                     const projectName = tr.querySelector('.row-project-name').value.trim();
@@ -1554,84 +1681,274 @@
                 }, '*');
             }
 
-            async function saveEditorData() {
-                const errorMsg = document.getElementById('editor-error-msg');
-                errorMsg.style.display = 'none';
-                
+            function saveEditorData() {
+                const dept = document.getElementById('editor-dept-select').value;
+                const tbody = document.getElementById('manual-rows');
                 const rows = [];
-                const trs = document.querySelectorAll('#editor-tbody tr');
                 
-                let hasError = false;
-                
-                trs.forEach(tr => {
-                    const category = tr.querySelector('.row-category').value;
-                    const projectNameInput = tr.querySelector('.row-project-name');
-                    const projectName = projectNameInput.value.trim();
-                    const status = tr.querySelector('.row-status').value.trim();
-                    const notes = tr.querySelector('.row-notes').value.trim();
+                const extractText = (html) => {
+                    if (!html) return "";
+                    let text = html.replace(/<br\s*\/?>/gi, '\n');
+                    text = text.replace(/&nbsp;/gi, ' ');
+                    text = text.replace(/<[^>]*>?/gm, '');
+                    text = text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+                    return text.trim();
+                };
+
+                let hasEmptyProject = false;
+
+                Array.from(tbody.children).forEach((tr) => {
+                    const cat = tr.querySelector('.row-category').value;
+                    const no = tr.querySelector('.row-no').innerText.trim();
+                    const projHtml = tr.querySelector('.row-proj').innerHTML;
+                    const projName = extractText(projHtml);
                     
-                    if (projectName === "" && (status !== "" || notes !== "")) {
-                        projectNameInput.style.borderColor = 'red';
-                        hasError = true;
-                    } else {
-                        projectNameInput.style.borderColor = '#ccc';
+                    if (!projName) {
+                        hasEmptyProject = true;
+                        return;
                     }
-                    
-                    if (projectName !== "") {
-                        rows.push({
-                            category: category,
-                            project_name: projectName,
-                            status: status,
-                            notes: notes
-                        });
-                    }
+
+                    const mainTasks = extractText(tr.querySelector('.row-tasks').innerHTML);
+                    const cons = extractText(tr.querySelector('.row-cons').innerHTML);
+                    const future = extractText(tr.querySelector('.row-future').innerHTML);
+                    const remarks = extractText(tr.querySelector('.row-remarks').innerHTML);
+
+                    rows.push({
+                        no: no,
+                        category: cat,
+                        project_name: projName || (cells[0].querySelector('select') ? cells[0].querySelector('select').value : ''),
+                        status: cat,
+                        notes: mainTasks,
+                        main_tasks: mainTasks,
+                        considerations: cons,
+                        future_plans: future,
+                        remarks: remarks
+                    });
                 });
+
+                const mtbody = document.getElementById('meeting-rows');
+                const meeting_rows = [];
+                Array.from(mtbody.children).forEach((tr) => {
+                    const projName = extractText(tr.querySelector('.m-row-proj').innerHTML);
+                    const contents = extractText(tr.querySelector('.m-row-contents').innerHTML);
+                    if (!projName && !contents) return;
+                    meeting_rows.push({
+                        project_name: projName,
+                        date_place: extractText(tr.querySelector('.m-row-date').innerHTML),
+                        attendees: extractText(tr.querySelector('.m-row-attendees').innerHTML),
+                        agenda: extractText(tr.querySelector('.m-row-agenda').innerHTML),
+                        contents: contents
+                    });
+                });
+
+                const payload = {
+                    target_week: _editorTargetWeek,
+                    department: dept,
+                    rows: rows,
+                    meeting_rows: meeting_rows
+                };
+
+                fetch('/api/weekly/save_manual', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('저장 성공! 표에 실시간 반영되었습니다.');
+                        loadEditorData();
+                        
+                        // 스텝2(업로드된 파일 열람) 영역 업데이트
+                        if (typeof loadUploadedImages === 'function') {
+                            loadUploadedImages();
+                        }
+                        
+                        if (_editorTargetWeek === 'current') {
+                            if (window.parent && window.parent.generatePreview) {
+                                window.parent.generatePreview();
+                            } else if (window.syncPreview) {
+                                window.syncPreview(true);
+                            }
+                        }
+                    } else {
+                        const err = document.getElementById('editor-error-msg');
+                        err.style.display = 'block';
+                        err.innerText = data.message || '저장 실패';
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    const errMsg = document.getElementById('editor-error-msg');
+                    errMsg.style.display = 'block';
+                    errMsg.innerText = '네트워크 오류가 발생했습니다.';
+                });
+            }
+
+            // 신규 프로젝트 권한 체크 및 템플릿 로직
+            document.addEventListener('DOMContentLoaded', () => {
+                fetch('/api/check_session')
+                .then(r=>r.json())
+                .then(data => {
+                    if(data.success && data.position) {
+                        const allowed = ['부장', '이사', '상무', '전무', '부사장', '사장', '대표', '대표이사'];
+                        if (allowed.some(ap => data.position.includes(ap)) || data.is_master) {
+                            const btn = document.getElementById('btn-new-project');
+                            if(btn) btn.style.display = 'block';
+                        }
+                    }
+                }).catch(e=>{});
+            });
+
+            function openNewProjectModal() {
+                const dept = document.getElementById('editor-dept-select').value;
+                document.getElementById('new-project-dept').value = dept;
+                updateNewProjectTemplate();
+                document.getElementById('new-project-modal-overlay').style.display = 'flex';
+            }
+
+            function closeNewProjectModal() {
+                document.getElementById('new-project-modal-overlay').style.display = 'none';
+            }
+
+            function updateNewProjectTemplate() {
+                const dept = document.getElementById('new-project-dept').value;
+                const templateArea = document.getElementById('new-project-template-area');
                 
-                if (hasError) {
-                    errorMsg.innerText = "프로젝트명은 필수 입력 항목입니다. 누락된 항목을 붉은색 테두리로 표시했습니다.";
-                    errorMsg.style.display = 'block';
-                    return;
+                let html = '';
+                if (dept.includes('디자인') || dept.includes('삼정건축')) {
+                    html = `
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; margin-bottom:4px; font-size:13px; color:#555; font-weight:600;">설계 개요 / 대지위치</label>
+                            <input type="text" id="np-design-location" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:6px;" placeholder="예: 서울시 강남구 역삼동...">
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; margin-bottom:4px; font-size:13px; color:#555; font-weight:600;">발주처</label>
+                            <input type="text" id="np-design-client" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:6px;" placeholder="예: 대한주택공사">
+                        </div>
+                    `;
+                } else if (dept.includes('도시개발') || dept.includes('도시재생')) {
+                    html = `
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; margin-bottom:4px; font-size:13px; color:#555; font-weight:600;">구역명</label>
+                            <input type="text" id="np-urban-zone" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:6px;" placeholder="예: 한남3구역">
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; margin-bottom:4px; font-size:13px; color:#555; font-weight:600;">사업방식 / 조합설립일</label>
+                            <input type="text" id="np-urban-type" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:6px;" placeholder="예: 재개발 / 2023.05.01">
+                        </div>
+                    `;
+                } else {
+                    html = `
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; margin-bottom:4px; font-size:13px; color:#555; font-weight:600;">비고 / 관련자</label>
+                            <input type="text" id="np-common-remarks" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:6px;" placeholder="기타 정보 입력">
+                        </div>
+                    `;
                 }
-                
-                if (rows.length === 0) {
-                    errorMsg.innerText = "저장할 내용이 없습니다.";
-                    errorMsg.style.display = 'block';
-                    return;
+                templateArea.innerHTML = html;
+            }
+
+            async function submitNewProject() {
+                const dept = document.getElementById('new-project-dept').value;
+                const name = document.getElementById('new-project-name').value.trim();
+                if(!name) { alert("프로젝트명을 입력해주세요."); return; }
+
+                const btn = document.getElementById('btn-submit-new-project');
+                btn.disabled = true;
+                btn.innerText = '생성 중...';
+
+                // 템플릿 데이터 추출
+                let metaData = {};
+                if (dept.includes('디자인')) {
+                    metaData.location = document.getElementById('np-design-location')?.value || '';
+                    metaData.client = document.getElementById('np-design-client')?.value || '';
+                } else if (dept.includes('도시개발') || dept.includes('도시재생')) {
+                    metaData.zone = document.getElementById('np-urban-zone')?.value || '';
+                    metaData.type = document.getElementById('np-urban-type')?.value || '';
+                } else {
+                    metaData.remarks = document.getElementById('np-common-remarks')?.value || '';
                 }
 
-                const department = document.getElementById('editor-dept-select').value;
-                
+                const payload = {
+                    dept_key: dept,
+                    project_data: {
+                        name: name,
+                        id: 'proj_' + Math.random().toString(36).substr(2, 9),
+                        created_at: new Date().toISOString(),
+                        meta: metaData
+                    }
+                };
+
                 try {
-                    const resp = await fetch('/api/weekly/save_manual', {
+                    const res = await fetch('/api/projects/new', {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            target_week: currentEditorWeek,
-                            department: department,
-                            rows: rows
-                        })
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
                     });
-                    const resData = await resp.json();
+                    const data = await res.json();
                     
-                    if (resData.success) {
-                        const btn = document.getElementById('btn-save-editor');
-                        btn.style.background = '#28a745';
-                        btn.innerText = '✅ 저장 및 배포 완료';
-                        setTimeout(() => {
-                            btn.style.background = '#0066cc';
-                            btn.innerText = '💾 수정 완료 및 배포';
-                        }, 2000);
-                        
-                        // iframe도 리로드해서 확실히 DB와 맞춤
-                        document.getElementById('report-iframe').contentWindow.location.reload();
+                    if(data.success) {
+                        closeNewProjectModal();
+                        document.getElementById('new-project-name').value = '';
+                        loadEditorData(); // 화면 갱신
+                        // Toast alert 
+                        showToast('새 프로젝트가 추가되었습니다!');
                     } else {
-                        alert("저장 실패: " + resData.message);
+                        alert(data.message || "생성에 실패했습니다.");
                     }
                 } catch(e) {
-                    alert("서버 통신 오류가 발생했습니다.");
+                    alert("오류가 발생했습니다.");
+                } finally {
+                    btn.disabled = false;
+                    btn.innerText = '프로젝트 생성';
                 }
             }
-        </script>
+</script>
 
+<!-- New Project Modal -->
+<div id="new-project-modal-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center; padding:20px; box-sizing:border-box;">
+    <div style="background:#fff; width:100%; max-width:500px; border-radius:12px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.3);">
+        <div style="padding:20px 24px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center; background:#fafafc;">
+            <h3 style="margin:0; font-size:18px; color:#1d1d1f; letter-spacing:-0.5px;">+ 신규 프로젝트 생성</h3>
+            <button onclick="closeNewProjectModal()" style="background:none; border:none; font-size:24px; cursor:pointer; color:#7a7a7a;">&times;</button>
+        </div>
+        <div style="padding:24px; background:#fff;">
+            
+            <div style="margin-bottom:16px;">
+                <label style="display:block; margin-bottom:6px; font-size:13px; color:#555; font-weight:600;">담당 본부</label>
+                <select id="new-project-dept" onchange="updateNewProjectTemplate()" style="width:100%; padding:10px; border-radius:6px; border:1px solid #ccc; font-weight:bold; font-size:14px; background:#f8f9fa;">
+                    <option value="디자인본부 1소">디자인본부 1소</option>
+                    <option value="디자인본부 2소">디자인본부 2소</option>
+                    <option value="디자인본부 3소">디자인본부 3소</option>
+                    <option value="디자인본부 4소">디자인본부 4소</option>
+                    <option value="도시개발본부 1소">도시개발본부 1소</option>
+                    <option value="도시개발본부 2소">도시개발본부 2소</option>
+                    <option value="도시개발본부 3소">도시개발본부 3소</option>
+                    <option value="도시재생본부 1소">도시재생본부 1소</option>
+                    <option value="도시재생본부 2소">도시재생본부 2소</option>
+                    <option value="도시재생본부 3소">도시재생본부 3소</option>
+                    <option value="전략계획본부">전략계획본부</option>
+                    <option value="삼정건축">삼정건축</option>
+                    <option value="도시계획본부">도시계획본부</option>
+                    <option value="전략기획본부">전략기획본부</option>
+                    <option value="QC팀">QC팀</option>
+                    <option value="CM및감리본부">CM및감리본부</option>
+                    <option value="경영관리본부">경영관리본부</option>
+                </select>
+            </div>
 
-        <!-- MODE 4: MASTER VIEW (제안함) -->
+            <div style="margin-bottom:16px;">
+                <label style="display:block; margin-bottom:6px; font-size:13px; color:#555; font-weight:600;">프로젝트 명 (필수)</label>
+                <input type="text" id="new-project-name" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #0066cc; border-radius:6px; font-size:15px; font-weight:bold;" placeholder="프로젝트 이름을 입력하세요">
+            </div>
+
+            <!-- 본부별 템플릿 필드 영역 -->
+            <div id="new-project-template-area" style="background:#f5f5f7; padding:16px; border-radius:8px; margin-bottom:24px;">
+                <!-- 동적 렌더링 -->
+            </div>
+
+            <button id="btn-submit-new-project" onclick="submitNewProject()" style="width:100%; padding:14px; border-radius:8px; border:none; background:#0066cc; color:#fff; font-weight:bold; font-size:16px; cursor:pointer;">프로젝트 생성</button>
+        </div>
+    </div>
+</div>

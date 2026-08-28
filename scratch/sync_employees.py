@@ -14,36 +14,36 @@ def _hash(text):
 def sync():
     with open(USERS_JSON_PATH, 'r', encoding='utf-8') as f:
         users = json.load(f)
-    
+
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
-    
+
     updated_count = 0
     inserted_count = 0
-    
+
     for username, data in users.items():
         if username == "김중일":
             continue
-            
+
         name = data.get('name')
         department = data.get('department', '')
         position = data.get('position', '')
         phone_masked = data.get('phone', '')
-        
+
         # Extract last 4 digits from masked phone (e.g., 010-****-4913 -> 4913)
         if '-' in phone_masked:
             password = phone_masked.split('-')[-1].strip()
         else:
             password = phone_masked.strip()
-            
+
         username_hash = _hash(name)
         password_hash = _hash(password)
-        
+
         # Check if user exists
         cursor.execute("SELECT id FROM user_accounts WHERE username = ?", (name,))
         row = cursor.fetchone()
-        
+
         if row:
             # Update password
             cursor.execute(
@@ -60,10 +60,10 @@ def sync():
                 (name, username_hash, password_hash, name, department, position)
             )
             inserted_count += 1
-            
+
     conn.commit()
     conn.close()
-    
+
     print(f"Sync complete. Updated: {updated_count}, Inserted: {inserted_count}")
 
 if __name__ == "__main__":

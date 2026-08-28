@@ -32,40 +32,40 @@ conclusions = [
 def run_pipeline():
     today = datetime.datetime.now()
     articles = []
-    
+
     # Generate 20 weekly articles
     for _ in range(20):
         cat = random.choice(categories)
         title = f"[주간 브리핑] {random.choice(topics)}: {random.choice(perspectives)}"
-        
+
         # Weekly items usually correspond to recent days
         days_ago = random.randint(0, 3)
         pub_date = today - datetime.timedelta(days=days_ago)
         date_str = pub_date.strftime("%Y.%m.%d")
-        
+
         meta = f"{random.choice(publishers)} | {date_str}"
-        
+
         # 3단락으로 구성된 긴 요약문 생성 (최소 10줄 이상 분량 확보)
         excerpt_p1 = f"<b>[회의 주요 안건 및 배경]</b><br>{random.choice(subjects)} {random.choice(contexts)} {random.choice(conclusions)}"
         excerpt_p2 = f"<b>[논의 사항 상세]</b><br>이와 관련하여 각 팀별로 심도 깊은 논의가 진행되었습니다. {random.choice(subjects)} {random.choice(contexts)} {random.choice(conclusions)} 진행 과정에서 누락되는 부분이 없도록 더블 체크가 반드시 필요합니다."
         excerpt_p3 = f"<b>[향후 액션 아이템]</b><br>결정된 사안에 대한 후속 조치로서, {random.choice(subjects)} {random.choice(contexts)} {random.choice(conclusions)} 다음 회의 전까지 부여된 태스크의 진척 상황을 전산망에 필히 업데이트해주시기 바랍니다."
-        
+
         excerpt = f"{excerpt_p1}<br><br>{excerpt_p2}<br><br>{excerpt_p3}"
-        
+
         articles.append({
             "category": cat,
             "title": title,
             "excerpt": excerpt,
             "meta": meta
         })
-        
+
     data_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
     os.makedirs(data_dir, exist_ok=True)
-    
+
     out_path = os.path.join(data_dir, 'weekly_articles.json')
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(articles, f, ensure_ascii=False, indent=4)
-        
+
     print(f"Generated {len(articles)} weekly articles at {out_path}")
 
 if __name__ == "__main__":

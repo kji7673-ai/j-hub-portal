@@ -13,7 +13,7 @@ def get_db():
     """SQLite 연결을 반환합니다."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")  # 동시 읽기 성능 향상
+    conn.execute("PRAGMA journal_mode=DELETE")
     return conn
 
 

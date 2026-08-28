@@ -9,7 +9,8 @@ from user_db import (
     create_join_request, get_join_requests, approve_request, reject_request,
     get_request_by_token, consume_token, register_user, check_user_login,
     get_all_members, reset_user_password, get_user_by_reset_token,
-    update_password, toggle_user_active
+    update_password, toggle_user_active,
+    get_setting, set_setting, admin_add_user
 )
 
 user_bp = Blueprint('user', __name__)
@@ -243,6 +244,8 @@ _ADMIN_PAGE = """
         .btn-approve { background: #34c759; color: white; }
         .btn-reject { background: #ff453a; color: white; }
         .btn-reset { background: #ff9f0a; color: white; }
+        .btn-toggle { background: #1a1a1c; color: #ff453a; border: 1px solid #ff453a; }
+        .btn-toggle.restore { color: #34c759; border-color: #34c759; }
         .btn-copy { background: #2c2c2e; color: #2997ff; border: 1px solid #2997ff; }
         .empty { text-align: center; color: #86868b; padding: 40px; font-size: 15px; }
         .token-link { background: #2c2c2e; padding: 8px 14px; border-radius: 8px; font-family: monospace; font-size: 13px; color: #30d158; word-break: break-all; margin-top: 8px; display: none; }
@@ -250,6 +253,11 @@ _ADMIN_PAGE = """
         .stat-card { background: #1d1d1f; border-radius: 14px; padding: 24px; text-align: center; }
         .stat-num { font-size: 36px; font-weight: 700; color: #0066cc; }
         .stat-label { font-size: 13px; color: #86868b; margin-top: 4px; }
+        .admin-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        .admin-form input, .admin-form select { padding: 10px 12px; border: 1px solid #424245; border-radius: 8px; background: #2c2c2e; color: #f5f5f7; font-size: 14px; outline: none; flex: 1; min-width: 140px; }
+        .admin-form input:focus { border-color: #0066cc; }
+        .admin-form button { padding: 10px 16px; border-radius: 8px; border: none; background: #0066cc; color: white; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+        .admin-form button:hover { background: #0071e3; }
     </style>
 </head>
 <body>
@@ -259,6 +267,28 @@ _ADMIN_PAGE = """
     </div>
 
     <div class="stats" id="stats"></div>
+
+    <div class="section">
+        <div class="section-title">
+            신규 가입(오픈) 제어
+            <button id="toggleRegBtn" class="action-btn" onclick="toggleReg()">로딩 중...</button>
+        </div>
+        <div style="color:#86868b;font-size:14px;margin-bottom:20px;">
+            ※ '가입 열림' 상태일 때는 직원들이 /register 페이지에서 초대코드로 직접 가입할 수 있습니다.<br>
+            ※ '가입 닫힘' 상태일 때는 대표이사님이 아래 양식을 통해 직접 사원을 추가해야 합니다.
+        </div>
+
+        <div class="section-title" style="margin-top:40px; border-top: 1px solid #2c2c2e; padding-top:30px;">신규 사원 직접 등록</div>
+        <form class="admin-form" id="addUserForm">
+            <input type="text" id="addName" placeholder="이름 (예: 홍길동)" required>
+            <input type="text" id="addId" placeholder="아이디 (예: hong123)" required>
+            <input type="text" id="addDept" placeholder="부서 (예: 도시개발본부)">
+            <input type="text" id="addPos" placeholder="직급 (예: 과장)">
+            <input type="text" id="addContact" placeholder="연락처 (예: 010-1234-5678)" oninput="document.getElementById('addPw').value = (this.value.replace(/[^0-9]/g, '').slice(-4) || '0000');">
+            <input type="text" id="addPw" placeholder="초기비밀번호 (예: 0000)" value="0000" required>
+            <button type="submit">사원 등록</button>
+        </form>
+    </div>
 
     <div class="section">
         <div class="section-title">
@@ -358,6 +388,7 @@ _ADMIN_PAGE = """
                     <td>${statusChip}</td>
                     <td>
                         <button class="action-btn btn-reset" onclick="resetPw(${m.id}, '${safeName.replace(/'/g, "\\'")}')">비번 초기화</button>
+                        <button class="action-btn btn-toggle ${m.is_active ? '' : 'restore'}" onclick="toggleActive(${m.id}, ${m.is_active})">${m.is_active ? '계정 정지' : '계정 복구'}</button>
                     </td>
                 </tr>
                 <tr id="reset_row_${m.id}" style="display:none;">
@@ -415,7 +446,66 @@ _ADMIN_PAGE = """
             } else { alert(data.message || '초기화 실패'); }
         }
 
+        async function toggleActive(userId, currentStatus) {
+            const actionStr = currentStatus ? '정지(비활성화)' : '복구(활성화)';
+            if(!confirm(`이 계정을 ${actionStr} 하시겠습니까?`)) return;
+            const res = await fetch('/api/user/admin/toggle_active', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_id: userId})
+            });
+            const data = await res.json();
+            if(data.success) { loadData(); }
+            else { alert(data.message || '처리 실패'); }
+        }
+
+        async function loadRegStatus() {
+            const res = await fetch('/api/user/admin/reg_status');
+            const data = await res.json();
+            const btn = document.getElementById('toggleRegBtn');
+            if(data.open) {
+                btn.textContent = '현재: 열림 (닫기)';
+                btn.style.background = '#34c759';
+            } else {
+                btn.textContent = '현재: 닫힘 (열기)';
+                btn.style.background = '#ff453a';
+            }
+        }
+
+        async function toggleReg() {
+            const res = await fetch('/api/user/admin/toggle_registration', {method: 'POST'});
+            const data = await res.json();
+            if(data.success) { loadRegStatus(); }
+        }
+
+        document.getElementById('addUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/user/admin/add_user', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name: document.getElementById('addName').value,
+                    username: document.getElementById('addId').value,
+                    department: document.getElementById('addDept').value,
+                    position: document.getElementById('addPos').value,
+                    password: document.getElementById('addPw').value
+                })
+            });
+            const data = await res.json();
+            if(data.success) {
+                alert('사원이 등록되었습니다.');
+                e.target.reset();
+                document.getElementById('addPw').value = '0000';
+                const contactInput = document.getElementById('addContact');
+                if (contactInput) contactInput.value = '';
+                loadData();
+            } else {
+                alert(data.message || '등록 실패');
+            }
+        });
+
         loadData();
+        loadRegStatus();
     </script>
 </body>
 </html>
@@ -595,29 +685,80 @@ def api_admin_reset_pw():
     return jsonify({"success": False, "message": "초기화 실패"}), 500
 
 
+@user_bp.route('/api/user/admin/toggle_active', methods=['POST'])
+@master_required
+def api_admin_toggle_active():
+    """관리자: 회원 계정 활성/비활성(정지) 토글"""
+    data = request.get_json()
+    user_id = data.get('user_id')
+    if not user_id:
+        return jsonify({"success": False, "message": "사용자 ID가 필요합니다."}), 400
+
+    if toggle_user_active(user_id):
+        return jsonify({"success": True, "message": "상태가 변경되었습니다."})
+    return jsonify({"success": False, "message": "상태 변경 실패"}), 500
+
+
 @user_bp.route('/api/user/change_pw', methods=['POST'])
 def api_change_pw():
     """본인 비밀번호 변경"""
     if not session.get('logged_in'):
         return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
-    
+
     data = request.get_json()
     current_pw = data.get('current_pw')
     new_pw = data.get('new_pw')
-    
+
     if not current_pw or not new_pw or len(new_pw) < 4:
         return jsonify({"success": False, "message": "현재 비밀번호와 4자 이상의 새 비밀번호를 입력해 주세요."}), 400
-        
+
     user_name = session.get('user_name') # display_name
     from user_db import verify_password_by_display_name, update_password
-    
+
     # 1) 현재 비밀번호 확인
     user = verify_password_by_display_name(user_name, current_pw)
     if not user:
         return jsonify({"success": False, "message": "현재 비밀번호가 틀렸습니다."}), 400
-        
+
     # 2) 새 비밀번호 적용
     if update_password(user['id'], new_pw):
         return jsonify({"success": True, "message": "비밀번호가 성공적으로 변경되었습니다."})
     return jsonify({"success": False, "message": "비밀번호 변경 실패"}), 500
+
+
+@user_bp.route('/api/user/admin/reg_status', methods=['GET'])
+@master_required
+def api_admin_reg_status():
+    """관리자: 현재 가입 오픈 여부 반환"""
+    open_status = get_setting('registration_open', 'true') == 'true'
+    return jsonify({"success": True, "open": open_status})
+
+
+@user_bp.route('/api/user/admin/toggle_registration', methods=['POST'])
+@master_required
+def api_admin_toggle_registration():
+    """관리자: 가입 오픈 상태 토글"""
+    current = get_setting('registration_open', 'true')
+    new_status = 'false' if current == 'true' else 'true'
+    set_setting('registration_open', new_status)
+    return jsonify({"success": True, "open": new_status == 'true'})
+
+
+@user_bp.route('/api/user/admin/add_user', methods=['POST'])
+@master_required
+def api_admin_add_user():
+    """관리자: 신규 사원 직접 등록"""
+    data = request.get_json()
+    name = data.get('name', '').strip()
+    username = data.get('username', '').strip()
+    department = data.get('department', '').strip()
+    position = data.get('position', '').strip()
+    password = data.get('password', '').strip()
+
+    if not name or not username or not password:
+        return jsonify({"success": False, "message": "이름, 아이디, 초기비밀번호는 필수입니다."}), 400
+
+    if admin_add_user(username, name, department, position, password):
+        return jsonify({"success": True, "message": "등록 완료"})
+    return jsonify({"success": False, "message": "이미 사용 중인 아이디/이름이거나 등록에 실패했습니다."}), 400
 

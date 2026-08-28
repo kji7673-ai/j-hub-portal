@@ -9,3 +9,8 @@ private/
 .agents/
 scratch/
 brain/
+reports/weekly/uploads/
+reports/
+.git/
+venv/
+scratch/

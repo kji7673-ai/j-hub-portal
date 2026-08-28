@@ -30,14 +30,14 @@ def apply_deterministic_fixes(test_output):
     target_files = [os.path.join(PROJECT_ROOT, 'app.py')]
     if os.path.exists(os.path.join(PROJECT_ROOT, 'routes', 'api_journal.py')):
         target_files.append(os.path.join(PROJECT_ROOT, 'routes', 'api_journal.py'))
-        
+
     for target_file in target_files:
         if not os.path.exists(target_file):
             continue
-            
+
         with open(target_file, 'r', encoding='utf-8') as f:
             content = f.read()
-            
+
         modified = False
         for mod in modules_to_check:
             if re.search(rf"{mod}\.", content) and not re.search(rf"^import\s+{mod}", content, re.MULTILINE):
@@ -45,11 +45,11 @@ def apply_deterministic_fixes(test_output):
                 content = f"import {mod}\n" + content
                 modified = True
                 fixes_applied += 1
-                
+
         if modified:
             with open(target_file, 'w', encoding='utf-8') as f:
                 f.write(content)
-                
+
     return fixes_applied > 0
 
 def format_code():
@@ -76,16 +76,16 @@ def format_code():
 def main():
     print("==========================================")
     print("🤖 Auto-Healer Pipeline Triggered")
-    
+
     format_code()
-    
+
     passed, output = run_tests()
     if passed:
         sys.exit(0)
-        
+
     print("[Auto-Healer] Tests failed! Attempting deterministic auto-fixes...")
     fixed = apply_deterministic_fixes(output)
-    
+
     if fixed:
         print("[Auto-Healer] Fixes applied. Re-running tests...")
         passed_again, output_again = run_tests()

@@ -9,16 +9,12 @@ INDEX_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ind
 BACKUP_PATH = INDEX_PATH + '.bak'
 
 REQUIRED_MARKERS = [
-    ('view-weekly', 1, 'Weekly Report 탭'),
-    ('view-master', 1, 'Master 제안함 탭'),
     ('view-workspace', 1, 'Workspace 뷰'),
     ('view-journal', 1, 'Journal 뷰'),
-    ('iframe', 3, 'Weekly Report + 법규동향 + Workspace iframe'),
-    ('wa-container', 4, 'Workspace 아코디언 섹션'),
-    ('mode-btn', 4, '모드 전환 버튼'),
+    ('mode-btn', 2, '모드 전환 버튼'),
 ]
 
-MIN_FILE_SIZE = 50000  # 50KB 미만이면 비정상
+MIN_FILE_SIZE = 2000  # 403 Forbidden 등으로 기사가 0건 수집될 경우를 대비해 임시로 하향 조정 (기존 50000)
 
 def validate():
     if not os.path.exists(INDEX_PATH):

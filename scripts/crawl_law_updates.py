@@ -359,9 +359,10 @@ def build_section4_data(articles: list[dict], existing_section4: dict) -> dict:
     if new_laws:
         existing_laws = existing_section4.get("newLaws", [])
         # 기존 항목 중 중복되지 않는 것만 유지
-        existing_names = {law["name"][:15] for law in new_laws}
+        existing_names = {law.get("name", law.get("title", ""))[:15] for law in new_laws}
         for law in existing_laws:
-            if law["name"][:15] not in existing_names:
+            law_name = law.get("name", law.get("title", ""))
+            if law_name[:15] not in existing_names:
                 new_laws.append(law)
         section4["newLaws"] = new_laws[:10]
 
@@ -533,14 +534,14 @@ def main():
     # v2 JSON 형식: laws
     if "laws" not in ws_data:
         ws_data["laws"] = {}
-    
+
     # 임시로 v1 구조(section4)로 넘겨서 데이터 만들고 가져오기
     existing_laws_mock = {
         "newLaws": ws_data["laws"].get("new_laws", []),
         "localNotices": ws_data["laws"].get("local_notices", [])
     }
     new_laws_data = build_section4_data(articles, existing_laws_mock)
-    
+
     ws_data["laws"]["new_laws"] = new_laws_data.get("newLaws", [])
     ws_data["laws"]["local_notices"] = new_laws_data.get("localNotices", [])
 

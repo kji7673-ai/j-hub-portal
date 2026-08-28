@@ -505,7 +505,7 @@ def parse_schedule_items(soup: BeautifulSoup) -> list:
     today = datetime.now()
     current_month = today.month
     current_day = today.day
-    
+
     filtered_items = []
     for item in schedule_items:
         parts = item['date'].split('/')
@@ -519,7 +519,7 @@ def parse_schedule_items(soup: BeautifulSoup) -> list:
             filtered_items.append(item)
         except (ValueError, IndexError):
             pass
-            
+
     return filtered_items[:10]
 
 
@@ -573,7 +573,7 @@ def merge_into_workspace(ws_data: dict,
             if '디자인' in d['name']: design.extend(d['projects'])
             elif '개발' in d['name'] or '재생' in d['name']: urban_dev.extend(d['projects'])
             elif '계획' in d['name']: urban_plan.extend(d['projects'])
-        
+
         if design: ws_data['projects']['design_dept'] = design
         if urban_dev: ws_data['projects']['urban_dev_dept'] = urban_dev
         if urban_plan: ws_data['projects']['urban_plan_dept'] = urban_plan

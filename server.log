@@ -1,7 +1,0 @@
-⚠️ [보안] FLASK_SECRET_KEY 환경변수가 설정되지 않았습니다. 운영 서버에서는 반드시 설정하세요.
-Traceback (most recent call last):
-  File "/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/app.py", line 115, in <module>
-    from db.supabase_client import get_supabase_client
-  File "/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/db/supabase_client.py", line 2, in <module>
-    from supabase import create_client, Client
-ModuleNotFoundError: No module named 'supabase'

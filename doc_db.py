@@ -11,7 +11,7 @@ DB_PATH = os.path.join(os.path.dirname(__file__), 'edu_data.db')
 def get_db():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA journal_mode=DELETE")
     return conn
 
 def init_doc_tables():
@@ -81,10 +81,10 @@ def update_document_status(doc_id, status, delta_draft=None, extracted_text=None
         if extracted_text is not None:
             query += ", extracted_text = ?"
             params.append(extracted_text)
-            
+
         query += " WHERE id = ?"
         params.append(doc_id)
-        
+
         conn.execute(query, tuple(params))
         conn.commit()
         return True

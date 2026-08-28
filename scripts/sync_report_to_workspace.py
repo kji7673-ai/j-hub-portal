@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 sync_report_to_workspace.py
-정비사업통합검토보고서(Markdown/HTML)의 주요 데이터를 파싱하여 
+정비사업통합검토보고서(Markdown/HTML)의 주요 데이터를 파싱하여
 J-Hub의 workspace.json에 주입하는 스크립트 (Phase 2 연동 테스트용)
 """
 
@@ -25,18 +25,18 @@ def extract_data_from_report(report_path):
     실제 보고서(MD/HTML) 파일을 읽고 BeautifulSoup으로 데이터를 파싱합니다.
     """
     print(f"📄 '{report_path}' 에서 데이터를 파싱합니다...")
-    
+
     extracted = {
         "siteUpdates": [],
         "newSchedule": []
     }
-    
+
     try:
         from bs4 import BeautifulSoup
-        
+
         with open(report_path, 'r', encoding='utf-8') as f:
             soup = BeautifulSoup(f, 'html.parser')
-            
+
         # 1. 현장 핵심 변동 파싱 (Summary Box 내의 h3 이후 ul li 탐색)
         summary_boxes = soup.find_all('div', class_='summary-box')
         for box in summary_boxes:
@@ -53,13 +53,13 @@ def extract_data_from_report(report_path):
                                 name = parts[0].strip()
                                 desc = parts[1].strip()
                                 extracted["siteUpdates"].append({"name": name, "desc": desc})
-                                
+
         # 2. 일정표 파싱 (추후 상세 테이블 파싱 등으로 고도화 가능)
         # 우선은 더미로 몇 가지 일정을 세팅 (보고서 테이블 구조에 따라 변경)
         extracted["newSchedule"] = [
             { "date": "다음 주", "weekday": "예정", "event": "주요 회의", "note": "보고서 자동 추출 일정", "important": True }
         ]
-        
+
     except ImportError:
         print("\n" + "="*50)
         print("🚨 [CRITICAL ERROR] BeautifulSoup4(bs4) 라이브러리가 설치되어 있지 않습니다!")
@@ -75,40 +75,40 @@ def extract_data_from_report(report_path):
         }
     except Exception as e:
         print(f"⚠️ 파싱 중 에러 발생: {e}")
-        
+
     return extracted
 
 def main():
     if len(sys.argv) < 2:
         print("사용법: python3 sync_report_to_workspace.py <보고서_파일_경로>")
         sys.exit(1)
-        
+
     report_path = sys.argv[1]
-    
+
     print("🚀 보고서 데이터 -> J-Workspace 연동 파이프라인 시작...")
-    
+
     ws_data = load_workspace()
     extracted = extract_data_from_report(report_path)
-    
+
     # Section 1: 현장 핵심 변동 업데이트
     if "section1" not in ws_data:
         ws_data["section1"] = {"siteUpdates": []}
-    
+
     # 기존 업데이트 내역을 밀어내거나 병합 (최근 5건 유지)
     current_updates = extracted["siteUpdates"] + ws_data["section1"].get("siteUpdates", [])
     ws_data["section1"]["siteUpdates"] = current_updates[:5]
-    
+
     # Section 3: 일정표 업데이트
     if "section3" not in ws_data:
         ws_data["section3"] = []
-    
+
     current_schedules = extracted["newSchedule"] + ws_data.get("section3", [])
     ws_data["section3"] = current_schedules[:5]
-    
+
     # 최종 업데이트 시간 변경
     now_str = datetime.now().strftime("%Y.%m.%d %H:%M (보고서 연동 완료)")
     ws_data["lastUpdated"] = now_str
-    
+
     save_workspace(ws_data)
     print(f"✅ {WORKSPACE_JSON} 업데이트 성공!")
 

@@ -28,10 +28,10 @@ def extract_text_from_image(image_path: str) -> str:
         api_key = os.environ.get("GEMINI_API_KEY")
         if not api_key:
             return "[Error] GEMINI_API_KEY is not set."
-            
+
         with open(image_path, "rb") as image_file:
             base64_image = base64.b64encode(image_file.read()).decode('utf-8')
-        
+
         ext = image_path.lower().split('.')[-1]
         mime_type = "image/jpeg"
         if ext in ['png']: mime_type = "image/png"
@@ -59,12 +59,12 @@ def extract_text_from_image(image_path: str) -> str:
         response = requests.post(url, headers=headers, json=payload, timeout=30)
         response.raise_for_status()
         result = response.json()
-        
+
         try:
             return result['candidates'][0]['content']['parts'][0]['text'].strip()
         except KeyError:
             return f"[Error] Gemini API 응답 형식 오류: {result}"
-            
+
     except Exception as e:
         print(f"[Image Extract Error] {e}")
         return f"[Error] Gemini API 실패: {str(e)}"
@@ -72,10 +72,10 @@ def extract_text_from_image(image_path: str) -> str:
 def process_and_save_upload(file_id: str, file_path: str, uploader: str, original_name: str, department: str, week: str):
     """백그라운드에서 파일 파싱 후 DB에 업데이트"""
     print(f"[{file_id}] Background processing started: {file_path}")
-    
+
     extracted_text = ""
     lower_path = file_path.lower()
-    
+
     if lower_path.endswith(".pdf"):
         extracted_text = extract_text_from_pdf(file_path)
     elif lower_path.endswith(('.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp')):
@@ -91,7 +91,7 @@ def process_and_save_upload(file_id: str, file_path: str, uploader: str, origina
     # manifest.json 경로 계산 (app.py 기준)
     base_dir = os.path.dirname(os.path.dirname(__file__))
     manifest_path = os.path.join(base_dir, 'reports', 'weekly', 'uploads', 'manifest.json')
-    
+
     # 3번 재시도 (파일 락 방지)
     import time
     max_retries = 3
@@ -99,9 +99,9 @@ def process_and_save_upload(file_id: str, file_path: str, uploader: str, origina
         try:
             manifest = []
             if os.path.exists(manifest_path):
-                with open(manifest_path, 'r', encoding='utf-8') as f:
+                with open(manifest_path, 'r', encoding='utf-8', errors='replace') as f:
                     manifest = json.load(f)
-            
+
             # 대상 찾기 (업로드 시 app.py에서 먼저 생성함)
             found = False
             for entry in manifest:
@@ -111,7 +111,7 @@ def process_and_save_upload(file_id: str, file_path: str, uploader: str, origina
                     entry['updated_at'] = datetime.datetime.now().isoformat()
                     found = True
                     break
-                    
+
             if not found:
                 # 못 찾았을 경우 새로 추가 (Fall back)
                 manifest.append({
@@ -124,11 +124,11 @@ def process_and_save_upload(file_id: str, file_path: str, uploader: str, origina
                     "status": "pending",
                     "timestamp": datetime.datetime.now().isoformat()
                 })
-                
+
             # 쓰기
             with open(manifest_path, 'w', encoding='utf-8') as f:
                 json.dump(manifest, f, ensure_ascii=False, indent=2)
-                
+
             print(f"[{file_id}] Successfully saved to manifest.json")
             break
         except Exception as e:

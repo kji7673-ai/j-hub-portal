@@ -8,7 +8,7 @@ def test_load_manifest():
     bucket = storage_client.bucket(gcs_bucket)
     blob = bucket.blob("reports/weekly/uploads/manifest.json")
     print("exists?", blob.exists())
-    
+
     if blob.exists():
         blob.download_to_filename("manifest_test_download.json")
         with open("manifest_test_download.json", "r", encoding="utf-8") as f:

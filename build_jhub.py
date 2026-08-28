@@ -7,7 +7,7 @@ def read_file(path):
 # Let's build the Swiss Grid Design CSS
 swiss_css = '''
 <style>
-/* 
+/*
 =====================================================
 Swiss Grid & Architecture Minimalism (J-Hub v2.0)
 =====================================================
@@ -166,12 +166,12 @@ app_logic = '''
 <script>
     // Authentication Logic
     ''' + auth_data_js + '''
-    
+
     async function attemptLogin() {
         const name = document.getElementById("login-name").value.trim();
         const pass = document.getElementById("login-pass").value.trim();
         const err = document.getElementById("login-error");
-        
+
         if(allowedUsersHash[name]) {
             const hashedPass = await sha256(pass);
             if (hashedPass === allowedUsersHash[name]) {
@@ -197,7 +197,7 @@ app_logic = '''
     function switchMode(mode) {
         document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
-        
+
         document.getElementById('btn-' + mode).classList.add('active');
         document.getElementById('view-' + mode).classList.add('active');
     }
@@ -250,7 +250,7 @@ html_template = f'''<!DOCTYPE html>
         <div id="view-journal" class="page-view active">
             {{page_reading}}
         </div>
-        
+
         <!-- MODE 2: WORKSPACE (Dashboard + Projects + Calendar + Laws) -->
         <div id="view-workspace" class="page-view">
             <div class="workspace-grid">
@@ -269,7 +269,7 @@ html_template = f'''<!DOCTYPE html>
             </div>
         </div>
     </div>
-    
+
     {{sha_script}}
     {{app_logic}}
 

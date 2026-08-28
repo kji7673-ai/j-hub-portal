@@ -16,12 +16,12 @@ COLUMN_MAPPING = {
     "next_plans": "향후 계획/진행방향",
     "issues": "문제점 및 대책",
     "note": "비고",
-    
+
     # 경영관리본부 등 재무 본부
     "contract_amount": "계약금액",
     "expected_collection": "당월수금예정",
     "actual_collection": "수금완료액",
-    
+
     # 회의록 등
     "meeting_date": "일시/장소",
     "attendees": "참석자",
@@ -55,7 +55,7 @@ def get_current_target_week():
 
 def build_html_for_dept(dept_en, items, current_week):
     dept_ko = DEPT_MAPPING.get(dept_en, dept_en.upper())
-    
+
     html = f"""
 <section class="dept-section">
     <h2 class="dept-heading" id="dept-heading-{dept_ko}">■ {dept_ko}</h2>
@@ -65,47 +65,47 @@ def build_html_for_dept(dept_en, items, current_week):
     # 컬럼 결정 (첫 번째 아이템의 data 키를 기준)
     if not items:
         return ""
-        
+
     all_keys = []
     for item in items:
         for k in item.get('data', {}).keys():
             if k not in all_keys:
                 all_keys.append(k)
-                
+
     headers_html = "<tr><th>상태</th><th>프로젝트명</th><th>작성자</th>"
     for k in all_keys:
         headers_html += f"<th>{COLUMN_MAPPING.get(k, k)}</th>"
     headers_html += "</tr>"
-    
+
     html += f"<thead>{headers_html}</thead><tbody>"
-    
+
     for item in items:
         # TTL 로직: 상태가 'done'(완료)이고, target_week가 현재 생성하는 주차보다 과거이면 Soft Delete(스킵)
         status = item.get('status', 'in_progress')
         target_week = item.get('target_week', '')
-        
+
         # 간단한 TTL 검증: 문자열 비교로 과거 주차 식별 (예: 2026-W07-1 < 2026-W07-2)
         if status == 'done' and target_week != current_week:
             continue
-            
+
         # 상태 색상 및 한글 표시
         status_ko = {"in_progress": "진행", "focus": "중점", "issue": "문제", "done": "완료"}.get(status, status)
-        
+
         row_html = f"<tr>"
         row_html += f"<td style='text-align:center;'>{status_ko}</td>"
         row_html += f"<td style='font-weight:bold;'>{item.get('project_name', '')}</td>"
         row_html += f"<td style='text-align:center;'>{item.get('author', '')}</td>"
-        
+
         data_dict = item.get('data', {})
         for k in all_keys:
             val = data_dict.get(k, "")
             # 간단한 이스케이프 및 줄바꿈 처리
             val_escaped = str(val).replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>")
             row_html += f"<td class='pre'>{val_escaped}</td>"
-        
+
         row_html += "</tr>"
         html += row_html
-        
+
     html += "</tbody></table></div></section>"
     return html
 
@@ -122,7 +122,7 @@ def download_journals_from_gcs():
         bucket = client.bucket(bucket_name)
         prefix = 'reports/weekly/journals/'
         blobs = bucket.list_blobs(prefix=prefix)
-        
+
         download_count = 0
         for blob in blobs:
             if blob.name.endswith('.json'):
@@ -139,27 +139,27 @@ def download_journals_from_gcs():
 def main():
     print("=" * 60)
     print("🚀 Zero-Reporting JSON 렌더링 엔진 가동")
-    
+
     # 0. Cloud Run 휘발성 스토리지 대비 GCS 동기화
     download_journals_from_gcs()
-    
+
     pattern = os.path.join(REPORTS_DIR, '*주간*보고*.html')
     files = glob.glob(pattern)
     if not files:
         print("❌ 기존 보고서를 찾을 수 없습니다.")
         return
-        
+
     files.sort(reverse=True)
     target_path = files[0]
-    
+
     # 보고서 파일명에서 현재 주차 유추 (간략히)
     # 실제 시스템에선 파라미터나 환경변수로 주입받는 것이 안전
     current_week = get_current_target_week()
     print(f"📅 Target Week (추정): {current_week}")
-    
+
     # 1. 모든 JSON 수집 (과거 주차 폴더 포함)
     json_files = glob.glob(os.path.join(JOURNALS_DIR, '**', '*.json'), recursive=True)
-    
+
     dept_items = {}
     for jf in json_files:
         try:
@@ -171,12 +171,12 @@ def main():
                 dept_items[d].append(item)
         except Exception as e:
             print(f"Error reading JSON {jf}: {e}")
-            
+
     # 2. HTML 렌더링
     injection_html = "<!-- ========================================== -->\n"
     injection_html += "<!-- 📝 Zero-Reporting JSON 자동 주입 섹션 -->\n"
     injection_html += "<!-- ========================================== -->\n"
-    
+
     for dept_en, items in dept_items.items():
         # 프로젝트 ID 기준으로 최신 항목만 남기는 로직(De-duplication)이 필요
         # timestamp 기준 최신본 추출
@@ -188,24 +188,24 @@ def main():
             else:
                 if it.get('timestamp', '') > latest_items[pid].get('timestamp', ''):
                     latest_items[pid] = it
-                    
+
         sorted_items = list(latest_items.values())
         # 최신 항목으로 HTML 빌드
         html_chunk = build_html_for_dept(dept_en, sorted_items, current_week)
         injection_html += html_chunk
-        
+
     # 3. HTML 파일에 주입
     with open(target_path, 'r', encoding='utf-8') as f:
         content = f.read()
-        
+
     # 기존 주입 블록 제거 (멱등성 보장)
     content = re.sub(
-        r'<!-- ========================================== -->\n<!-- 📝 Zero-Reporting JSON 자동 주입 섹션 -->.*?</body></html>',
+        r'<!-- ========================================== -->\s*<!-- 📝 Zero-Reporting JSON 자동 주입 섹션 -->.*?</body>\s*</html>',
         '</body></html>',
         content,
         flags=re.DOTALL
     )
-        
+
     # 닫는 태그 직전에 삽입
     idx = content.rfind('</body>')
     if idx != -1:

@@ -10,3 +10,7 @@ feedback_db.json
 venv/
 node_modules/
 reports/weekly/uploads/*
+server.log
+script_output.txt
+*.bak
+*.patch

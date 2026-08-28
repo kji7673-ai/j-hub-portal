@@ -48,16 +48,16 @@ def enrich_article(title: str, category: str, publisher: str) -> ArticleEnrichme
     당신은 건축, 부동산, 도시 정책 전문 에디터입니다.
     다음 기사 제목을 바탕으로 10줄 이상의 상세하고 깊이 있는 본문(excerpt)을 작성하고,
     본문에 등장하는 전문 용어 3개 이상의 뜻풀이(glossary)를 작성해 주세요.
-    
+
     기사 카테고리: {category}
     언론사: {publisher}
     기사 제목: {title}
-    
+
     반드시 다음 사항을 지켜주세요:
     1. 본문(excerpt)은 절대로 1~2줄로 요약하지 마시고, 최소 10문장 이상으로 풍부한 배경지식과 분석을 덧붙여 작성하세요. (치명적 결함 방지)
     2. 용어 설명(glossary)은 실무자에게 도움되는 수준으로 명확히 작성하세요.
     """
-    
+
     completion = client.beta.chat.completions.parse(
         model="gpt-4o-mini",
         messages=[
@@ -79,7 +79,7 @@ def generate_daily_analect() -> AnalectGeneration:
     2. korean: 한국어 해석 (따옴표로 감싸서)
     3. characters: 문장에 포함된 주요 한자들의 개별 음과 뜻. color는 기본적으로 "#1d1d1f"를 사용하되, 강조하고 싶은 핵심 한자 1~2개는 "#0066cc" (파란색)으로 지정하세요.
     """
-    
+
     completion = client.beta.chat.completions.parse(
         model="gpt-4o-mini",
         messages=[
@@ -96,7 +96,7 @@ def main():
     if not os.environ.get("OPENAI_API_KEY"):
         print("❌ OPENAI_API_KEY 환경 변수가 설정되어 있지 않습니다.")
         sys.exit(1)
-        
+
     supabase = get_supabase_client()
     if not supabase:
         print("❌ Supabase 클라이언트 연결 실패.")
@@ -119,25 +119,25 @@ def main():
     if not os.path.exists(data_path):
         print(f"❌ {data_path} 파일이 없습니다. pipeline_daily.py를 먼저 실행하세요.")
         sys.exit(1)
-        
+
     with open(data_path, 'r', encoding='utf-8') as f:
         articles = json.load(f)
-        
+
     # 시연을 위해 상위 5개의 기사만 심층 확장 처리 (전체 처리 시 토큰/시간 과다 소모 방지)
     top_n = 5
     print(f"총 {len(articles)}개 기사 중 상위 {top_n}개를 심층 확장하여 DB에 적재합니다.")
-    
+
     for i, article in enumerate(articles[:top_n]):
         title = article.get("title", "")
         cat = article.get("category", "")
         meta = article.get("meta", "")
         publisher = meta.split("|")[0].strip() if "|" in meta else "알 수 없음"
-        
+
         print(f"   ({i+1}/{top_n}) 기사 분석 중: {title[:30]}...")
-        
+
         try:
             enriched = enrich_article(title, cat, publisher)
-            
+
             # DB 삽입
             supabase.table('articles').insert({
                 "category": cat,
@@ -149,7 +149,7 @@ def main():
             print(f"     ✅ DB 적재 완료 (본문 길이: {len(enriched.excerpt)}자, 용어 설명: {len(enriched.glossary)}개)")
         except Exception as e:
             print(f"     ❌ 에러 발생: {e}")
-            
+
     print("\n🚀 [3/3] 작업 완료!")
     print("프론트엔드 연동을 위해 /api/articles 및 /api/analects 엔드포인트를 호출하여 결과를 확인하세요.")
 

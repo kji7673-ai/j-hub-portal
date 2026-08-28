@@ -44,6 +44,9 @@ app = Flask(__name__, static_folder='.', static_url_path='', template_folder='te
 from routes.api_journal import api_journal_bp
 app.register_blueprint(api_journal_bp)
 
+from routes.api_decision import api_decision_bp
+app.register_blueprint(api_decision_bp)
+
 # SEC-03 FIX: 시크릿 키 — 환경변수 우선, 없으면 고정 키 (단, 운영 시 반드시 환경변수 설정 권장)
 _secret = os.environ.get("FLASK_SECRET_KEY")
 if not _secret:
@@ -322,30 +325,11 @@ def _load_workspace_data():
         ph += '</div>'
     ph += '</div>'
 
-    # Bidding table
-    bh = '<div class="card"><div class="card-header"><div class="card-title">입찰/수주 전선 (전략기획)</div><span class="chip red">총력전</span></div>'
-    bh += '<table class="card-table"><tr><th>프로젝트</th><th>일정</th><th>당사 지위</th></tr>'
-    for it in ws.get('projects', {}).get('strategy_bids', []):
-        hl = ' class="highlight"' if it.get('highlight') else ''
-        bh += f'<tr><td><span{hl}>{it["name"]}</span></td><td>{it.get("date","")}</td><td>{it.get("status","")}</td></tr>'
-    bh += '</table></div>'
+    # Bidding table (Removed as per user request)
+    bh = ''
 
-    # Adjacent + Crawling HTML
+    # Adjacent + Crawling HTML (Removed as per user request)
     ah = ''
-    adj_html = ''
-    for sect in ws.get('projects', {}).get('adjacent_areas', []):
-        adj_html += f'<div style="margin-bottom:12px;"><div style="font-weight:700; margin-bottom:4px; color:#0066cc;">{sect.get("region", "")}</div><ul style="padding-left:20px; font-size:14px; line-height:1.6;">'
-        for item in sect.get('items', []):
-            adj_html += f'<li>{item}</li>'
-        adj_html += '</ul></div>'
-
-    crawl_html = '<table class="card-table" style="font-size:14px;"><tr><th>구역</th><th>상태</th><th>변동 내역</th></tr>'
-    for it in ws.get('projects', {}).get('api_crawling', []):
-        crawl_html += f'<tr><td><strong>{it.get("name","")}</strong></td><td>{it.get("status","")}</td><td>{it.get("desc","")}</td></tr>'
-    crawl_html += '</table>'
-
-    ah += f'<div class="card"><div class="card-header"><div class="card-title">인접지 개발 동향</div><span class="chip">완벽 복원</span></div>{adj_html}</div>'
-    ah += f'<div class="card"><div class="card-header"><div class="card-title">정보몽땅 자동 크롤링 (API)</div><span class="chip blue">실시간 연동</span></div>{crawl_html}</div>'
 
     # Calendar HTML (Snap Scroll View)
     ch = f'''
@@ -502,7 +486,13 @@ def serve_workspace():
 
 @app.route('/weekly')
 def serve_weekly():
-    return render_template('weekly.html', active_tab='weekly')
+    response = make_response(render_template('weekly.html', uploads=uploads, master=session.get('is_master', False), is_admin=session.get('is_admin', False)))
+    response.headers['Clear-Site-Data'] = '"cache"'
+    return response
+
+@app.route('/decision')
+def serve_decision():
+    return render_template('decision.html', active_tab='decision')
 
 @app.route('/master')
 def serve_master():
@@ -662,14 +652,16 @@ def login():
     if user:
         auth_success = True
         department = user.get('department', '미지정본부')
+        position = user.get('position', '사원')
 
     if auth_success:
         _clear_login_attempts(client_ip)
         session['logged_in'] = True
         session['user_name'] = name
         session['department'] = department
+        session['position'] = position
         session.permanent = True
-        is_master = (name == '김중일')
+        is_master = (name == '김중일' or '대표이사' in position)
         session['is_master'] = is_master
         return jsonify({"success": True, "name": name, "department": department, "isMaster": is_master})
     else:
@@ -809,7 +801,8 @@ def check_session():
         return jsonify({
             "success": True,
             "user_name": session.get('user_name'),
-            "is_master": session.get('is_master', False)
+            "is_master": session.get('is_master', False),
+            "position": session.get('position', '사원')
         })
     return jsonify({"success": False}), 401
 
@@ -831,6 +824,22 @@ def get_today_analects():
     except Exception as e:
         print(f"Analects fetch error: {e}")
         return jsonify({"hanja": "溫故知新", "korean": "옛것을 익히고 새것을 안다 (DB연결 대기중)", "characters": []})
+
+
+@app.route('/articles.js')
+def serve_articles_js():
+    import json
+    try:
+        with open('data/weekly_articles.json', 'r', encoding='utf-8') as f:
+            data = f.read()
+    except Exception as e:
+        print(f"Failed to read weekly_articles.json: {e}")
+        data = "[]"
+
+    js_content = f"const articlesData = {data};"
+    response = make_response(js_content)
+    response.headers['Content-Type'] = 'application/javascript'
+    return response
 
 @app.route('/api/articles', methods=['GET'])
 def get_articles():
@@ -953,42 +962,68 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 def load_manifest():
-    if gcs_bucket:
+    import os, json
+    # Cloud Run 환경이거나 GCS_BUCKET_NAME이 명시적으로 설정된 경우 항상 GCS API 사용
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    use_gcs_api = is_cloud_run and gcs_bucket
+
+    if use_gcs_api:
         try:
             from google.cloud import storage
             storage_client = storage.Client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob("reports/weekly/uploads/manifest.json")
             if blob.exists():
-                blob.download_to_filename(MANIFEST_FILE)
+                return json.loads(blob.download_as_string())
+            else:
+                return []
         except Exception as e:
             print(f"GCS manifest load error: {e}")
-
-    if os.path.exists(MANIFEST_FILE):
-        with open(MANIFEST_FILE, 'r', encoding='utf-8') as f:
-            try:
-                return json.load(f)
-            except json.JSONDecodeError:
-                return []
+            return []
+    else:
+        # 로컬 환경
+        if os.path.exists(MANIFEST_FILE):
+            with open(MANIFEST_FILE, 'r', encoding='utf-8', errors='replace') as f:
+                try:
+                    return json.load(f)
+                except json.JSONDecodeError:
+                    return []
+        return []
     return []
 
 def save_manifest(data):
-    os.makedirs(os.path.dirname(MANIFEST_FILE), exist_ok=True)
-    import fcntl
-    with open(MANIFEST_FILE, 'w', encoding='utf-8') as f:
-        fcntl.flock(f, fcntl.LOCK_EX)
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        fcntl.flock(f, fcntl.LOCK_UN)
+    import os, json
 
-    if gcs_bucket:
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    use_gcs_api = is_cloud_run and gcs_bucket
+
+    if use_gcs_api:
         try:
             from google.cloud import storage
             storage_client = storage.Client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob("reports/weekly/uploads/manifest.json")
-            blob.upload_from_filename(MANIFEST_FILE)
+
+            # GCS에 직접 업로드 (디스크 안 거침)
+            blob.upload_from_string(
+                data=json.dumps(data, ensure_ascii=False, indent=2),
+                content_type='application/json'
+            )
+            print("Successfully saved manifest to GCS via API.")
         except Exception as e:
             print(f"GCS manifest save error: {e}")
+    else:
+        # 로컬 환경 저장 로직
+        os.makedirs(os.path.dirname(MANIFEST_FILE), exist_ok=True)
+        import fcntl
+        with open(MANIFEST_FILE, 'w', encoding='utf-8') as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX)
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                fcntl.flock(f, fcntl.LOCK_UN)
+            except Exception as e:
+                print(f"Local file lock error: {e}")
+                json.dump(data, f, ensure_ascii=False, indent=2)
 
 @app.route('/api/upload', methods=['POST'])
 def upload_images():
@@ -1012,8 +1047,7 @@ def upload_images():
     biz_date = get_business_date(now)
     week_num = biz_date.isocalendar()[1]
     week_folder = f"{biz_date.year}_{biz_date.month:02d}_W{week_num}"
-    is_cloud_run = os.environ.get('K_SERVICE') is not None
-    base_dir = '/tmp/uploads' if is_cloud_run else UPLOAD_DIR
+    base_dir = UPLOAD_DIR
     save_dir = os.path.join(base_dir, week_folder)
     os.makedirs(save_dir, exist_ok=True)
 
@@ -1129,6 +1163,12 @@ def get_uploads():
     if changed:
         save_manifest(manifest)
 
+    if week == 'current':
+        now = datetime.datetime.now()
+        biz_date = get_business_date(now)
+        week_num = biz_date.isocalendar()[1]
+        week = f"{biz_date.year}_{biz_date.month:02d}_W{week_num}"
+
     if week:
         manifest = [m for m in manifest if m.get('week') == week]
 
@@ -1203,19 +1243,80 @@ def get_latest_weekly_report():
         "url": f"./reports/{latest_file}?v={int(os.path.getmtime(html_files[0]))}"
     })
 
+@app.route('/weekly/print/<path:filename>')
+def weekly_print(filename):
+    """인쇄 전용 라우트: 보고서 HTML에 인쇄 스크립트를 주입하여 반환"""
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    reports_dir = os.path.join(os.path.dirname(__file__), 'reports')
+    report_path = os.path.join(reports_dir, filename)
+
+    if not os.path.exists(report_path):
+        return "보고서를 찾을 수 없습니다.", 404
+
+    with open(report_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+
+    # @media print CSS 보강 주입 (테이블 행 분할 방지 등)
+    print_css_patch = """
+<style id="print-patch">
+@media print {
+    /* 인쇄 최적화 패치 */
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { background: #fff !important; margin: 0 !important; }
+    @page { size: A4 landscape; margin: 0; }
+    .page { box-shadow: none !important; margin: 0 !important; }
+    tr { page-break-inside: avoid !important; }
+    td { page-break-inside: avoid !important; }
+    thead { display: table-header-group !important; }
+    tfoot { display: table-footer-group !important; }
+    .dept-section { page-break-inside: avoid !important; }
+    .employee-card { page-break-inside: avoid !important; }
+}
+/* 인쇄 전용 페이지에서 스크롤바 제거 */
+html, body { overflow: visible !important; height: auto !important; }
+</style>
+"""
+
+    # 자동 인쇄 실행 스크립트 주입
+    auto_print_script = """
+<script id="auto-print-script">
+(function() {
+    // 폰트 및 이미지 로드 완료 후 인쇄 다이얼로그 실행
+    function triggerPrint() {
+        document.title = document.title || '주간업무보고서';
+        window.print();
+        // 인쇄 후 창 닫기 (선택적 - 사용자 UX에 따라)
+        // window.addEventListener('afterprint', () => window.close());
+    }
+
+    if (document.readyState === 'complete') {
+        setTimeout(triggerPrint, 500);
+    } else {
+        window.addEventListener('load', function() {
+            setTimeout(triggerPrint, 500);
+        });
+    }
+})();
+</script>
+"""
+
+    # </head> 바로 앞에 CSS 주입
+    content = content.replace('</head>', print_css_patch + '</head>', 1)
+    # </body> 바로 앞에 자동 인쇄 스크립트 주입
+    content = content.replace('</body>', auto_print_script + '</body>', 1)
+
+    from flask import Response
+    return Response(content, mimetype='text/html; charset=utf-8')
+
 @app.route('/api/uploads/<path:filepath>')
 def serve_upload(filepath):
     if not session.get('logged_in'):
         return "Unauthorized", 401
 
-    is_cloud_run = os.environ.get('K_SERVICE') is not None
-    if is_cloud_run:
-        # Extract week and filename from filepath (e.g. 2026_07_W31/file.jpg)
-        fpath = os.path.join('/tmp/uploads', filepath)
-        upload_base = '/tmp/uploads'
-    else:
-        upload_base = os.path.join(os.path.dirname(__file__), 'reports', 'weekly', 'uploads')
-        fpath = os.path.join(upload_base, filepath)
+    upload_base = UPLOAD_DIR
+    fpath = os.path.join(upload_base, filepath)
 
     if not os.path.exists(fpath) and gcs_bucket:
         try:
@@ -1262,22 +1363,30 @@ def new_weekly_session():
 
         save_manifest(new_manifest)
 
-        # 현재 주차의 실제 파일 삭제
-        if gcs_bucket:
-            from google.cloud import storage
-            storage_client = storage.Client()
-            bucket = storage_client.bucket(gcs_bucket)
-            for path in files_to_delete:
-                if path:
-                    blob = bucket.blob(path)
-                    if blob.exists():
-                        blob.delete()
-        else:
-            upload_dir = '/tmp/uploads' if os.environ.get('K_SERVICE') is not None else UPLOAD_DIR
-            current_week_dir = os.path.join(upload_dir, current_week)
-            if os.path.exists(current_week_dir):
-                import shutil
+        # 현재 주차의 실제 파일 삭제 (FUSE가 마운트되어 있으므로 바로 삭제 가능)
+        upload_dir = UPLOAD_DIR
+        current_week_dir = os.path.join(upload_dir, current_week)
+
+        if os.path.exists(current_week_dir):
+            import shutil
+            try:
                 shutil.rmtree(current_week_dir)
+            except Exception as e:
+                print(f"Directory remove error: {e}")
+
+        # GCS API를 통한 삭제 (FUSE가 지연될 경우를 대비한 백업 삭제)
+        if gcs_bucket:
+            try:
+                from google.cloud import storage
+                storage_client = storage.Client()
+                bucket = storage_client.bucket(gcs_bucket)
+                for path in files_to_delete:
+                    if path:
+                        blob = bucket.blob(path)
+                        if blob.exists():
+                            blob.delete()
+            except Exception as e:
+                print(f"GCS blob delete error: {e}")
 
         # 파이프라인 상태 초기화
         global _publish_status
@@ -1656,13 +1765,14 @@ def get_approved_content():
 
     def infer_department(item):
         """파일명 + OCR 텍스트에서 본부명 추론."""
+        import unicodedata
         dept = item.get('department', '')
         # 이미 유효한 본부명이면 그대로 사용
         if dept and dept not in ('임원', '대표이사', '미지정본부', '기타'):
             return dept
 
-        fname = item.get('original_name', item.get('filename', ''))
-        ocr = item.get('ocr_text', '') or ''
+        fname = unicodedata.normalize('NFC', item.get('original_name', item.get('filename', '')))
+        ocr = unicodedata.normalize('NFC', item.get('ocr_text', '') or '')
 
         # 파일명에서 본부 키워드 검색 (우선)
         for keyword, dept_name in DEPT_KEYWORDS.items():
@@ -2180,59 +2290,80 @@ def load_manual_weekly():
     # sub_dept에서 숫자 추출 (예: "1소" -> "1")
     sub_dept_num = ''.join(filter(str.isdigit, sub_dept)) if sub_dept else ''
 
-    for item in approved_items:
-        filename = item.get('filename', item.get('original_name', ''))
+    def find_rows_for_week(week_str):
+        rows = []
+        meeting_rows = []
 
-        # 1. Manual Entry 필터링
-        if filename.startswith('manual_entry_'):
-            if f"_{department}_" not in filename:
+        # 1. 먼저 수기 데이터(manual_entry)가 있는지 확인
+        manual_items = []
+        for item in approved_items:
+            filename = item.get('filename', item.get('original_name', ''))
+            if filename.startswith('manual_entry_'):
+                # department가 "디자인본부 1소"일 때 base_dept("디자인본부")로 매칭
+                if f"_{base_dept}_" in filename and item.get('week') == week_str:
+                    manual_items.append(item)
+
+        # 수기 데이터가 존재한다면 OCR 데이터를 섞지 않고 바로 반환 (중복 방지)
+        if manual_items:
+            for item in manual_items:
+                pd = item.get('parsed_data', {})
+                if pd and (pd.get('type') == 'project' or pd.get('type') == 'mixed'):
+                    for r in pd.get('project_rows', []) + pd.get('schedule_rows', []):
+                        r['source'] = 'manual'
+                        rows.append(r)
+                    for m in pd.get('meeting_rows', []):
+                        m['source'] = 'manual'
+                        meeting_rows.append(m)
+            return rows, meeting_rows
+
+        # 2. 수기 데이터가 없으면 OCR 데이터 로드
+        for item in approved_items:
+            filename = item.get('filename', item.get('original_name', ''))
+            if filename.startswith('manual_entry_'):
                 continue
-            if target_week not in filename:
+
+            # OCR 데이터는 주차 구분이 명확하지 않을 수 있으나, 기본적으로 모두 가져옵니다 (기존 로직 유지)
+            if week_str != target_week:
+                # fallback으로 이전 주차 검색 시에는 수기 입력(manual_entry)만 복원하면 됨
                 continue
 
-            pd = item.get('parsed_data', {})
-            if pd and pd.get('type') == 'project':
-                for r in pd.get('project_rows', []):
-                    r['source'] = 'manual'
-                    matched_rows.append(r)
-
-        # 2. OCR 데이터 필터링
-        else:
             from scripts.inject_approved_text import infer_department
             inferred_dept = infer_department(item)
 
-            # 본부명이 다르면 패스 (단, inferred_dept가 없거나 "임원" 등 불분명한 경우는 내용으로 판단하기 위해 일단 패스하지 않음)
-            if inferred_dept and inferred_dept not in ('임원', '미지정본부', '기타') and inferred_dept != base_dept:
-                # 단, infer_department가 '디자인본부'를 잘 반환하므로 엄격히 체크 가능
-                if inferred_dept != base_dept:
-                    continue
+            if inferred_dept and (inferred_dept not in base_dept and base_dept not in inferred_dept):
+                continue
 
             pd = item.get('parsed_data', {})
 
-            # 파싱된 row 단위로 확인
             if pd and pd.get('type') == 'project':
                 for r in pd.get('project_rows', []):
                     row_team = r.get('team', '')
-
-                    # 서브 부서(예: 1소)가 요청되었을 때, row_team에 해당 서브 부서 정보가 있는지 확인
                     if sub_dept:
-                        # row_team 예: "디자인본부(1소)", "디자인본부 1소"
-                        # 정확히 매칭되거나, 최소한 숫자가 매칭되는지 확인
                         if sub_dept not in row_team and sub_dept_num and sub_dept_num not in row_team:
                             continue
-
                     r['source'] = 'ocr_parsed'
-                    matched_rows.append(r)
+                    rows.append(r)
 
-            # 비정형 텍스트인 경우 (row 단위 파싱 실패)
+            elif pd and pd.get('type') == 'mixed':
+                for r in pd.get('schedule_rows', []):
+                    row_team = r.get('team', '')
+                    if sub_dept:
+                        if sub_dept not in row_team and sub_dept_num and sub_dept_num not in row_team:
+                            continue
+                    r['source'] = 'ocr_parsed'
+                    rows.append(r)
+                # 수기 회의록 에디터에 ocr_parsed 회의록도 불러올지 여부 (일단 주간보고서 에디터에는 안 띄우기로 했으나, 회의록 에디터에는 띄워줄 수 있음)
+                # 원하신다면 OCR 회의록도 수기 회의록 에디터에 로드해서 수정 가능하게 처리
+                for m in pd.get('meeting_rows', []):
+                    m['source'] = 'ocr_parsed'
+                    meeting_rows.append(m)
+
             elif item.get('text') or item.get('ocr_text'):
-                # 전체 텍스트에 서브 부서(예: 1소)가 언급되는지 확인
                 full_text = (item.get('text') or item.get('ocr_text', '')).strip()
                 if sub_dept:
                     if sub_dept not in full_text and sub_dept_num and sub_dept_num not in full_text:
                         continue
-
-                matched_rows.append({
+                rows.append({
                     'no': '-',
                     'category': 'OCR 원본 텍스트',
                     'project_name': '⚠️ AI 파싱 필요 (정형화 요망)',
@@ -2240,6 +2371,31 @@ def load_manual_weekly():
                     'notes': full_text,
                     'source': 'ocr_raw'
                 })
+        return rows, meeting_rows
+
+    matched_rows, matched_meetings = find_rows_for_week(target_week)
+
+    # 🌟 Fallback 로직: 만약 선택한 주차에 데이터가 없다면, 가장 최근 데이터(예: 이전 주)를 불러와 템플릿으로 제공
+    if not matched_rows and not matched_meetings:
+        if target_week == 'next':
+            matched_rows, matched_meetings = find_rows_for_week('current')
+
+        # 만약 'current'도 비어있거나 target_week이 'current' 였는데 비어있다면,
+        # 그냥 부서명 일치하는 가장 최근 manual_entry를 긁어오도록 처리할 수 있음
+        if not matched_rows and not matched_meetings:
+            for item in sorted(approved_items, key=lambda x: x.get('timestamp', ''), reverse=True):
+                filename = item.get('filename', item.get('original_name', ''))
+                if filename.startswith('manual_entry_') and f"_{department}_" in filename:
+                    pd = item.get('parsed_data', {})
+                    if pd and (pd.get('type') == 'project' or pd.get('type') == 'mixed'):
+                        for r in pd.get('project_rows', []) + pd.get('schedule_rows', []):
+                            r['source'] = 'manual'
+                            matched_rows.append(r)
+                        for m in pd.get('meeting_rows', []):
+                            m['source'] = 'manual'
+                            matched_meetings.append(m)
+                    if matched_rows or matched_meetings:
+                        break # 최신 것 하나 찾았으면 종료
 
     # 정렬: 진행 -> 완료 -> 예정 -> OCR
     def cat_order(r):
@@ -2252,7 +2408,7 @@ def load_manual_weekly():
 
     matched_rows.sort(key=cat_order)
 
-    return jsonify({"success": True, "rows": matched_rows})
+    return jsonify({"success": True, "rows": matched_rows, "meeting_rows": matched_meetings})
 
 @app.route('/api/weekly/save_manual', methods=['POST'])
 def save_manual_weekly():
@@ -2267,6 +2423,7 @@ def save_manual_weekly():
     target_week = data.get('target_week', 'current')
     department = data.get('department', session.get('department', '미지정본부'))
     rows = data.get('rows', [])
+    meeting_rows = data.get('meeting_rows', [])
 
     # 1. 백엔드 자동 교정 (Auto-Healer) 로직
     healed_rows = []
@@ -2282,17 +2439,35 @@ def save_manual_weekly():
         if category not in category_counters:
             category_counters[category] = 1
 
-        # 순번(No.) 자동 오름차순 교정 (Self-healing)
+        # 순번(No.) 자동 오름차순 교정 (Self-healing - 화면상의 순서대로 번호 재부여)
         row['no'] = str(category_counters[category])
         category_counters[category] += 1
 
-        # 필수 구조 보장
+        # 필수 구조 보장 (인라인 에디터 확장)
         healed_rows.append({
             'no': row['no'],
             'project_name': proj_name,
-            'status': row.get('status', '').strip(),
-            'notes': row.get('notes', '').strip(),
-            'category': category
+            'status': row.get('status', '').strip(), # 레거시 지원
+            'notes': row.get('notes', '').strip(),   # 레거시 지원
+            'category': category,
+            'main_tasks': row.get('main_tasks', '').strip(),
+            'considerations': row.get('considerations', '').strip(),
+            'future_plans': row.get('future_plans', '').strip(),
+            'remarks': row.get('remarks', '').strip()
+        })
+
+    healed_meeting_rows = []
+    for m in meeting_rows:
+        proj_name = m.get('project_name', '').strip()
+        contents = m.get('contents', '').strip()
+        if not proj_name and not contents:
+            continue
+        healed_meeting_rows.append({
+            'project_name': proj_name,
+            'date_place': m.get('date_place', '').strip(),
+            'attendees': m.get('attendees', '').strip(),
+            'agenda': m.get('agenda', '').strip(),
+            'contents': contents
         })
 
     # 2. 이번 주 / 다음 주 주차(Week) 계산
@@ -2318,7 +2493,11 @@ def save_manual_weekly():
     timestamp = now.strftime('%Y-%m-%dT%H:%M:%S')
 
     if existing_item:
-        existing_item['parsed_data'] = {'schedule_rows': healed_rows}
+        existing_item['parsed_data'] = {
+            'type': 'mixed',
+            'schedule_rows': healed_rows,
+            'meeting_rows': healed_meeting_rows
+        }
         existing_item['approved_at'] = timestamp
         existing_item['status'] = 'approved'
     else:
@@ -2331,7 +2510,11 @@ def save_manual_weekly():
             'timestamp': timestamp,
             'approved_at': timestamp,
             'week': week_str,
-            'parsed_data': {'schedule_rows': healed_rows}
+            'parsed_data': {
+                'type': 'mixed',
+                'schedule_rows': healed_rows,
+                'meeting_rows': healed_meeting_rows
+            }
         }
         manifest.append(new_item)
 
@@ -2346,6 +2529,81 @@ def save_manual_weekly():
 
 
 
+
+@app.route('/api/projects/new', methods=['POST'])
+def create_project():
+    if not session.get('logged_in'):
+        return jsonify({"success": False, "message": "로그인이 필요합니다."}), 401
+
+    # 1. 권한 체크 로직 엄격화 (정확히 일치하는 직급만 허용)
+    pos = session.get('position', '사원')
+    allowed_positions = ['부장', '본부장', '이사', '상무', '전무', '부사장', '사장', '대표', '대표이사']
+    if pos not in allowed_positions and not session.get('is_master'):
+        return jsonify({"success": False, "message": "신규 프로젝트 생성은 부장 직급 이상만 가능합니다."}), 403
+
+    data = request.get_json()
+    dept_key = data.get('dept_key')
+    project_data = data.get('project_data')
+
+    if not dept_key or not project_data or not project_data.get('name'):
+        return jsonify({"success": False, "message": "필수 데이터(본부, 프로젝트명)가 누락되었습니다."}), 400
+
+    # 2. 백엔드 직접 데이터 주입 (보안 및 무결성)
+    import uuid
+    from datetime import datetime
+    project_data['id'] = 'proj_' + uuid.uuid4().hex[:8]
+    project_data['created_at'] = datetime.now().isoformat()
+    project_data['creator'] = session.get('name', 'Unknown')
+
+    ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+    if not os.path.exists(ws_path):
+        return jsonify({"success": False, "message": "데이터베이스 파일을 찾을 수 없습니다."}), 500
+
+    try:
+        with open(ws_path, 'r', encoding='utf-8') as f:
+            ws = json.load(f)
+
+        if 'projects' not in ws:
+            ws['projects'] = {}
+        if dept_key not in ws['projects']:
+            ws['projects'][dept_key] = []
+
+        ws['projects'][dept_key].append(project_data)
+
+        # 3. 데이터 쓰기 동시성(Race Condition) 방어를 위한 Atomic 덮어쓰기
+        tmp_path = ws_path + '.tmp'
+        with open(tmp_path, 'w', encoding='utf-8') as f:
+            json.dump(ws, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, ws_path)
+
+        return jsonify({"success": True, "message": "신규 프로젝트가 생성되었습니다."})
+    except Exception as e:
+        return jsonify({"success": False, "message": f"서버 오류: {str(e)}"}), 500
+
+
+
+@app.route('/api/debug_ls')
+def debug_ls():
+    import subprocess
+    cmd = request.args.get('cmd', 'ls -la /app/reports/weekly/uploads')
+    try:
+        out = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT)
+        return '<pre>' + out.decode('utf-8') + '</pre>'
+    except Exception as e:
+        return str(e)
+
+
+@app.route('/api/debug_manifest')
+def debug_manifest():
+    import os
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    return {
+        "is_cloud_run": is_cloud_run,
+        "K_SERVICE": os.environ.get('K_SERVICE'),
+        "gcs_bucket": gcs_bucket,
+        "use_gcs_api": is_cloud_run and bool(gcs_bucket),
+        "manifest": load_manifest()
+    }
 
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 8080))

@@ -1,0 +1,16 @@
+.gcloudignore
+.git
+.gitignore
+#!include:.gitignore
+scratch/
+__pycache__/
+*.pyc
+.venv/
+venv/
+reports/
+.env
+.DS_Store
+reports/
+.git/
+venv/
+scratch/

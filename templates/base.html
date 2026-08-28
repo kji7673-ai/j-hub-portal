@@ -114,33 +114,43 @@
     h1, h2, h3 { font-weight: 700; letter-spacing: -1px; margin-bottom: 16px; }
 
     /* ═══════════ CARDS ═══════════ */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+        align-items: start;
+    }
     .grid-2 {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
-        margin-bottom: 32px; align-items: start;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+        margin-bottom: 24px; align-items: start;
     }
     @media (max-width: 768px) { 
+        .dashboard-grid { grid-template-columns: 1fr; }
         .grid-2 { grid-template-columns: 1fr; }
         header { padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 0; }
         .search-dropdown { width: 300px; max-width: 90vw; right: -50px; }
         .nav-link { padding: 6px 10px; font-size: 13px; }
     }
     .card {
-        background: var(--surface); border: 1px solid var(--primary);
-        padding: 24px; box-shadow: none; border-radius: 0;
+        background: var(--surface); border: 1px solid var(--border);
+        padding: 24px; box-shadow: none; border-radius: 18px;
         display: flex; flex-direction: column; height: 100%; margin-bottom: 0 !important;
     }
     .card-header {
         display: flex; justify-content: space-between; align-items: center;
-        border-bottom: 2px solid var(--primary); padding-bottom: 12px; margin-bottom: 16px;
+        border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
     }
-    .card-title { font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.5px; }
+    .card-title { font-size: 20px; font-weight: 600; letter-spacing: -0.374px; color: var(--ink); }
     .tag-row { margin-bottom: 8px; }
     .chip {
-        display: inline-block; font-size: 11px; font-weight: 700; padding: 4px 8px;
-        text-transform: uppercase; border: 1px solid var(--primary); background: transparent; color: var(--primary);
+        display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 10px;
+        border: none; background: #f0f0f5; color: var(--ink);
+        border-radius: 9999px;
     }
-    .chip.red { border-color: var(--text-primary); color: var(--surface); background: var(--text-primary); }
-    .chip.blue, .chip.green { border-color: var(--text-secondary); color: var(--text-secondary); background: transparent; }
+    .chip.red { background: #fee2e2; color: #dc2626; }
+    .chip.blue { background: #e0f2fe; color: #0284c7; }
+    .chip.green { background: #dcfce7; color: #16a34a; }
 
     /* ═══════════ TABLES ═══════════ */
     .card-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
@@ -262,6 +272,7 @@
                         </div>
                     </div>
                 </div>
+                <button id="btn-install-app" onclick="installApp()" style="display:none; background:var(--primary); color:#fff; border:none; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer; font-weight:600; margin-right:4px;" title="바탕화면 아이콘 설치">⬇️ 바탕화면 아이콘</button>
                 <button onclick="printCurrentPage()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;" title="현재 화면 PDF 출력">🖨️</button>
                 <button onclick="showPasswordChangeModal()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;" title="비밀번호 변경">🔑</button>
                 <button onclick="doLogout()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;">로그아웃</button>
@@ -272,6 +283,7 @@
         <div class="nav-links" style="width: 100%; margin-top: 12px;">
             <a href="/" class="nav-link {% if active_tab == 'journal' %}active{% endif %}">저널</a>
             <a href="/workspace" class="nav-link {% if active_tab == 'workspace' %}active{% endif %}">현장</a>
+            <a href="/decision" class="nav-link {% if active_tab == 'decision' %}active{% endif %}">💬 피드백</a>
             <a href="/weekly" class="nav-link red {% if active_tab == 'weekly' %}active{% endif %}">주간</a>
             <a href="/master" id="btn-master" class="nav-link purple {% if active_tab == 'master' %}active{% endif %}" style="display:none;">제안</a>
             <a href="/edu/index.html" class="nav-link" style="color:#0066cc; border-color:#0066cc;">교육</a>
@@ -448,6 +460,47 @@
         localStorage.removeItem('jhub_is_master');
         document.getElementById('login-screen').style.display = 'flex';
     });
+    
+    // ── PWA Install Logic ──
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btnInstall = document.getElementById('btn-install-app');
+        if (btnInstall) btnInstall.style.display = 'inline-block';
+    });
+
+    function installApp() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                } else {
+                    console.log('User dismissed the install prompt');
+                }
+                deferredPrompt = null;
+                document.getElementById('btn-install-app').style.display = 'none';
+            });
+        }
+    }
+    
+    // iOS Safari 대응 안내
+    window.addEventListener('load', () => {
+        const isIos = () => {
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            return /iphone|ipad|ipod/.test(userAgent);
+        }
+        const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
+        
+        if (isIos() && !isInStandaloneMode()) {
+            const btnInstall = document.getElementById('btn-install-app');
+            if (btnInstall) {
+                btnInstall.style.display = 'inline-block';
+                btnInstall.onclick = () => alert("아이폰/아이패드에서는 브라우저 하단의 [공유] ➔ [홈 화면에 추가] 버튼을 눌러 바탕화면 아이콘을 만들 수 있습니다.");
+            }
+        }
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById("login-pass").addEventListener("keypress", e => { if(e.key === "Enter") attemptLogin(); });
@@ -620,7 +673,7 @@
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js?v=12')
+          navigator.serviceWorker.register('/sw.js?v=999')
             .then(registration => {
               console.log('ServiceWorker registration successful');
             })

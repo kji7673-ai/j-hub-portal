@@ -7,7 +7,7 @@
     <key>ProgramArguments</key>
     <array>
         <string>/bin/bash</string>
-        <string>/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/scripts/run_daily_sync.sh</string>
+        <string>/Users/joongilkim/Desktop/03_업무자료/J-HUB/j-hub-portal/scripts/run_daily_sync.sh</string>
     </array>
     <key>StartCalendarInterval</key>
     <array>
@@ -26,9 +26,9 @@
         <string>ko_KR.UTF-8</string>
     </dict>
     <key>StandardOutPath</key>
-    <string>/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/data/launchd_stdout.log</string>
+    <string>/Users/joongilkim/Desktop/03_업무자료/J-HUB/j-hub-portal/data/launchd_stdout.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/joongilkim/Desktop/03_업무자료/법규관련/j-hub-portal/data/launchd_stderr.log</string>
+    <string>/Users/joongilkim/Desktop/03_업무자료/J-HUB/j-hub-portal/data/launchd_stderr.log</string>
     <key>RunAtLoad</key>
     <false/>
 </dict>
