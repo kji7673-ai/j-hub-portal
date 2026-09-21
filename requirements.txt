@@ -13,3 +13,4 @@ pytest
 pytest-flask
 google-cloud-aiplatform
 feedparser
+google-generativeai

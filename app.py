@@ -376,57 +376,8 @@ def _raw_load_workspace_data():
         nh += '<div class="card" style="grid-column: 1 / -1; display:flex; justify-content:center; align-items:center; min-height:120px; background:#fafafc; border:1px dashed #ccc;">'
         nh += '<p style="color:#888; font-size:15px; font-weight:500;">금일 새롭게 업데이트된 정비사업 주요 이슈가 없습니다.</p></div>'
 
-    # Projects HTML (Advanced UI)
-    ph = '<div class="grid-2">'
-    depts = [
-        ('\u25a0 디자인 본부', ws.get('projects', {}).get('design_dept', [])),
-        ('\u25a0 도시개발 & 재생 본부', ws.get('projects', {}).get('urban_dev_dept', [])),
-        ('\u25a0 도시계획 본부', ws.get('projects', {}).get('urban_plan_dept', []))
-    ]
-    for dept_idx, (title, items) in enumerate(depts):
-        if not items:
-            continue
-        ph += f'<div class="card"><div class="card-header"><div class="card-title">{title}</div></div>'
-        changed = [it for it in items if it.get('highlight', False)]
-        unchanged = [it for it in items if not it.get('highlight', False)]
-
-        def render_project_item(it, is_hidden=False):
-            disp = 'display:none;' if is_hidden else 'display:block;'
-            cls = 'proj-hidden-row' if is_hidden else ''
-            hl = 'border-left: 3px solid #ff4444; background: #fffcfc;' if it.get('highlight') else 'border-left: 3px solid #e0e0e0;'
-
-            # Extract dates and keywords for badges
-            status = it.get("status", "")
-            badges = []
-            date_matches = re.findall(r'(\d{1,2}/\d{1,2}\([월화수목금토일]\))', status)
-            for dm in date_matches:
-                badges.append(f'<span class="chip red">{dm}</span>')
-                status = status.replace(dm, '')
-
-            for kw in ['심의', '총회', '설명회', '인가', '접수', '자문']:
-                if kw in status:
-                    badges.append(f'<span class="chip blue">{kw}</span>')
-
-            status_clean = status.strip(' ;').replace(';', '<br>• ').strip()
-            if status_clean.startswith('• '):
-                status_clean = status_clean[2:]
-
-            badge_html = f'<div style="margin-bottom: 4px;">{" ".join(badges)}</div>' if badges else ''
-            status_html = f'<div style="font-size: 13px; color: #555; line-height: 1.5;">• {status_clean}</div>' if status_clean else ''
-
-            return f'<div class="{cls}" style="{disp} padding: 12px; margin-bottom: 8px; {hl} border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">' \
-                   f'<div style="font-weight: 700; margin-bottom: 4px; font-size: 15px;">{it["name"]}</div>' \
-                   f'{badge_html}{status_html}</div>'
-
-        for it in changed:
-            ph += render_project_item(it, False)
-        for it in unchanged:
-            ph += render_project_item(it, True)
-
-        if unchanged:
-            ph += f'<button onclick="toggleHiddenRows(this)" style="background:none; border:none; color:#0066cc; font-size:13px; cursor:pointer; padding:8px 0; width:100%; text-align:center;">▸ 전체 {len(items)}개 프로젝트 보기</button>'
-        ph += '</div>'
-    ph += '</div>'
+    # Projects HTML removed as per user request
+    ph = ''
 
     # Bidding table (Removed as per user request)
     bh = ''
