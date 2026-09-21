@@ -12,18 +12,6 @@
 </div>
 
 <div class="dashboard-grid">
-    {{ dashboard_html | safe }}
-    
-    {{ bidding_html | safe }}
-    
-    {{ adjacent_html | safe }}
-    
-    <div class="card" style="grid-column: 1 / -1;">
-        <div class="card-header">
-            <div class="card-title">통합 핵심 일정표</div>
-            <span class="chip blue">2주 내외</span>
-        </div>
-        {{ calendar_html | safe }}
-    </div>
+    {{ projects_html | safe }}
 </div>
 {% endblock %}
