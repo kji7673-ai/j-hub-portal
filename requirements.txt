@@ -12,3 +12,4 @@ weasyprint
 pytest
 pytest-flask
 google-cloud-aiplatform
+feedparser

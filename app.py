@@ -245,13 +245,24 @@ def _load_workspace_data():
         except Exception as e:
             print(f"⚠️ Supabase workspace_data 로드 실패: {e}. 로컬 파일로 Fallback합니다.")
 
-    # 2. 로컬 파일 로드
+    # 2. GCS 마운트 경로 또는 로컬 파일 로드
     if not ws:
-        ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+        gcs_ws_path = '/mnt/gcs_db/workspace.json'
+        local_ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+        
+        # Cloud Run 퓨즈 볼륨에 파일이 있으면 우선 사용 (AI 봇이 GCS에 업데이트함)
+        if os.path.exists(gcs_ws_path):
+            ws_path = gcs_ws_path
+        else:
+            ws_path = local_ws_path
+            
         if not os.path.exists(ws_path):
             return {}
         with open(ws_path, 'r', encoding='utf-8') as f:
-            ws = json.load(f)
+            try:
+                ws = json.load(f)
+            except:
+                ws = {}
 
     today = datetime.datetime.now()
     # 달력 기반 주차 계산 (일요일 시작, 사용자 기준)
@@ -273,6 +284,27 @@ def _load_workspace_data():
     dh += '</div>'
 
     import re
+    # AI News HTML
+    nh = ''
+    news_list = ws.get('dashboard', {}).get('news_updates', [])
+    if news_list:
+        nh += '<div class="card" style="grid-column: 1 / -1; background: #fff8f8; border: 1px solid #ffcccc; box-shadow: 0 4px 12px rgba(200,0,0,0.05);">'
+        nh += '<div class="card-header"><div class="card-title">🚨 오늘자 AI 정비사업 핫이슈</div><span class="chip red" style="background:#ff3333; color:white;">NEW</span></div>'
+        nh += '<div style="display:flex; flex-direction:column; gap:16px;">'
+        for item in news_list:
+            nh += f'<div style="padding:16px; background:white; border-radius:12px; border:1px solid #eee;">'
+            nh += f'<h3 style="font-size:16px; font-weight:700; color:#111; margin:0 0 8px 0;"><span style="color:#0066cc;">[{item.get("name", "")}]</span></h3>'
+            nh += f'<p style="font-size:15px; color:#444; line-height:1.6; margin:0 0 12px 0;">{item.get("content", "")}</p>'
+            nh += '<div style="display:flex; flex-direction:column; gap:4px;">'
+            for article in item.get("articles", []):
+                nh += f'<a href="{article.get("link", "#")}" target="_blank" style="font-size:13px; color:#888; text-decoration:none; display:flex; align-items:center; gap:6px;">'
+                nh += f'🔗 {article.get("title", "")}</a>'
+            nh += '</div></div>'
+        nh += '</div></div>'
+    else:
+        nh += '<div class="card" style="grid-column: 1 / -1; display:flex; justify-content:center; align-items:center; min-height:120px; background:#fafafc; border:1px dashed #ccc;">'
+        nh += '<p style="color:#888; font-size:15px; font-weight:500;">금일 새롭게 업데이트된 정비사업 주요 이슈가 없습니다.</p></div>'
+
     # Projects HTML (Advanced UI)
     ph = '<div class="grid-2">'
     depts = [
@@ -434,6 +466,7 @@ def _load_workspace_data():
         'week_str': week_str,
         'updated_at': ws.get('updated_at', today.strftime('%Y.%m.%d %H:%M')),
         'dashboard_html': dh,
+        'news_html': nh,
         'projects_html': ph,
         'bidding_html': bh,
         'adjacent_html': ah,
