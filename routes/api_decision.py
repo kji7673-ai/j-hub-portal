@@ -8,7 +8,7 @@ from user_db import get_db
 api_decision_bp = Blueprint('api_decision', __name__, url_prefix='/api/decisions')
 
 # 업로드 경로 (app.py와 동일하게 사용하도록 유도하거나 자체 경로)
-UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data'))
+UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER', os.path.join(os.path.dirname(os.path.dirname(__file__)), 'reports', 'weekly', 'uploads'))
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 @api_decision_bp.route('/', methods=['GET'])
@@ -89,7 +89,7 @@ def create_decision():
 
             # 여기서 file_url을 /api/download/ 형태로 쓰거나 정적 파일 경로로 씁니다.
             # J-HUB 기존 다운로드 로직 /api/upload/download/<filename> 활용을 위해 파일명만 저장
-            file_url = f"/api/upload/download/{unique_filename}"
+            file_url = f"/api/uploads/{unique_filename}"
 
             conn.execute(
                 "INSERT INTO decision_attachments (id, topic_id, file_name, file_url, file_type, created_at) VALUES (?, ?, ?, ?, ?, ?)",
