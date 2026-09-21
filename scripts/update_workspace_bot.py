@@ -46,19 +46,23 @@ def extract_project_names_with_ai(full_text):
         return []
 
 def fetch_naver_news_rss(query, max_days=30):
+    # 구글 뉴스 RSS로 대체 (네이버 RSS 서비스 종료됨)
     enc_query = urllib.parse.quote(query)
-    url = f"https://newssearch.naver.com/search.naver?where=rss&query={enc_query}"
+    url = f"https://news.google.com/rss/search?q={enc_query}&hl=ko&gl=KR&ceid=KR:ko"
     try:
         feed = feedparser.parse(url)
         articles = []
         for entry in feed.entries[:5]: # 최대 5개 추출
             try:
+                # Google News RSS uses RFC 822 format (e.g. Thu, 10 Aug 2023 15:30:00 GMT)
                 published_tuple = feedparser._parse_date(entry.published)
+                if not published_tuple: continue
                 published_dt = datetime.datetime.fromtimestamp(time.mktime(published_tuple))
                 now = datetime.datetime.now()
                 if (now - published_dt).total_seconds() <= max_days * 24 * 3600:
-                    articles.append({"title": entry.title, "link": entry.link, "desc": entry.description})
-            except:
+                    # Google News description is usually HTML, remove tags if necessary or keep it
+                    articles.append({"title": entry.title, "link": entry.link, "desc": getattr(entry, 'description', '')})
+            except Exception as e:
                 pass
         return articles
     except Exception as e:
