@@ -305,7 +305,11 @@ def _raw_load_workspace_data():
     # 2. GCS 마운트 경로 또는 로컬 파일 로드
     if not ws:
         gcs_ws_path = '/mnt/gcs_db/workspace.json'
-        local_ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+        local_is_cloud_run = os.environ.get('K_SERVICE') is not None
+    if os.path.exists('/mnt/gcs_db/workspace.json'):
+        ws_path = '/mnt/gcs_db/workspace.json'
+    else:
+        ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
         
         # Cloud Run 퓨즈 볼륨에 파일이 있으면 우선 사용 (AI 봇이 GCS에 업데이트함)
         if os.path.exists(gcs_ws_path):
@@ -538,7 +542,8 @@ def serve_workspace():
 @app.route('/weekly')
 def serve_weekly():
     response = make_response(render_template('weekly.html', uploads=[], master=session.get('is_master', False), is_admin=session.get('is_admin', False)))
-    response.headers['Clear-Site-Data'] = '"cache"'
+    # Clear-Site-Data는 모든 브라우저 캐시를 날려서 로딩 속도를 극도로 느리게 만드므로 Cache-Control로 대체
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     return response
 
 @app.route('/decision')
@@ -2610,7 +2615,11 @@ def create_project():
     project_data['created_at'] = datetime.now().isoformat()
     project_data['creator'] = session.get('name', 'Unknown')
 
-    ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    if os.path.exists('/mnt/gcs_db/workspace.json'):
+        ws_path = '/mnt/gcs_db/workspace.json'
+    else:
+        ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
     if not os.path.exists(ws_path):
         return jsonify({"success": False, "message": "데이터베이스 파일을 찾을 수 없습니다."}), 500
 

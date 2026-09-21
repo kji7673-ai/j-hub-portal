@@ -7,9 +7,13 @@ import os
 import datetime
 
 import os
-# Cloud Run GCS 마운트 지원 (데이터 영구 보존)
-if os.path.exists('/mnt/gcs_db/data'):
+# Cloud Run 환경변수 (deploy_to_cloud_run.sh 에서 설정한 /mnt/gcs_db/edu_data.db) 최우선
+if os.getenv('SQLITE_DB_PATH'):
+    DB_PATH = os.getenv('SQLITE_DB_PATH')
+# 구버전 호환용 (data 폴더)
+elif os.path.exists('/mnt/gcs_db/data'):
     DB_PATH = '/mnt/gcs_db/data/edu_data.db'
+# 로컬 개발 환경용
 else:
     DB_PATH = os.path.join(os.path.dirname(__file__), 'src', 'data', 'edu_data.db')
 
