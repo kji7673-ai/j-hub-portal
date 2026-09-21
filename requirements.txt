@@ -12,5 +12,5 @@ weasyprint
 pytest
 pytest-flask
 google-cloud-aiplatform
-feedparser
+feedparser==6.0.11
 google-generativeai
