@@ -284,12 +284,21 @@ def _load_workspace_data():
     dh += '</div>'
 
     import re
+    # AI Morning Briefing HTML
+    briefing_content = ws.get('dashboard', {}).get('morning_briefing', '')
+    mb = ''
+    if briefing_content:
+        mb += '<div class="card" style="grid-column: 1 / -1; background: #f0f7ff; border: 1px solid #cce0ff; box-shadow: 0 4px 12px rgba(0,102,204,0.05);">'
+        mb += '<div class="card-header" style="margin-bottom:16px;"><div class="card-title" style="font-size:20px;">🌅 AI 업계 동향 모닝 브리핑</div><span class="chip blue" style="background:#0066cc; color:white;">Daily Update</span></div>'
+        mb += f'<div style="padding:16px; background:white; border-radius:12px; border:1px solid #e6f0ff; line-height:1.6; font-size:15px;">{briefing_content}</div>'
+        mb += '</div>'
+
     # AI News HTML
     nh = ''
     news_list = ws.get('dashboard', {}).get('news_updates', [])
     if news_list:
         nh += '<div class="card" style="grid-column: 1 / -1; background: #fff8f8; border: 1px solid #ffcccc; box-shadow: 0 4px 12px rgba(200,0,0,0.05);">'
-        nh += '<div class="card-header"><div class="card-title">🚨 오늘자 AI 정비사업 핫이슈</div><span class="chip red" style="background:#ff3333; color:white;">NEW</span></div>'
+        nh += '<div class="card-header"><div class="card-title">📍 우리 사업지 1개월 핫이슈</div><span class="chip red" style="background:#ff3333; color:white;">최근 30일</span></div>'
         nh += '<div style="display:flex; flex-direction:column; gap:16px;">'
         for item in news_list:
             nh += f'<div style="padding:16px; background:white; border-radius:12px; border:1px solid #eee;">'
@@ -466,6 +475,7 @@ def _load_workspace_data():
         'week_str': week_str,
         'updated_at': ws.get('updated_at', today.strftime('%Y.%m.%d %H:%M')),
         'dashboard_html': dh,
+        'briefing_html': mb,
         'news_html': nh,
         'projects_html': ph,
         'bidding_html': bh,

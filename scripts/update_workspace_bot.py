@@ -3,6 +3,7 @@ import json
 import datetime
 import time
 import feedparser
+import urllib.parse
 from google.cloud import storage
 import google.generativeai as genai
 
@@ -18,73 +19,45 @@ else:
     exit(1)
 
 def get_latest_week_ocr_texts(bucket):
-    """GCS의 manifest.json을 읽고 최신 주차의 full_text를 모두 합쳐서 반환"""
     try:
         blob = bucket.blob("reports/weekly/uploads/manifest.json")
         if not blob.exists():
-            print("⚠️ manifest.json이 없습니다.")
             return ""
         manifest = json.loads(blob.download_as_string())
-        
-        # 최신 주차 찾기
         weeks = sorted(list(set([m.get("week") for m in manifest if m.get("week")])), reverse=True)
-        if not weeks:
-            return ""
-        
+        if not weeks: return ""
         latest_week = weeks[0]
         texts = []
         for m in manifest:
             if m.get("week") == latest_week and m.get("full_text"):
                 texts.append(m.get("full_text"))
-                
         return "\n\n".join(texts)
-    except Exception as e:
-        print(f"❌ OCR 텍스트 로드 실패: {e}")
+    except:
         return ""
 
 def extract_project_names_with_ai(full_text):
-    """Gemini를 사용해 OCR 텍스트에서 진행 중인 프로젝트 이름들을 추출"""
-    if not full_text.strip():
-        return []
-    
-    prompt = f"""
-다음은 여러 부서의 주간업무보고서 텍스트입니다.
-이 텍스트 안에서 '프로젝트', '재개발', '재건축', '모아타운', '도심복합' 등과 관련된 **현재 진행 중이거나 검토 중인 정비사업 현장 이름들**을 모두 찾아내세요.
-결과는 오직 프로젝트 이름만 쉼표(,)로 구분해서 한 줄로 출력하세요. 다른 말은 절대 덧붙이지 마세요.
-
-예시 출력: 수택동 재개발, 창신10구역 재개발, 마천5구역 재개발
-
-텍스트:
-{full_text[:30000]}
-"""
+    if not full_text.strip(): return []
+    prompt = f"""다음 주간업무보고서 텍스트에서 '현재 진행 중이거나 검토 중인 정비사업 현장 이름'들을 모두 추출하세요. 결과는 오직 쉼표(,)로 구분해서 한 줄로 출력하세요.
+텍스트: {full_text[:30000]}"""
     try:
         response = model.generate_content(prompt)
-        text = response.text.strip()
-        projects = [p.strip() for p in text.split(",") if p.strip()]
-        return projects
-    except Exception as e:
-        print(f"❌ AI 프로젝트 추출 실패: {e}")
+        return [p.strip() for p in response.text.split(",") if p.strip()]
+    except:
         return []
 
-def fetch_naver_news_rss(query):
-    """네이버 뉴스 RSS 검색"""
-    url = f"https://newssearch.naver.com/search.naver?where=rss&query={query}"
+def fetch_naver_news_rss(query, max_days=30):
+    enc_query = urllib.parse.quote(query)
+    url = f"https://newssearch.naver.com/search.naver?where=rss&query={enc_query}"
     try:
         feed = feedparser.parse(url)
         articles = []
-        for entry in feed.entries[:3]: # 상위 3개만
-            # 날짜 비교 (24시간 이내)
+        for entry in feed.entries[:5]: # 최대 5개 추출
             try:
-                # RSS 날짜 형식 파싱
                 published_tuple = feedparser._parse_date(entry.published)
                 published_dt = datetime.datetime.fromtimestamp(time.mktime(published_tuple))
                 now = datetime.datetime.now()
-                if (now - published_dt).total_seconds() <= 48 * 3600: # 48시간 이내
-                    articles.append({
-                        "title": entry.title,
-                        "link": entry.link,
-                        "desc": entry.description
-                    })
+                if (now - published_dt).total_seconds() <= max_days * 24 * 3600:
+                    articles.append({"title": entry.title, "link": entry.link, "desc": entry.description})
             except:
                 pass
         return articles
@@ -92,29 +65,71 @@ def fetch_naver_news_rss(query):
         print(f"❌ 뉴스 검색 실패 ({query}): {e}")
         return []
 
-def summarize_news_with_ai(project_name, articles):
-    """Gemini를 사용해 기사들을 1~2줄로 요약"""
-    if not articles:
-        return None
-        
+def summarize_project_news_with_ai(project_name, articles):
+    if not articles: return None
     articles_text = "\n".join([f"- {a['title']}: {a['desc']}" for a in articles])
-    prompt = f"""
-다음은 '{project_name}' 정비사업 관련 최신 뉴스 기사들입니다.
-이 기사들의 핵심 이슈(선정, 심의, 이슈, 갈등 등)를 종합하여 딱 1~2줄로 간결하고 명확하게 요약하세요.
-뉴스 앵커가 브리핑하듯 전문가적이고 건조한 톤으로 작성하세요.
-
-기사:
-{articles_text}
-"""
+    prompt = f"다음 '{project_name}' 정비사업 관련 최근 뉴스들을 종합하여 딱 1~2줄로 요약하세요.\n기사:\n{articles_text}"
     try:
         response = model.generate_content(prompt)
         return response.text.strip()
     except:
-        return articles[0]['title'] # 실패 시 첫 번째 기사 제목 반환
+        return articles[0]['title']
+
+def generate_morning_briefing():
+    keywords = [
+        "건축 용적률 완화", "부동산 정책 대책", "정비사업 신통기획",
+        "건축심의 통과 사업시행인가", "재개발 시공사 선정", 
+        "해안건축", "건원건축", "토문건축", "삼우종합건축사사무소"
+    ]
+    all_articles = []
+    print("  - 브리핑용 기사 수집 중...")
+    for kw in keywords:
+        # 업계 동향은 최근 2일(48시간) 이내 뉴스만
+        articles = fetch_naver_news_rss(kw, max_days=2)
+        all_articles.extend(articles)
+        time.sleep(0.5)
+        
+    if not all_articles:
+        return "<p>금일 수집된 주요 업계 동향 뉴스가 없습니다.</p>"
+        
+    articles_text = "\n".join([f"- {a['title']}" for a in all_articles[:40]]) # 최대 40개 제목만
+    prompt = f"""
+다음은 오늘자 건축/부동산/정비사업 관련 최신 뉴스 기사 제목들입니다.
+이 기사들을 분석하여 가장 중요한 트렌드를 파악하고, 다음 3가지 카테고리로 묶어서 '모닝 브리핑' 형태의 HTML 코드로 작성하세요.
+
+[카테고리]
+1. 정책 및 법규 동향 (용적률, 부동산 대책, 지침 등)
+2. 주요 수주 및 인허가 (시공사 선정, 신통기획, 심의 통과 등)
+3. 경쟁사 및 업계 동향 (주요 설계사무소 소식 등)
+
+각 카테고리별로 핵심 내용을 2~3개의 글머리 기호(<li>)로 요약하세요. 
+출력은 반드시 <div> 태그로 시작하는 HTML 형식이어야 합니다. (마크다운 백틱 쓰지 말것)
+
+형식 예시:
+<div>
+  <h4 style="color:#0066cc; font-weight:700; margin-bottom:8px;">🏛️ 정책 및 법규 동향</h4>
+  <ul style="margin-bottom:16px;">
+    <li>서울시, 재개발 용적률 완화 ...</li>
+  </ul>
+  <h4 style="color:#0066cc; font-weight:700; margin-bottom:8px;">🏗️ 주요 수주 및 인허가</h4>
+  ...
+</div>
+
+기사 제목들:
+{articles_text}
+"""
+    try:
+        response = model.generate_content(prompt)
+        html = response.text.strip()
+        if html.startswith("```html"): html = html[7:]
+        if html.endswith("```"): html = html[:-3]
+        return html.strip()
+    except Exception as e:
+        print(f"❌ 브리핑 생성 실패: {e}")
+        return "<p>AI 브리핑 생성 중 오류가 발생했습니다.</p>"
 
 def main():
     print(f"[{datetime.datetime.now()}] 🤖 AI 뉴스 수집 봇 시작...")
-    
     storage_client = storage.Client()
     bucket = storage_client.bucket(GCS_BUCKET)
     
@@ -123,45 +138,36 @@ def main():
     
     print("2. AI로 프로젝트 이름 추출 중...")
     projects = extract_project_names_with_ai(full_text)
-    # 중복 제거 및 필터링
     projects = list(set([p for p in projects if len(p) >= 3]))
     print(f"-> {len(projects)}개 프로젝트 추출 완료: {projects}")
     
-    print("3. 각 프로젝트별 최신 네이버 뉴스 검색 및 AI 요약 중...")
+    print("3. 우리 사업지 30일 기준 뉴스 수집 중...")
     news_updates = []
-    
     for proj in projects:
-        print(f"  - 검색 중: {proj}")
-        articles = fetch_naver_news_rss(proj)
+        articles = fetch_naver_news_rss(proj, max_days=30)
         if articles:
-            summary = summarize_news_with_ai(proj, articles)
+            summary = summarize_project_news_with_ai(proj, articles)
             if summary:
-                news_updates.append({
-                    "name": proj,
-                    "content": summary,
-                    "articles": articles
-                })
-        time.sleep(1) # API Rate limit 방지
+                news_updates.append({"name": proj, "content": summary, "articles": articles})
+        time.sleep(1)
         
-    print(f"-> 총 {len(news_updates)}건의 주요 뉴스 업데이트 생성됨.")
+    print("4. 업계 동향 모닝 브리핑 생성 중...")
+    briefing_html = generate_morning_briefing()
     
-    # 4. workspace.json 다운로드 및 병합
+    print("5. workspace.json 업데이트 중...")
     workspace_blob = bucket.blob("workspace.json")
     ws_data = {}
     if workspace_blob.exists():
         ws_data = json.loads(workspace_blob.download_as_string())
     
-    # 데이터 구조 업데이트
-    ws_data["updated_at"] = f"{datetime.datetime.now().strftime('%Y.%m.%d %H:%M')} (AI 네이버 뉴스 봇 자동 동기화)"
-    if "dashboard" not in ws_data:
-        ws_data["dashboard"] = {}
+    ws_data["updated_at"] = f"{datetime.datetime.now().strftime('%Y.%m.%d %H:%M')} (AI 모닝 브리핑 자동 동기화)"
+    if "dashboard" not in ws_data: ws_data["dashboard"] = {}
         
     ws_data["dashboard"]["news_updates"] = news_updates
+    ws_data["dashboard"]["morning_briefing"] = briefing_html
     
-    # 5. 다시 GCS에 업로드
     workspace_blob.upload_from_string(json.dumps(ws_data, ensure_ascii=False, indent=2))
-    print(f"✅ GCS workspace.json 업데이트 완료! (gs://{GCS_BUCKET}/workspace.json)")
-    print("🎉 AI 현장 뉴스 크롤링 파이프라인 종료.")
+    print(f"✅ GCS 업데이트 완료! (gs://{GCS_BUCKET}/workspace.json)")
 
 if __name__ == "__main__":
     main()
