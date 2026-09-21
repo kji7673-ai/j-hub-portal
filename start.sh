@@ -5,6 +5,7 @@ if [ -d "/mnt/gcs_db" ]; then
     mkdir -p /mnt/gcs_db/data
     cp -rn /app/reports/* /mnt/gcs_db/reports/ 2>/dev/null || true
     cp -rn /app/src/data/* /mnt/gcs_db/data/ 2>/dev/null || true
+    cp -n /app/edu_data.db /mnt/gcs_db/data/ 2>/dev/null || true
     
     # Force remove
     rm -rf /app/reports

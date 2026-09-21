@@ -6,14 +6,19 @@ import sqlite3
 import os
 import datetime
 
-DB_PATH = os.path.join(os.path.dirname(__file__), 'edu_data.db')
+import os
+# Cloud Run GCS 마운트 지원 (데이터 영구 보존)
+if os.path.exists('/mnt/gcs_db/data'):
+    DB_PATH = '/mnt/gcs_db/data/edu_data.db'
+else:
+    DB_PATH = os.path.join(os.path.dirname(__file__), 'src', 'data', 'edu_data.db')
 
 
 def get_db():
     """SQLite 연결을 반환합니다."""
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=DELETE")
+    conn.execute("PRAGMA journal_mode=WAL")
     return conn
 
 

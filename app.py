@@ -8,7 +8,6 @@ import glob
 import math
 import datetime
 import time
-import requests
 from flask import Flask, jsonify, make_response, request, send_from_directory, session, render_template, abort, redirect
 
 from collections import defaultdict
@@ -130,10 +129,6 @@ def auto_v_filter(s):
         return f"{s}?v={int(time.time())}" # Fallback
     except Exception:
         return s
-@app.route('/')
-def index():
-    """Serve the main landing page (Journal)."""
-    return render_template('journal.html', active_tab='journal')
 
 
 # ═══════════════════════════════════════════════════════════
@@ -952,7 +947,7 @@ def get_feedbacks():
 # ======================================================
 # 실시간 댓글 & 피드백 모듈 (본부별 주간 업무보고 의견 작성용)
 # ======================================================
-COMMENTS_JSON = os.path.join(os.path.dirname(__file__), 'data', 'comments.json')
+COMMENTS_JSON = os.path.join(os.path.dirname(__file__), 'src', 'data', 'comments.json')
 
 def load_comments():
     if not os.path.exists(COMMENTS_JSON):
@@ -1025,7 +1020,7 @@ def _raw_load_manifest():
     import os, json
     # Cloud Run 환경이거나 GCS_BUCKET_NAME이 명시적으로 설정된 경우 항상 GCS API 사용
     is_cloud_run = os.environ.get('K_SERVICE') is not None
-    use_gcs_api = is_cloud_run and gcs_bucket
+    use_gcs_api = bool(gcs_bucket)
 
     if use_gcs_api:
         try:
@@ -1055,7 +1050,7 @@ def save_manifest(data):
     import os, json
 
     is_cloud_run = os.environ.get('K_SERVICE') is not None
-    use_gcs_api = is_cloud_run and gcs_bucket
+    use_gcs_api = bool(gcs_bucket)
 
     if use_gcs_api:
         try:
