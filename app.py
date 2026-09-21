@@ -304,18 +304,10 @@ def _raw_load_workspace_data():
 
     # 2. GCS 마운트 경로 또는 로컬 파일 로드
     if not ws:
-        gcs_ws_path = '/mnt/gcs_db/workspace.json'
-        local_is_cloud_run = os.environ.get('K_SERVICE') is not None
-    if os.path.exists('/mnt/gcs_db/workspace.json'):
-        ws_path = '/mnt/gcs_db/workspace.json'
-    else:
-        ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
-        
-        # Cloud Run 퓨즈 볼륨에 파일이 있으면 우선 사용 (AI 봇이 GCS에 업데이트함)
-        if os.path.exists(gcs_ws_path):
-            ws_path = gcs_ws_path
+        if os.path.exists('/mnt/gcs_db/workspace.json'):
+            ws_path = '/mnt/gcs_db/workspace.json'
         else:
-            ws_path = local_ws_path
+            ws_path = os.path.join(os.path.dirname(__file__), 'src', 'data', 'workspace.json')
             
         if not os.path.exists(ws_path):
             return {}
