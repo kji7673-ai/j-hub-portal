@@ -9,7 +9,7 @@ import math
 import datetime
 import time
 import requests
-from flask import Flask, jsonify, make_response, request, send_from_directory, session, render_template, abort, redirect
+from flask import Flask, jsonify, make_response, make_response, request, send_from_directory, session, render_template, abort, redirect
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -970,7 +970,7 @@ def load_manifest():
     if use_gcs_api:
         try:
             from google.cloud import storage
-            storage_client = storage.Client()
+            storage_client = get_gcs_client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob("reports/weekly/uploads/manifest.json")
             if blob.exists():
@@ -1000,7 +1000,7 @@ def save_manifest(data):
     if use_gcs_api:
         try:
             from google.cloud import storage
-            storage_client = storage.Client()
+            storage_client = get_gcs_client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob("reports/weekly/uploads/manifest.json")
 
@@ -1090,7 +1090,7 @@ def upload_images():
             if gcs_bucket:
                 from google.cloud import storage
                 try:
-                    storage_client = storage.Client()
+                    storage_client = get_gcs_client()
                     bucket = storage_client.bucket(gcs_bucket)
                     blob_name = f"reports/weekly/uploads/{week_folder}/{safe_name}"
                     blob = bucket.blob(blob_name)
@@ -1322,7 +1322,7 @@ def serve_upload(filepath):
         try:
             from google.cloud import storage
             import sys
-            storage_client = storage.Client()
+            storage_client = get_gcs_client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob(f"reports/weekly/uploads/{filepath}")
             if blob.exists():
@@ -1378,7 +1378,7 @@ def new_weekly_session():
         if gcs_bucket:
             try:
                 from google.cloud import storage
-                storage_client = storage.Client()
+                storage_client = get_gcs_client()
                 bucket = storage_client.bucket(gcs_bucket)
                 for path in files_to_delete:
                     if path:
@@ -1411,7 +1411,7 @@ def reset_all_uploads():
         # Delete blobs from GCS if exists
         if gcs_bucket:
             from google.cloud import storage
-            storage_client = storage.Client()
+            storage_client = get_gcs_client()
             bucket = storage_client.bucket(gcs_bucket)
             blobs = bucket.list_blobs(prefix="reports/weekly/uploads/")
             for b in blobs:
@@ -1452,7 +1452,7 @@ def run_ocr_fix_all():
                 try:
                     from google.cloud import storage
                     import sys
-                    storage_client = storage.Client()
+                    storage_client = get_gcs_client()
                     bucket = storage_client.bucket(gcs_bucket)
                     blob_path = target_entry.get('path')
                     if blob_path:
@@ -1515,7 +1515,7 @@ def run_ocr_on_upload():
         try:
             from google.cloud import storage
             import sys
-            storage_client = storage.Client()
+            storage_client = get_gcs_client()
             bucket = storage_client.bucket(gcs_bucket)
             blob = bucket.blob(target_entry.get('path', ''))
             if blob.exists():
