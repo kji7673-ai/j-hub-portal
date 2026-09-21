@@ -236,14 +236,14 @@ def _load_workspace_data():
     ws = None
 
     # 1. Supabase 실시간 로드 (오프라인 환경이므로 주석 처리하여 로컬 훼손 방지)
-    # if supabase_client:
-    #     try:
-    #         res = supabase_client.table('workspace_data').select('payload').eq('id', 'latest').execute()
-    #         if res.data and len(res.data) > 0:
-    #             ws = res.data[0]['payload']
-    #             print("✅ Supabase에서 workspace_data(latest)를 실시간 로드했습니다.")
-    #     except Exception as e:
-    #         print(f"⚠️ Supabase workspace_data 로드 실패: {e}. 로컬 파일로 Fallback합니다.")
+    if supabase_client:
+        try:
+            res = supabase_client.table('workspace_data').select('payload').eq('id', 'latest').execute()
+            if res.data and len(res.data) > 0:
+                ws = res.data[0]['payload']
+                print("✅ Supabase에서 workspace_data(latest)를 실시간 로드했습니다.")
+        except Exception as e:
+            print(f"⚠️ Supabase workspace_data 로드 실패: {e}. 로컬 파일로 Fallback합니다.")
 
     # 2. 로컬 파일 로드
     if not ws:
