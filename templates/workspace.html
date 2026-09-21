@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}J-Workspace{% endblock %}
+
+{% block content %}
+<!-- 업데이트 상태 바 -->
+<div style="background:var(--surface); border:1px solid var(--accent); padding:16px 24px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:10px; height:10px; border-radius:50%; background-color:#00cc66; box-shadow:0 0 8px rgba(0,204,102,0.6); animation:pulse 2s infinite;"></div>
+        <span style="font-size:16px; font-weight:700; letter-spacing:-0.5px;">최종 업데이트</span>
+    </div>
+    <div style="font-size:15px; color:var(--text-secondary); font-weight:500;">{{ updated_at }}</div>
+</div>
+
+<div class="dashboard-grid">
+    {{ dashboard_html | safe }}
+    
+    {{ bidding_html | safe }}
+    
+    {{ adjacent_html | safe }}
+    
+    <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+            <div class="card-title">통합 핵심 일정표</div>
+            <span class="chip blue">2주 내외</span>
+        </div>
+        {{ calendar_html | safe }}
+    </div>
+</div>
+{% endblock %}

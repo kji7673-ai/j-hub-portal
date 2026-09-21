@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}J-Hub Portal | (주)진양엔지니어링{% endblock %}</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/icon-192.png">
+    <style>
+    /* ═══════════ DESIGN SYSTEM ═══════════ */
+    :root {
+        --bg-color: #f5f5f7;
+        --surface: #ffffff;
+        --text-primary: #1d1d1f;
+        --text-secondary: #86868b;
+        --primary: #0066cc;
+        --primary-focus: #0071e3;
+        --ink: #1d1d1f;
+        --divider-soft: #f0f0f0;
+        --canvas-parchment: #f5f5f7;
+        --border: #e5e5ea;
+        --radius: 0px;
+    }
+
+    body {
+        background-color: var(--bg-color);
+        color: var(--text-primary);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+        letter-spacing: -0.3px;
+        margin: 0; padding: 0;
+    }
+
+    /* ═══════════ HEADER / NAV ═══════════ */
+    header {
+        background: var(--surface);
+        border-bottom: 2px solid var(--primary);
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky; top: 0; z-index: 100;
+    }
+    .nav-links { 
+        display: flex; gap: 6px; align-items: center; 
+        flex-wrap: nowrap; overflow-x: auto; white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+    /* 모바일 스크롤바 숨김 */
+    .nav-links::-webkit-scrollbar { display: none; }
+    
+    .nav-link {
+        padding: 8px 16px; font-size: 14px; font-weight: 600;
+        background: transparent; border: 1px solid var(--primary);
+        color: var(--text-primary); cursor: pointer; text-decoration: none;
+        transition: all 0.2s; display: inline-block;
+        border-radius: 6px; /* 버튼을 살짝 둥글게 */
+    }
+    .nav-link:hover { background: #f0f0f5; }
+    .nav-link.active { background: var(--primary); color: #fff; }
+    .nav-link.red { color: #e30000; font-weight: 700; }
+    .nav-link.red.active { background: #e30000; color: #fff; border-color: #e30000; }
+    .nav-link.purple { color: #800080; font-weight: 700; }
+    .nav-link.purple.active { background: #800080; color: #fff; border-color: #800080; }
+
+    /* ═══════════ SEARCH ═══════════ */
+    .search-container {
+        position: relative; margin-left: 12px;
+    }
+    .search-toggle {
+        background: transparent; border: 1px solid var(--border);
+        padding: 8px 12px; cursor: pointer; font-size: 16px;
+        border-radius: 0; transition: all 0.2s;
+    }
+    .search-toggle:hover { border-color: var(--primary); }
+    .search-dropdown {
+        display: none; position: absolute; top: 100%; right: 0;
+        width: 360px; background: var(--surface);
+        border: 2px solid var(--primary); z-index: 200;
+        margin-top: 4px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .search-dropdown.open { display: block; }
+    .search-dropdown input {
+        width: 100%; padding: 14px 16px; border: none;
+        border-bottom: 1px solid var(--border); font-size: 15px;
+        box-sizing: border-box; outline: none;
+    }
+    .search-results { max-height: 400px; overflow-y: auto; }
+    .search-result-item {
+        padding: 12px 16px; border-bottom: 1px solid #f0f0f0;
+        cursor: pointer; transition: background 0.15s;
+    }
+    .search-result-item:hover { background: #fafafc; }
+    .search-result-type {
+        font-size: 10px; font-weight: 700; text-transform: uppercase;
+        color: var(--text-secondary); margin-bottom: 2px;
+    }
+    .search-result-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .search-result-snippet { font-size: 12px; color: var(--text-secondary); line-height: 1.4; }
+    .search-no-result { padding: 24px 16px; text-align: center; color: var(--text-secondary); font-size: 14px; }
+    /* ═══════════ SEARCH HIGHLIGHT ═══════════ */
+    .search-highlight {
+        background: #ffe066; color: #1d1d1f; padding: 1px 3px;
+        border-radius: 3px; box-shadow: 0 0 0 2px rgba(255,224,102,0.5);
+        animation: highlightPulse 1.5s ease-in-out 2;
+    }
+    @keyframes highlightPulse {
+        0%, 100% { box-shadow: 0 0 0 2px rgba(255,224,102,0.5); }
+        50% { box-shadow: 0 0 0 6px rgba(255,224,102,0.8); }
+    }
+
+    /* ═══════════ MAIN CONTENT ═══════════ */
+    #app-content { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+    h1, h2, h3 { font-weight: 700; letter-spacing: -1px; margin-bottom: 16px; }
+
+    /* ═══════════ CARDS ═══════════ */
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 24px;
+        margin-bottom: 32px;
+        align-items: start;
+    }
+    .grid-2 {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+        margin-bottom: 24px; align-items: start;
+    }
+    @media (max-width: 768px) { 
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .grid-2 { grid-template-columns: 1fr; }
+        header { padding: 12px 16px; flex-direction: column; align-items: flex-start; gap: 0; }
+        .search-dropdown { width: 300px; max-width: 90vw; right: -50px; }
+        .nav-link { padding: 6px 10px; font-size: 13px; }
+    }
+    .card {
+        background: var(--surface); border: 1px solid var(--border);
+        padding: 24px; box-shadow: none; border-radius: 18px;
+        display: flex; flex-direction: column; height: 100%; margin-bottom: 0 !important;
+    }
+    .card-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .card-title { font-size: 20px; font-weight: 600; letter-spacing: -0.374px; color: var(--ink); }
+    .tag-row { margin-bottom: 8px; }
+    .chip {
+        display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 10px;
+        border: none; background: #f0f0f5; color: var(--ink);
+        border-radius: 9999px;
+    }
+    .chip.red { background: #fee2e2; color: #dc2626; }
+    .chip.blue { background: #e0f2fe; color: #0284c7; }
+    .chip.green { background: #dcfce7; color: #16a34a; }
+
+    /* ═══════════ TABLES ═══════════ */
+    .card-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+    .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .card-table th { text-align: left; font-weight: 600; color: var(--text-secondary); padding: 12px; border-bottom: 1px solid #e0e0e0; }
+    .card-table td { padding: 12px; border-bottom: 1px solid #e0e0e0; color: var(--text-primary); }
+    .card-table tr:nth-child(even) td { background-color: #fafafc; }
+    .card-table tr:hover td { background-color: #f0f0f5; transition: background-color 0.2s; }
+    .highlight { font-weight: 700; background: rgba(0,0,0,0.05); padding: 2px 4px; }
+    .highlight-red { color: #e30000; font-weight: 600; }
+    .highlight-blue { color: #0066cc; font-weight: 600; }
+    ul { list-style-type: square; padding-left: 20px; margin: 0; }
+    li { margin-bottom: 8px; font-size: 14px; color: var(--text-primary); }
+
+    /* ═══════════ WORKSPACE ACCORDION ═══════════ */
+    .wa-container { margin-bottom: 24px; border: 1px solid var(--primary); background: var(--surface); }
+    .wa-header {
+        padding: 24px; background: #fafafc; border-bottom: 1px solid var(--primary);
+        display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;
+    }
+    .wa-header:hover { background: #f0f0f5; }
+    .wa-title { font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: -1px; margin: 0; }
+    .wa-icon { font-size: 24px; font-weight: 300; transition: transform 0.3s; }
+    .wa-container.collapsed .wa-content { display: none; }
+    .wa-container.collapsed .wa-header { border-bottom: none; }
+    .wa-container.collapsed .wa-icon { transform: rotate(180deg); }
+    .wa-content { padding: 32px; }
+
+    /* ═══════════ CALENDAR ═══════════ */
+    .day-block { border-bottom: 1px solid var(--primary); padding: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+    .day-block:last-child { border-bottom: none; }
+    .day-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .day-date { font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+    .day-weekday { font-size: 14px; color: var(--text-secondary); text-transform: uppercase; }
+    .event-card { background: #fafafc; border: 1px solid #e5e5ea; padding: 12px 16px; display: flex; flex-direction: column; gap: 4px; }
+    .event-card.important { border-left: 4px solid var(--primary); background: var(--surface); }
+    .event-name { font-weight: 700; font-size: 15px; }
+    .event-note { font-size: 13px; color: var(--text-secondary); }
+    .event-time { font-size: 12px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+
+    /* ═══════════ LOGIN ═══════════ */
+    #login-screen { position: fixed; inset: 0; background: var(--bg-color); display: flex; justify-content: center; align-items: center; z-index: 9999; }
+    .login-card { background: var(--surface); border: 2px solid var(--primary); padding: 40px; width: 340px; text-align: left; }
+    .login-card input { width: 100%; padding: 12px; margin-bottom: 16px; border: 1px solid var(--border); font-size: 16px; box-sizing: border-box; }
+    .login-card button { width: 100%; padding: 16px; background: var(--primary); color: #fff; font-weight: bold; border: none; font-size: 16px; cursor: pointer; }
+
+    /* ═══════════ HERO ═══════════ */
+    .hero { background: transparent; border-bottom: 4px solid var(--primary); padding: 0 0 16px 0; margin-bottom: 32px; }
+    .hero h1 { font-size: 32px; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: -1px; }
+    .hero p { font-size: 16px; color: var(--text-secondary); margin: 0; }
+
+    /* ═══════════ ANIMATIONS ═══════════ */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0% { transform: scale(0.95); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.95); opacity: 0.8; } }
+
+    #app-content { animation: fadeIn 0.4s ease-out forwards; }
+
+    /* ═══════════ PRINT ═══════════ */
+    @media print {
+        header, #login-screen, #fab-main-btn, #fab-menu,
+        .search-container, .nav-links, .no-print,
+        #feedback-modal, #dept-update-modal,
+        button[onclick*="print"], button[onclick*="Logout"],
+        button[onclick*="logout"], button[onclick*="Password"] { display: none !important; }
+        .wa-container.collapsed .wa-content { display: block !important; }
+        .wa-icon { display: none !important; }
+        body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .wa-container { border: 1px solid #ccc !important; margin-bottom: 12px !important; page-break-inside: avoid; }
+        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+        iframe { display: none !important; }
+        @page { size: A4 landscape; margin: 12mm; }
+    }
+    </style>
+    <script>
+        if (localStorage.getItem('jhub_logged_in') === 'true') {
+            document.write('<style>#login-screen { display: none !important; }</style>');
+        }
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>J-Hub</h1>
+            <p style="color:#666; margin-bottom: 24px; line-height: 1.5; font-size: 14px;">
+                이름을 넣어 주세요.<br>비번은 핸드폰 뒷자리 4자리입니다.
+            </p>
+            <input type="text" id="login-name" placeholder="이름 (예: 홍길동)">
+            <input type="password" id="login-pass" placeholder="보안 암호">
+            <p id="login-error" style="color: red; font-size: 13px; display: none; margin-top: -10px; margin-bottom: 10px;">암호가 일치하지 않습니다.</p>
+            <button onclick="attemptLogin()">접속하기 (Access)</button>
+            <div style="margin-top: 16px; text-align: center; font-size: 13px; line-height: 2;">
+                <a href="/register" style="color: #0066cc; text-decoration: none;">🆕 회원 가입 (초대코드)</a><br>
+                <span style="color: #999; font-size: 12px;">비밀번호를 잊으셨나요? → 대표이사님께 초기화를 요청하세요.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVIGATION -->
+    <header>
+        <!-- 첫 번째 줄: 로고 + 유저 정보 + 유틸리티 버튼 -->
+        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+            <div>
+                <h2 style="margin:0; font-size:24px; letter-spacing: -1.5px;">JINYANG <span style="font-weight:300;">HUB</span></h2>
+                <div style="display: flex; align-items: center; margin-top:4px;">
+                    <div id="user-profile-name" style="font-size:12px; color:var(--text-secondary);"></div>
+                    <div id="user-profile-badge"></div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <!-- SEARCH -->
+                <div class="search-container" style="margin-left: 0; margin-right: 4px;">
+                    <button class="search-toggle" onclick="toggleSearch()" title="검색" style="padding: 4px 8px; font-size: 14px; border-radius: 5px;">🔍</button>
+                    <div class="search-dropdown" id="search-dropdown">
+                        <input type="text" id="search-input" placeholder="프로젝트, 구역명, 키워드 검색..." oninput="doSearch(this.value)" autocomplete="off">
+                        <div class="search-results" id="search-results">
+                            <div class="search-no-result">검색어를 입력하세요.</div>
+                        </div>
+                    </div>
+                </div>
+                <button id="btn-install-app" onclick="installApp()" style="display:none; background:var(--primary); color:#fff; border:none; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer; font-weight:600; margin-right:4px;" title="바탕화면 아이콘 설치">⬇️ 바탕화면 아이콘</button>
+                <button onclick="printCurrentPage()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;" title="현재 화면 PDF 출력">🖨️</button>
+                <button onclick="showPasswordChangeModal()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;" title="비밀번호 변경">🔑</button>
+                <button onclick="doLogout()" style="background:transparent; border:1px solid #d2d2d7; color:#1d1d1f; padding: 4px 12px; font-size:12px; border-radius: 5px; cursor: pointer;">로그아웃</button>
+            </div>
+        </div>
+        
+        <!-- 두 번째 줄: 네비게이션 바 -->
+        <div class="nav-links" style="width: 100%; margin-top: 12px;">
+            <a href="/" class="nav-link {% if active_tab == 'journal' %}active{% endif %}">저널</a>
+            <a href="/workspace" class="nav-link {% if active_tab == 'workspace' %}active{% endif %}">현장</a>
+            <a href="/decision" class="nav-link {% if active_tab == 'decision' %}active{% endif %}">💬 피드백</a>
+            <a href="/weekly" class="nav-link red {% if active_tab == 'weekly' %}active{% endif %}">주간</a>
+            <a href="/master" id="btn-master" class="nav-link purple {% if active_tab == 'master' %}active{% endif %}" style="display:none;">제안</a>
+            <a href="/edu/index.html" class="nav-link" style="color:#0066cc; border-color:#0066cc;">교육</a>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div id="app-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- ═══════════ FAB & MODALS ═══════════ -->
+    <!-- Floating Action Button -->
+    <div style="position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+        <!-- 확장 메뉴 (초기엔 숨김) -->
+        <div id="fab-menu" style="display: none; flex-direction: column; gap: 8px;">
+            <button onclick="openFeedbackModal()" style="padding: 10px 16px; background: var(--surface); border: 1px solid var(--primary); border-radius: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); font-weight: 600; font-size: 13px;">💡 건의/오류 신고</button>
+            <button onclick="openDeptUpdateModal()" style="padding: 10px 16px; background: var(--surface); border: 1px solid var(--primary); border-radius: 20px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); font-weight: 600; font-size: 13px;">📝 본부 현황 업데이트</button>
+        </div>
+        <!-- 메인 버튼 -->
+        <button onclick="toggleFabMenu()" style="width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: white; border: none; font-size: 24px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: transform 0.2s;" id="fab-main-btn">➕</button>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; justify-content:center; align-items:center;">
+        <div style="background:var(--surface); padding:32px; border-radius:12px; width:400px; max-width:90%;">
+            <h3 style="margin-top:0; font-size:18px;">💡 시스템 건의/오류 신고</h3>
+            <p style="font-size:13px; color:var(--text-secondary); line-height:1.4;">J-Hub 포털 사용 중 발견한 오류나 개선 사항을 남겨주시면 관리자가 확인 후 조치합니다.</p>
+            <select id="fb-type" style="width:100%; padding:10px; margin-bottom:12px; border:1px solid #ccc; border-radius:4px;">
+                <option value="오류신고">오류 신고 (버그)</option>
+                <option value="건의사항">일반 건의사항</option>
+                <option value="데이터수정">데이터 수정 요청</option>
+            </select>
+            <textarea id="fb-content" rows="4" style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;" placeholder="상세 내용을 적어주세요."></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button onclick="closeFeedbackModal()" style="padding:8px 16px; background:#f0f0f0; border:none; border-radius:4px; cursor:pointer;">취소</button>
+                <button onclick="submitFabFeedback()" style="background:var(--primary); color:white; border:none; padding:10px 16px; border-radius:18px; cursor:pointer; font-weight:600;">제출하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dept Update Modal -->
+    <div id="dept-update-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:2000; justify-content:center; align-items:center;">
+        <div style="background:var(--surface); padding:32px; border-radius:12px; width:400px; max-width:90%;">
+            <h3 style="margin-top:0; font-size:18px;">📝 본부 일정/프로젝트 현황 업데이트</h3>
+            <p style="font-size:13px; color:var(--text-secondary); line-height:1.4;">입력하신 내용은 포털 메인 화면의 타임라인에 부서명/이름과 함께 즉시 전체 공개됩니다.</p>
+            <textarea id="du-content" rows="4" style="width:100%; padding:10px; margin-bottom:16px; border:1px solid #ccc; border-radius:4px; box-sizing:border-box;" placeholder="이번 주 주요 일정, 프로젝트 진행 상황, 이슈 등을 간략히 공유해주세요."></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+                <button onclick="closeDeptUpdateModal()" style="padding:8px 16px; background:#f0f0f0; border:none; border-radius:4px; cursor:pointer;">취소</button>
+                <button onclick="submitDeptUpdate()" style="padding:8px 16px; background:var(--primary); color:white; border:none; border-radius:4px; cursor:pointer;">게시하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════ SCRIPTS ═══════════ -->
+    <script src="{{ '/src/js/crypto.min.js' | auto_v }}"></script>
+    <script>
+    // ── Login ──
+    async function attemptLogin() {
+        const name = document.getElementById("login-name").value.trim();
+        const pass = document.getElementById("login-pass").value.trim();
+        const err = document.getElementById("login-error");
+        const btn = document.querySelector('.login-card button');
+        if (!name || !pass) { err.textContent = '이름과 비밀번호를 입력해주세요.'; err.style.display = 'block'; return; }
+        btn.disabled = true; btn.textContent = '로그인 중...';
+        try {
+            const resp = await fetch('/api/login', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, password: pass}) });
+            const data = await resp.json();
+            if (data.success) {
+                localStorage.setItem('jhub_logged_in', 'true');
+                localStorage.setItem('jhub_user_name', data.name);
+                document.getElementById('user-profile-name').textContent = data.name + ' 님';
+                if (data.isMaster) {
+                    localStorage.setItem('jhub_is_master', 'true');
+                    document.getElementById('btn-master').style.display = 'inline-block';
+                } else {
+                    localStorage.removeItem('jhub_is_master');
+                }
+                document.getElementById('login-screen').style.display = 'none';
+            } else {
+                err.textContent = data.message || '이름 또는 비밀번호가 일치하지 않습니다.';
+                err.style.display = 'block';
+            }
+        } catch(e) {
+            err.textContent = '서버에 연결할 수 없습니다.';
+            err.style.display = 'block';
+        }
+        btn.disabled = false; btn.textContent = '로그인';
+    }
+
+    function doLogout() {
+        // 1. localStorage 즉시 삭제 (캐시 충돌 방지)
+        localStorage.removeItem('jhub_logged_in');
+        localStorage.removeItem('jhub_user_name');
+        localStorage.removeItem('jhub_is_master');
+        localStorage.removeItem('jhub_badge_knowledge_master');
+        // 2. SW 캐시 전량 폐기
+        if ('caches' in window) { caches.keys().then(ks => ks.forEach(k => caches.delete(k))); }
+        // 3. 서버 세션 삭제 후 리다이렉트
+        fetch('/api/logout', { method: 'POST', credentials: 'same-origin' })
+            .finally(() => { window.location.replace('/'); });
+    }
+    
+    // ── FAB & Modals ──
+    let fabOpen = false;
+    function toggleFabMenu() {
+        fabOpen = !fabOpen;
+        document.getElementById('fab-menu').style.display = fabOpen ? 'flex' : 'none';
+        document.getElementById('fab-main-btn').style.transform = fabOpen ? 'rotate(45deg)' : 'rotate(0deg)';
+    }
+    
+    function openFeedbackModal() { toggleFabMenu(); document.getElementById('feedback-modal').style.display = 'flex'; }
+    function closeFeedbackModal() { document.getElementById('feedback-modal').style.display = 'none'; document.getElementById('fb-content').value = ''; }
+    
+    function openDeptUpdateModal() { toggleFabMenu(); document.getElementById('dept-update-modal').style.display = 'flex'; }
+    function closeDeptUpdateModal() { document.getElementById('dept-update-modal').style.display = 'none'; document.getElementById('du-content').value = ''; }
+    
+    // FAB 건의사항 제출
+    async function submitFabFeedback() {
+        const type = document.getElementById('fb-type').value;
+        const content = document.getElementById('fb-content').value.trim();
+        if(!content) { alert('내용을 입력해주세요.'); return; }
+        
+        try {
+            const res = await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({feedback_type: type, content: content}) });
+            const data = await res.json();
+            if(data.success) { alert('건의사항이 접수되었습니다. 감사합니다.'); closeFeedbackModal(); }
+            else { alert(data.message || '오류가 발생했습니다.'); }
+        } catch(e) { alert('서버 오류'); }
+    }
+    
+    async function submitDeptUpdate() {
+        const content = document.getElementById('du-content').value.trim();
+        if(!content) { alert('내용을 입력해주세요.'); return; }
+        
+        try {
+            const res = await fetch('/api/dept_update', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({content: content}) });
+            const data = await res.json();
+            if(data.success) { location.reload(); }
+            else { alert(data.message || '오류가 발생했습니다.'); }
+        } catch(e) { alert('서버 오류'); }
+    }
+
+    // ── Session Check (서버 세션이 SSOT, localStorage는 보조) ──
+    window.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const resp = await fetch('/api/check_session?t=' + new Date().getTime(), { cache: 'no-store' });
+            const data = await resp.json();
+            if (data.success) {
+                localStorage.setItem('jhub_logged_in', 'true');
+                localStorage.setItem('jhub_user_name', data.user_name);
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('user-profile-name').textContent = data.user_name + ' 님';
+                if (data.is_master) {
+                    localStorage.setItem('jhub_is_master', 'true');
+                    document.getElementById('btn-master').style.display = 'inline-block';
+                } else {
+                    localStorage.removeItem('jhub_is_master');
+                }
+                return;
+            }
+        } catch(e) {
+            // 서버 미연결(오프라인) 시에만 localStorage fallback
+            if (!navigator.onLine && localStorage.getItem('jhub_logged_in') === 'true') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('user-profile-name').textContent = (localStorage.getItem('jhub_user_name') || '') + ' 님';
+                return;
+            }
+        }
+        // 서버가 세션 없다고 응답(401) OR 서버 접속 실패(온라인 상태)
+        // → localStorage 정리하고 로그인 화면 표시
+        localStorage.removeItem('jhub_logged_in');
+        localStorage.removeItem('jhub_user_name');
+        localStorage.removeItem('jhub_is_master');
+        document.getElementById('login-screen').style.display = 'flex';
+    });
+    
+    // ── PWA Install Logic ──
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const btnInstall = document.getElementById('btn-install-app');
+        if (btnInstall) btnInstall.style.display = 'inline-block';
+    });
+
+    function installApp() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then((choiceResult) => {
+                if (choiceResult.outcome === 'accepted') {
+                    console.log('User accepted the install prompt');
+                } else {
+                    console.log('User dismissed the install prompt');
+                }
+                deferredPrompt = null;
+                document.getElementById('btn-install-app').style.display = 'none';
+            });
+        }
+    }
+    
+    // iOS Safari 대응 안내
+    window.addEventListener('load', () => {
+        const isIos = () => {
+            const userAgent = window.navigator.userAgent.toLowerCase();
+            return /iphone|ipad|ipod/.test(userAgent);
+        }
+        const isInStandaloneMode = () => ('standalone' in window.navigator) && (window.navigator.standalone);
+        
+        if (isIos() && !isInStandaloneMode()) {
+            const btnInstall = document.getElementById('btn-install-app');
+            if (btnInstall) {
+                btnInstall.style.display = 'inline-block';
+                btnInstall.onclick = () => alert("아이폰/아이패드에서는 브라우저 하단의 [공유] ➔ [홈 화면에 추가] 버튼을 눌러 바탕화면 아이콘을 만들 수 있습니다.");
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById("login-pass").addEventListener("keypress", e => { if(e.key === "Enter") attemptLogin(); });
+        document.getElementById("login-name").addEventListener("keypress", e => { if(e.key === "Enter") attemptLogin(); });
+    });
+
+    // ── Accordion ──
+    function toggleAccordion(element) {
+        element.closest('.wa-container').classList.toggle('collapsed');
+    }
+
+    // ── Print ──
+    let _collapsedBeforePrint = [];
+    function printCurrentPage() {
+        _collapsedBeforePrint = [];
+        document.querySelectorAll('.wa-container.collapsed').forEach(el => {
+            _collapsedBeforePrint.push(el);
+            el.classList.remove('collapsed');
+        });
+        setTimeout(() => window.print(), 300);
+    }
+    window.addEventListener('afterprint', () => {
+        _collapsedBeforePrint.forEach(el => el.classList.add('collapsed'));
+        _collapsedBeforePrint = [];
+    });
+    // ── Hidden Project Rows Toggle ──
+    function toggleHiddenRows(btn) {
+        const table = btn.previousElementSibling;
+        const rows = table.querySelectorAll('.proj-hidden-row');
+        const isHidden = rows[0] && rows[0].style.display === 'none';
+        rows.forEach(r => r.style.display = isHidden ? '' : 'none');
+        btn.textContent = isHidden ? '▾ 접기' : '▸ 전체 보기';
+    }
+
+    // ── Search ──
+    let searchTimer = null;
+    function toggleSearch() {
+        const dd = document.getElementById('search-dropdown');
+        dd.classList.toggle('open');
+        if (dd.classList.contains('open')) {
+            document.getElementById('search-input').focus();
+        }
+    }
+    // 클릭 외부 시 닫기
+    document.addEventListener('click', e => {
+        const sc = document.querySelector('.search-container');
+        if (sc && !sc.contains(e.target)) {
+            document.getElementById('search-dropdown').classList.remove('open');
+        }
+    });
+    function doSearch(query) {
+        clearTimeout(searchTimer);
+        if (!query || query.length < 2) {
+            document.getElementById('search-results').innerHTML = '<div class="search-no-result">2글자 이상 입력하세요.</div>';
+            return;
+        }
+        searchTimer = setTimeout(async () => {
+            try {
+                const resp = await fetch('/api/search?q=' + encodeURIComponent(query));
+                const data = await resp.json();
+                const container = document.getElementById('search-results');
+                if (!data.results || data.results.length === 0) {
+                    container.innerHTML = '<div class="search-no-result">검색 결과가 없습니다.</div>';
+                    return;
+                }
+                container.innerHTML = data.results.map(r => {
+                    const url = r.url;
+                    return `
+                    <a href="${url}" class="search-result-item" style="display:block; text-decoration:none; color:inherit;" onclick="document.getElementById('search-dropdown').classList.remove('open');">
+                        <div class="search-result-type">${escapeHTML(r.type)}</div>
+                        <div class="search-result-title">${escapeHTML(r.title)}</div>
+                        <div class="search-result-snippet">${escapeHTML(r.snippet)}</div>
+                    </a>`;
+                }).join('');
+            } catch(e) {
+                document.getElementById('search-results').innerHTML = '<div class="search-no-result">검색 중 오류가 발생했습니다.</div>';
+            }
+        }, 300);
+    }
+    function escapeHTML(s) { if(!s) return ''; const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+    // ── Dynamic Week Label (달력 기반, 일요일 시작) ──
+    (function() {
+        const now = new Date();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+        const firstDayOffset = (firstDay.getDay()) % 7; // Sunday=0
+        const week = Math.floor((day + firstDayOffset - 1) / 7) + 1;
+        const label = month + '월 ' + week + '주차';
+        document.querySelectorAll('.dynamic-week-label').forEach(el => { el.textContent = label; });
+    })();
+
+    // ══════════════════════════════════════════════════════
+    // 🔑 비밀번호 변경 모달
+    // ══════════════════════════════════════════════════════
+    function showPasswordChangeModal() {
+        // 이미 존재하면 열기
+        let modal = document.getElementById('pw-change-modal');
+        if (modal) {
+            const errEl = document.getElementById('pw-error');
+            const okEl = document.getElementById('pw-success');
+            if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+            if (okEl) { okEl.textContent = ''; okEl.style.display = 'none'; }
+            document.getElementById('pw-current').value = '';
+            document.getElementById('pw-new').value = '';
+            document.getElementById('pw-confirm').value = '';
+            modal.style.display = 'flex';
+            return;
+        }
+
+        modal = document.createElement('div');
+        modal.id = 'pw-change-modal';
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:10000; display:flex; justify-content:center; align-items:center;';
+        modal.innerHTML = `
+            <div style="background:#fff; padding:40px; width:380px; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.2);">
+                <h2 style="margin:0 0 16px 0; font-size:20px;">🔑 비밀번호 변경</h2>
+                <input type="password" id="pw-current" placeholder="현재 비밀번호" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; font-size:16px; box-sizing:border-box;">
+                <input type="password" id="pw-new" placeholder="새 비밀번호" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; font-size:16px; box-sizing:border-box;">
+                <input type="password" id="pw-confirm" placeholder="새 비밀번호 확인" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ccc; font-size:16px; box-sizing:border-box;">
+                <p id="pw-error" style="color:red; font-size:13px; display:none; margin-bottom:10px;"></p>
+                <p id="pw-success" style="color:#28a745; font-size:13px; display:none; margin-bottom:10px;"></p>
+                <button onclick="submitPasswordChange()" style="width:100%; padding:14px; background:#0066cc; color:#fff; border:none; font-size:16px; font-weight:bold; cursor:pointer; border-radius:6px;">변경하기</button>
+                <button onclick="document.getElementById('pw-change-modal').style.display='none'" style="width:100%; padding:10px; background:#f5f5f7; color:#333; border:1px solid #ccc; font-size:14px; cursor:pointer; border-radius:6px; margin-top:8px;">취소</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    async function submitPasswordChange() {
+        const curr = document.getElementById('pw-current').value.trim();
+        const newPw = document.getElementById('pw-new').value.trim();
+        const confirm = document.getElementById('pw-confirm').value.trim();
+        const errEl = document.getElementById('pw-error');
+        const okEl = document.getElementById('pw-success');
+        errEl.style.display = 'none'; okEl.style.display = 'none';
+
+        if (!curr || !newPw) {
+            errEl.textContent = '비밀번호를 입력해주세요.'; errEl.style.display = 'block'; return;
+        }
+        if (newPw !== confirm) {
+            errEl.textContent = '새 비밀번호가 일치하지 않습니다.'; errEl.style.display = 'block'; return;
+        }
+        if (newPw.length < 6) {
+            errEl.textContent = '비밀번호는 6자 이상이어야 합니다.'; errEl.style.display = 'block'; return;
+        }
+        try {
+            const resp = await fetch('/api/change_password', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({current_password: curr, new_password: newPw})
+            });
+            const data = await resp.json();
+            if (data.success) {
+                okEl.textContent = '✅ 비밀번호가 변경되었습니다.'; okEl.style.display = 'block';
+                document.getElementById('pw-current').value = '';
+                document.getElementById('pw-new').value = '';
+                document.getElementById('pw-confirm').value = '';
+                setTimeout(() => { document.getElementById('pw-change-modal').style.display = 'none'; }, 1500);
+            } else {
+                errEl.textContent = data.message || '변경 실패'; errEl.style.display = 'block';
+            }
+        } catch(e) {
+            errEl.textContent = '서버에 연결할 수 없습니다.'; errEl.style.display = 'block';
+        }
+    }
+    </script>
+    {% block extra_js %}{% endblock %}
+    <!-- PWA Service Worker Registration -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js?v=999')
+            .then(registration => {
+              console.log('ServiceWorker registration successful');
+            })
+            .catch(err => { console.log('Service Worker 등록 실패:', err); });
+        });
+      }
+    </script>
+    <!-- Search Highlight & Scroll -->
+    <script>
+    (function() {
+        const params = new URLSearchParams(window.location.search);
+        const highlight = params.get('highlight');
+        if (!highlight || highlight.length < 2) return;
+
+        const keyword = highlight.trim();
+        const keywordLower = keyword.toLowerCase();
+
+        // 0) 숨겨진 프로젝트 행 중 검색어를 포함하는 것을 강제 표시
+        document.querySelectorAll('.proj-hidden-row').forEach(row => {
+            if (row.textContent.toLowerCase().includes(keywordLower)) {
+                row.style.display = '';
+            }
+        });
+
+        // 1) 접힌 아코디언 중 검색어를 포함하는 것을 펼침
+        document.querySelectorAll('.wa-container.collapsed').forEach(container => {
+            if (container.textContent.toLowerCase().includes(keywordLower)) {
+                container.classList.remove('collapsed');
+            }
+        });
+
+        // 2) 텍스트 노드를 순회하며 하이라이트 <mark> 삽입
+        function walkAndHighlight(root) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+            const matches = [];
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                const pe = node.parentElement;
+                if (pe && ['SCRIPT','STYLE','IFRAME','NOSCRIPT'].includes(pe.tagName)) continue;
+                // 숨겨진 요소 내의 텍스트는 건너뜀 (display:none이면서 검색어 미포함)
+                if (pe && pe.closest('[style*="display:none"]') && !pe.closest('[style*="display:none"]').textContent.toLowerCase().includes(keywordLower)) continue;
+                const idx = node.textContent.toLowerCase().indexOf(keywordLower);
+                if (idx !== -1) matches.push({ node, idx });
+            }
+            return matches;
+        }
+
+        const content = document.getElementById('app-content');
+        if (!content) return;
+        const matches = walkAndHighlight(content);
+        if (matches.length === 0) return;
+
+        // 첫 번째 매치에 하이라이트 적용
+        let firstHighlight = null;
+        for (const m of matches) {
+            const node = m.node;
+            const text = node.textContent;
+            const idx = text.toLowerCase().indexOf(keywordLower);
+            if (idx === -1) continue;
+
+            const before = text.substring(0, idx);
+            const match = text.substring(idx, idx + keyword.length);
+            const after = text.substring(idx + keyword.length);
+
+            const mark = document.createElement('mark');
+            mark.className = 'search-highlight';
+            mark.textContent = match;
+
+            const parent = node.parentNode;
+            const frag = document.createDocumentFragment();
+            if (before) frag.appendChild(document.createTextNode(before));
+            frag.appendChild(mark);
+            if (after) frag.appendChild(document.createTextNode(after));
+            parent.replaceChild(frag, node);
+
+            if (!firstHighlight) firstHighlight = mark;
+        }
+
+        // 3) 첫 번째 하이라이트로 스크롤
+        if (firstHighlight) {
+            setTimeout(() => {
+                firstHighlight.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 800);
+        }
+
+        // 4) URL에서 highlight 파라미터 제거 (뒤로가기 시 깔끔하게)
+        if (window.history.replaceState) {
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, '', cleanUrl);
+        }
+    })();
+    </script>
+</body>
+</html>

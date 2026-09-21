@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Jinyang Hub | 진양 저널</title>
+    {swiss_css}
+</head>
+<body>
+
+    <!-- Login -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h1>J-Hub</h1>
+            <p style="color:#666; margin-bottom: 24px;">진양 엔지니어링 건축사사무소</p>
+            <input type="text" id="login-name" placeholder="이름 (예: 홍길동)">
+            <input type="password" id="login-pass" placeholder="보안 암호">
+            <p id="login-error" style="color: red; font-size: 13px; display: none; margin-top: -10px; margin-bottom: 10px;">암호가 일치하지 않습니다.</p>
+            <button onclick="attemptLogin()">접속하기 (Access)</button>
+        </div>
+    </div>
+
+    <header>
+        <div>
+            <h2 style="margin:0; font-size:24px; letter-spacing: -1.5px;">JINYANG <span style="font-weight:300;">HUB</span></h2>
+            <div id="user-profile-name" style="font-size:12px; color:var(--text-secondary); margin-top:4px;"></div>
+        </div>
+        <div class="mode-switch">
+            <button id="btn-journal" class="mode-btn active" onclick="switchMode('journal')">Jinyang Journal</button>
+            <button id="btn-workspace" class="mode-btn" onclick="switchMode('workspace')">J-Workspace</button>
+        </div>
+    </header>
+
+    <div id="app-content">
+        <!-- MODE 1: JOURNAL (Reading) -->
+        <div id="view-journal" class="page-view active">
+            {page_reading}
+        </div>
+
+        <!-- MODE 2: WORKSPACE (Dashboard + Projects + Calendar + Laws) -->
+        <div id="view-workspace" class="page-view">
+            <div class="workspace-grid">
+                <div class="workspace-card" style="grid-column: 1 / -1;">
+                    {page_dashboard}
+                </div>
+                <div class="workspace-card">
+                    {page_projects}
+                </div>
+                <div class="workspace-card">
+                    {page_calendar}
+                </div>
+                <div class="workspace-card" style="grid-column: 1 / -1;">
+                    {page_laws}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {sha_script}
+    {app_logic}
+
+</body>
+</html>

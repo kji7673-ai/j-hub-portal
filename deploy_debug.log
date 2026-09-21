@@ -1,0 +1,168 @@
+DEBUG: Running [gcloud.run.deploy] with arguments: [--add-volume: "[OrderedDict({'name': 'db-volume', 'type': 'cloud-storage', 'bucket': 'j-hub-portal-db-bucket-gen-lang-client-0976754188'})]", --add-volume-mount: "[OrderedDict({'volume': 'db-volume', 'mount-path': '/mnt/gcs_db'})]", --allow-unauthenticated: "True", --execution-environment: "gen2", --quiet: "True", --region: "asia-northeast3", --source: ".", --timeout: "3600", --verbosity: "debug", SERVICE: "j-hub-portal"]
+DEBUG: On GCE from memory cache: False
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): serviceusage.googleapis.com:443
+DEBUG: https://serviceusage.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/services/artifactregistry.googleapis.com?alt=json HTTP/1.1" 200 None
+DEBUG: On GCE from memory cache: False
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): serviceusage.googleapis.com:443
+DEBUG: https://serviceusage.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/services/cloudbuild.googleapis.com?alt=json HTTP/1.1" 200 None
+DEBUG: On GCE from memory cache: False
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): serviceusage.googleapis.com:443
+DEBUG: https://serviceusage.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/services/run.googleapis.com?alt=json HTTP/1.1" 200 None
+DEBUG: On GCE from memory cache: False
+DEBUG: On GCE from memory cache: False
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): asia-northeast3-run.googleapis.com:443
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+DEBUG: source_location: gs://run-sources-gen-lang-client-0976754188-asia-northeast3/services/j-hub-portal/1787574714.367107-62efee32a39f4a3081c850be2f6c3dd3.zip#1787575096921946
+DEBUG: Existing source_bucket: run-sources-gen-lang-client-0976754188-asia-northeast3
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): artifactregistry.googleapis.com:443
+DEBUG: https://artifactregistry.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/repositories/cloud-run-source-deploy?alt=json HTTP/1.1" 200 None
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): cloudbuild.googleapis.com:443
+DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/defaultServiceAccount?alt=json HTTP/1.1" 200 None
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): iam.googleapis.com:443
+DEBUG: https://iam.googleapis.com:443 "GET /v1/projects/-/serviceAccounts/371718079940-compute@developer.gserviceaccount.com?alt=json HTTP/1.1" 200 None
+Building using Dockerfile and deploying container to Cloud Run service [j-hub-portal] in project [gen-lang-client-0976754188] region [asia-northeast3]
+Building and deploying...
+Validating configuration..............DEBUG: https://asia-northeast3-run.googleapis.com:443 "PUT /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json&dryRun=all HTTP/1.1" 200 None
+done
+Uploading sources....DEBUG: On GCE from memory cache: False
+DEBUG: Creating bucket run-sources-gen-lang-client-0976754188-asia-northeast3 in region asia-northeast3
+DEBUG: Starting new HTTPS connection (1): storage.googleapis.com:443
+..DEBUG: https://storage.googleapis.com:443 "GET /storage/v1/b/run-sources-gen-lang-client-0976754188-asia-northeast3?alt=json HTTP/1.1" 200 1343
+...DEBUG: https://storage.googleapis.com:443 "GET /storage/v1/b?alt=json&maxResults=1000&prefix=run-sources-gen-lang-client-0976754188-asia-northeast3&project=gen-lang-client-0976754188 HTTP/1.1" 200 1589
+DEBUG: Uploading source to gs://run-sources-gen-lang-client-0976754188-asia-northeast3/services/j-hub-portal/1787578282.32639-55d28dfa483549dea84172c0d5f3cc7f.zip
+..............INFO: Using ignore file at [./.gcloudignore].
+DEBUG: Skipping file [.gitignore]
+DEBUG: Skipping file [.env]
+DEBUG: Skipping file [.gcloudignore]
+DEBUG: Skipping file [edu]
+DEBUG: Skipping file [__pycache__]
+DEBUG: Skipping file [_dev_tools]
+DEBUG: Skipping file [scratch]
+DEBUG: Skipping file [venv]
+DEBUG: Skipping file [.git]
+DEBUG: Skipping file [reports]
+DEBUG: Skipping file [.pytest_cache/.gitignore]
+DEBUG: Skipping file [tests/__pycache__]
+DEBUG: Skipping file [scripts/__pycache__]
+DEBUG: Skipping file [db/__pycache__]
+DEBUG: Skipping file [data/workspace.json.bak]
+DEBUG: Skipping file [data/sync.log]
+DEBUG: Skipping file [routes/__pycache__]
+DEBUG: Skipping file [src/data/workspace.json.bak]
+......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................INFO: Using ignore file [./.gcloudignore]
+.INFO: Uploading [/var/folders/wh/_rtyk3ls28x6_mw3rhs7fq_c0000gn/T/tmpc994isdq/file.zip] to [run-sources-gen-lang-client-0976754188-asia-northeast3/services/j-hub-portal/1787578282.32639-55d28dfa483549dea84172c0d5f3cc7f.zip]
+DEBUG: Resetting dropped connection: storage.googleapis.com
+..DEBUG: https://storage.googleapis.com:443 "POST /upload/storage/v1/b/run-sources-gen-lang-client-0976754188-asia-northeast3/o?alt=json&name=services%2Fj-hub-portal%2F1787578282.32639-55d28dfa483549dea84172c0d5f3cc7f.zip&uploadType=multipart HTTP/1.1" 200 1221
+done
+DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): asia-northeast3-run.googleapis.com:443
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "POST /v2/projects/gen-lang-client-0976754188/locations/asia-northeast3/builds:submit?alt=json HTTP/1.1" 200 None
+Building Container.....DEBUG: On GCE from memory cache: False
+DEBUG: Starting new HTTPS connection (1): cloudbuild.googleapis.com:443
+.....DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+..............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.....................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+......................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+...........................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.........................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+............................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.............................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+....................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+........................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+..........................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+..........................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+.....................................................DEBUG: https://cloudbuild.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/operations/7daff156-ce4a-4e4d-ae39-61861083f8a6?alt=json HTTP/1.1" 200 None
+done
+DEBUG: Resetting dropped connection: asia-northeast3-run.googleapis.com
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "PUT /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+Setting IAM Policy.....DEBUG: Starting new HTTPS connection (1): run.googleapis.com:443
+...DEBUG: https://run.googleapis.com:443 "GET /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/services/j-hub-portal:getIamPolicy?alt=json HTTP/1.1" 200 None
+....DEBUG: https://run.googleapis.com:443 "POST /v1/projects/gen-lang-client-0976754188/locations/asia-northeast3/services/j-hub-portal:setIamPolicy?alt=json HTTP/1.1" 200 None
+done
+Creating Revision.......DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+..........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+..done
+Routing traffic...............DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+..........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+...........DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+.done
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+DEBUG: https://asia-northeast3-run.googleapis.com:443 "GET /apis/serving.knative.dev/v1/namespaces/gen-lang-client-0976754188/services/j-hub-portal?alt=json HTTP/1.1" 200 None
+Done.
+Service [j-hub-portal] revision [j-hub-portal-00006-c26] has been deployed and is serving 100 percent of traffic.
+Service URL: https://j-hub-portal-371718079940.asia-northeast3.run.app
+DEBUG: Chosen display Format:none
+INFO: Display format: "none"
