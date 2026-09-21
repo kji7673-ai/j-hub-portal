@@ -9,7 +9,7 @@ import math
 import datetime
 import time
 import requests
-from flask import Flask, jsonify, request, send_from_directory, session, render_template, abort, redirect
+from flask import Flask, jsonify, make_response, request, send_from_directory, session, render_template, abort, redirect
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -486,7 +486,7 @@ def serve_workspace():
 
 @app.route('/weekly')
 def serve_weekly():
-    response = make_response(render_template('weekly.html', uploads=uploads, master=session.get('is_master', False), is_admin=session.get('is_admin', False)))
+    response = make_response(render_template('weekly.html', uploads=[], master=session.get('is_master', False), is_admin=session.get('is_admin', False)))
     response.headers['Clear-Site-Data'] = '"cache"'
     return response
 
