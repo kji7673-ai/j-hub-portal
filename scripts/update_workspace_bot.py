@@ -86,9 +86,11 @@ def summarize_project_news_with_ai(project_name, articles):
 
 def generate_morning_briefing():
     keywords = [
-        "건축 용적률 완화", "부동산 정책 대책", "정비사업 신통기획",
-        "건축심의 통과 사업시행인가", "재개발 시공사 선정", 
-        "해안건축", "건원건축", "토문건축", "삼우종합건축사사무소"
+        "건축 법규 정책 지침", "용적률 완화", "부동산 대책", 
+        "정비사업 시공사 선정", "정비계획 신통기획", "설계자 입찰 신탁사지정", 
+        "건축심의 사업시행인가 당선",
+        "해안건축", "ANU", "토문건축", "건원건축", "하우드", 
+        "삼하건축", "AB라인", "삼우종합건축사사무소", "진양엔지니어링"
     ]
     all_articles = []
     print("  - 브리핑용 기사 수집 중...")
@@ -132,7 +134,26 @@ def generate_morning_briefing():
         html = response.text.strip()
         if html.startswith("```html"): html = html[7:]
         if html.endswith("```"): html = html[:-3]
-        return html.strip()
+        
+        # 40개 기사 원본 링크를 스크롤 가능한 UI로 추가
+        links_html = f'''
+        <div style="margin-top:24px; padding-top:16px; border-top:1px solid #e0e0e0;">
+            <h4 style="color:#1d1d1f; font-weight:600; margin-bottom:12px; font-size:16px;">📰 오늘의 주요 뉴스 원본 링크 (총 {min(40, len(all_articles))}건)</h4>
+            <div style="max-height:400px; overflow-y:auto; padding-right:8px; border: 1px solid #f0f0f0; border-radius: 8px; padding: 12px; background: #fafafc;">
+                <ul style="list-style-type:none; padding-left:0; margin:0; display:flex; flex-direction:column; gap:10px;">
+        '''
+        
+        # Sort articles by title to slightly randomize or just take top 40 (we can just take top 40 as they were fetched)
+        for a in all_articles[:40]:
+            links_html += f"<li><a href='{a['link']}' target='_blank' style='color:#0066cc; text-decoration:none; font-size:14px; line-height:1.4;'>🔗 {a['title']}</a></li>"
+        
+        links_html += '''
+                </ul>
+            </div>
+        </div>
+        '''
+        
+        return html.strip() + links_html
     except Exception as e:
         print(f"❌ 브리핑 생성 실패: {e}")
         return "<p>AI 브리핑 생성 중 오류가 발생했습니다.</p>"
