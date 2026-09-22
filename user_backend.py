@@ -433,7 +433,7 @@ _ADMIN_PAGE = """
             const res = await fetch('/api/user/admin/reset_pw', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({user_id: userId})
+                body: JSON.stringify({user_id: userId, is_active: currentStatus ? 0 : 1})
             });
             const data = await res.json();
             if(data.success) {
@@ -452,7 +452,7 @@ _ADMIN_PAGE = """
             const res = await fetch('/api/user/admin/toggle_active', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({user_id: userId})
+                body: JSON.stringify({user_id: userId, is_active: currentStatus ? 0 : 1})
             });
             const data = await res.json();
             if(data.success) { loadData(); }
@@ -691,10 +691,11 @@ def api_admin_toggle_active():
     """관리자: 회원 계정 활성/비활성(정지) 토글"""
     data = request.get_json()
     user_id = data.get('user_id')
-    if not user_id:
-        return jsonify({"success": False, "message": "사용자 ID가 필요합니다."}), 400
+    is_active = data.get('is_active')
+    if not user_id or is_active is None:
+        return jsonify({"success": False, "message": "사용자 ID와 상태값이 필요합니다."}), 400
 
-    if toggle_user_active(user_id):
+    if toggle_user_active(user_id, is_active):
         return jsonify({"success": True, "message": "상태가 변경되었습니다."})
     return jsonify({"success": False, "message": "상태 변경 실패"}), 500
 
