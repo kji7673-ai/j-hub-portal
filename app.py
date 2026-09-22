@@ -52,7 +52,7 @@ import time
 # 🚀 인메모리 캐싱 시스템 (GCS/Supabase 병목 제거 및 화면 로딩 속도 10배 향상)
 # ==============================================================================
 _app_cache = {}
-CACHE_TTL = 30  # 캐시 유효기간 (초)
+CACHE_TTL = 300  # 캐시 유효기간 (초) (5분으로 최적화)
 
 def get_cached_data(key, fetch_func):
     now = time.time()
@@ -324,21 +324,10 @@ def _raw_load_workspace_data():
     week_num = (today.day + first_day_offset - 1) // 7 + 1
     week_str = f"{today.month}월 {week_num}주차"
 
-    # Dashboard HTML
-    dh = '<div class="card"><div class="card-header"><div class="card-title">현장 핵심 변동</div><span class="chip red">업데이트 완료</span></div><ul style="padding-left:20px; font-size:15px; line-height:1.8;">'
-    for item in ws.get('dashboard', {}).get('field_updates', []):
-        dh += f'<li><span class="highlight">{item["name"]}</span> \u2014 {item["content"]}</li>'
-    dh += '</ul></div><div class="card"><div class="card-header"><div class="card-title">법규/정책 핵심 변동</div></div>'
-    for i, item in enumerate(ws.get('dashboard', {}).get('policy_updates', [])):
-        chip_class = 'red' if '핵심' in item.get('badge','') else ('blue' if '예고' in item.get('badge','') else 'green')
-        dh += f'<div class="report-item"><div class="tag-row"><span class="chip {chip_class}">{item.get("badge", "")}</span></div><h3 style="font-size:17px; font-weight:600; margin:4px 0;">{item.get("title", "")}</h3><p style="font-size:14px; color:var(--text-secondary); margin:0;">{item.get("desc", "")}</p></div>'
-        if i < len(ws.get('dashboard', {}).get('policy_updates', [])) - 1:
-            dh += '<div style="height:1px; background:var(--border); margin:8px 0;"></div>'
-    dh += '</div>'
 
     import re
     # AI Morning Briefing HTML
-    briefing_content = ws.get('dashboard', {}).get('morning_briefing', '')
+    briefing_content = (ws.get('dashboard') or {}).get('morning_briefing', '')
     mb = ''
     if briefing_content:
         mb += '<div class="card" style="grid-column: 1 / -1; background: #f0f7ff; border: 1px solid #cce0ff; box-shadow: 0 4px 12px rgba(0,102,204,0.05);">'
@@ -348,7 +337,7 @@ def _raw_load_workspace_data():
 
     # AI News HTML
     nh = ''
-    news_list = ws.get('dashboard', {}).get('news_updates', [])
+    news_list = (ws.get('dashboard') or {}).get('news_updates', [])
     if news_list:
         nh += '<div class="card" style="grid-column: 1 / -1; background: #fff8f8; border: 1px solid #ffcccc; box-shadow: 0 4px 12px rgba(200,0,0,0.05);">'
         nh += '<div class="card-header"><div class="card-title">📍 우리 사업지 1개월 핫이슈</div><span class="chip red" style="background:#ff3333; color:white;">최근 30일</span></div>'
@@ -367,128 +356,11 @@ def _raw_load_workspace_data():
         nh += '<div class="card" style="grid-column: 1 / -1; display:flex; justify-content:center; align-items:center; min-height:120px; background:#fafafc; border:1px dashed #ccc;">'
         nh += '<p style="color:#888; font-size:15px; font-weight:500;">금일 새롭게 업데이트된 정비사업 주요 이슈가 없습니다.</p></div>'
 
-    # Projects HTML removed as per user request
-    ph = ''
-
-    # Bidding table (Removed as per user request)
-    bh = ''
-
-    # Adjacent + Crawling HTML (Removed as per user request)
-    ah = ''
-
-    # Calendar HTML (Snap Scroll View)
-    ch = f'''
-    <style>
-        .calendar-snap-container {{
-            display: flex;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            gap: 16px;
-            padding: 16px 4px;
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }}
-        .calendar-snap-container::-webkit-scrollbar {{
-            display: none;
-        }}
-        .calendar-snap-card {{
-            flex: 0 0 calc(50% - 8px);
-            min-width: 260px;
-            scroll-snap-align: start;
-            background: var(--surface-2);
-            border-radius: 12px;
-            padding: 16px;
-            border: 1px solid var(--border);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        }}
-        .cal-nav-btn {{
-            background: transparent;
-            border: none;
-            color: var(--primary);
-            cursor: pointer;
-            font-weight: 600;
-            padding: 4px 8px;
-            border-radius: 4px;
-        }}
-        .cal-nav-btn:hover {{ background: rgba(0, 102, 204, 0.1); }}
-        .cal-event-tag {{
-            display: inline-block;
-            background: rgba(0, 102, 204, 0.1);
-            color: var(--primary);
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }}
-        .cal-attendee {{
-            display: inline-block;
-            background: var(--surface-1);
-            border: 1px solid var(--border);
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 11px;
-            color: var(--text-secondary);
-            margin-top: 6px;
-        }}
-    </style>
-    <div class="card" style="margin: 0 auto; overflow: hidden; max-width: 1200px;">
-        <div class="card-header" style="justify-content: space-between;">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <button class="cal-nav-btn" onclick="document.getElementById('cal-scroll').scrollBy({{left:-300, behavior:'smooth'}})">◀ 이전</button>
-                <div class="card-title" style="margin:0;"><span class="dynamic-week-label">{week_str}</span> 주요 일정</div>
-                <button class="cal-nav-btn" onclick="document.getElementById('cal-scroll').scrollBy({{left:300, behavior:'smooth'}})">다음 ▶</button>
-            </div>
-            <button class="chip">캘린더 연동</button>
-        </div>
-        <div class="calendar-snap-container" id="cal-scroll">
-    '''
-    for day in ws.get('calendar', []):
-        ch += f'<div class="calendar-snap-card"><div style="font-weight:700; font-size:18px; margin-bottom:12px; border-bottom:2px solid var(--border); padding-bottom:8px;">{day["date"]} <span style="font-size:14px; font-weight:400; color:var(--text-secondary);">{day.get("weekday","")}</span></div><div style="display:flex; flex-direction:column; gap:12px;">'
-        if not day.get('events'):
-            ch += '<div style="color:var(--text-muted); font-size:14px; text-align:center; padding:20px 0;">일정 없음</div>'
-        for ev in day.get('events', []):
-            imp_border = 'border-left: 3px solid var(--primary);' if ev.get('important') else 'border-left: 3px solid var(--border);'
-            ch += f'<div style="background:var(--surface-1); padding:10px; border-radius:6px; {imp_border}">'
-            ch += f'<div class="cal-event-tag"># {ev["name"]}</div>'
-            if ev.get('time'):
-                ch += f'<div style="font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text);">{ev["time"]}</div>'
-            if ev.get('note'):
-                ch += f'<div style="font-size:14px; color:var(--text-secondary); line-height:1.4;">{ev["note"]}</div>'
-            ch += '<div class="cal-attendee">@담당자</div>'
-            ch += '</div>'
-        ch += '</div></div>'
-    ch += '</div></div>'
-
-    # Laws HTML
-    lh = ''
-    laws_path = os.path.join(os.path.dirname(__file__), 'src', 'pages', 'laws.html')
-    if os.path.exists(laws_path):
-        with open(laws_path, 'r', encoding='utf-8') as f:
-            lh = f.read()
-
-    # Weekly report file
-    report_files = glob.glob(os.path.join(os.path.dirname(__file__), 'reports', '*주간*보고*.html'))
-    if not report_files:
-        report_files = [f for f in glob.glob(os.path.join(os.path.dirname(__file__), 'reports', '*.html')) if 'regulatory' not in f]
-    weekly_report_file = os.path.basename(max(report_files, key=os.path.getmtime)) if report_files else None
-
-
-
-    return {
+        return {
         'week_str': week_str,
         'updated_at': ws.get('updated_at', today.strftime('%Y.%m.%d %H:%M')),
-        'dashboard_html': dh,
         'briefing_html': mb,
-        'news_html': nh,
-        'projects_html': ph,
-        'bidding_html': bh,
-        'adjacent_html': ah,
-        'calendar_html': ch,
-        'laws_html': lh,
-        'weekly_report_file': weekly_report_file,
-
-        'raw': ws  # 검색용 원본
+        'news_html': nh
     }
 
 
@@ -1044,6 +916,8 @@ def _raw_load_manifest():
     return []
 
 def save_manifest(data):
+    clear_cache('manifest')
+
     import os, json
 
     is_cloud_run = os.environ.get('K_SERVICE') is not None
