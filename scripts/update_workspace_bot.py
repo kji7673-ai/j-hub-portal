@@ -57,7 +57,7 @@ def fetch_naver_news_rss(query, max_days=30):
         for entry in feed.entries[:5]: # 최대 5개 추출
             try:
                 # Google News RSS uses RFC 822 format (e.g. Thu, 10 Aug 2023 15:30:00 GMT)
-                published_tuple = feedparser._parse_date(entry.published)
+                published_tuple = entry.published_parsed
                 if not published_tuple: continue
                 published_dt = datetime.datetime.fromtimestamp(time.mktime(published_tuple))
                 now = datetime.datetime.now()
