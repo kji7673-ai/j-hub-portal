@@ -6,6 +6,8 @@ import feedparser
 import urllib.parse
 from google.cloud import storage
 import google.generativeai as genai
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), '.env'))
 
 # --- 1. 설정 및 환경변수 로드 ---
 GCS_BUCKET = os.environ.get("GCS_BUCKET_NAME", "j-hub-portal-db-bucket-jyeng-ai")
