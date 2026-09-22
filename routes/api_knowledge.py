@@ -6,11 +6,13 @@ import google.generativeai as genai
 
 # These functions are imported from app.py at runtime to avoid circular imports if necessary, 
 # but it's better to import them directly here if they are global
-from app import get_gcs_client, get_cached_data, gcs_bucket, clear_cache
 
 api_knowledge_bp = Blueprint('api_knowledge', __name__)
 
+
 def _raw_load_kdb():
+    from app import get_gcs_client, gcs_bucket
+
     is_cloud_run = os.environ.get('K_SERVICE') is not None
     use_gcs_api = is_cloud_run and bool(gcs_bucket)
 
@@ -35,10 +37,16 @@ def _raw_load_kdb():
                 return []
     return []
 
+
 def load_kdb():
+    from app import get_cached_data
+
     return get_cached_data("knowledge_db", _raw_load_kdb)
 
+
 def _raw_load_master_legal():
+    from app import get_gcs_client, gcs_bucket
+
     is_cloud_run = os.environ.get('K_SERVICE') is not None
     use_gcs_api = is_cloud_run and bool(gcs_bucket)
     
@@ -70,7 +78,10 @@ def _raw_load_master_legal():
             return f.read()
     return ""
 
+
 def load_master_legal():
+    from app import get_cached_data
+
     return get_cached_data("master_legal", _raw_load_master_legal)
 
 
