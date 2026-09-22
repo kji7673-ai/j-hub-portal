@@ -101,7 +101,7 @@ def generate_morning_briefing():
         time.sleep(0.5)
         
     if not all_articles:
-        return "<p>금일 수집된 주요 업계 동향 뉴스가 없습니다.</p>"
+        return "<p>금일 수집된 주요 업계 동향 뉴스가 없습니다.</p>", all_articles
         
     articles_text = "\n".join([f"- {a['title']}" for a in all_articles[:40]]) # 최대 40개 제목만
     prompt = f"""
@@ -153,10 +153,84 @@ def generate_morning_briefing():
         </div>
         '''
         
-        return html.strip() + links_html
+        return html.strip() + links_html, all_articles
     except Exception as e:
         print(f"❌ 브리핑 생성 실패: {e}")
-        return "<p>AI 브리핑 생성 중 오류가 발생했습니다.</p>"
+        return "<p>AI 브리핑 생성 중 오류가 발생했습니다.</p>", all_articles
+
+
+def update_knowledge_db(articles, bucket):
+    if not articles: return
+    print("5. 지식DB(아카이브) AI 태깅 및 업데이트 중...")
+    
+    # 중복 제거 (링크 기준)
+    unique_articles = []
+    seen = set()
+    for a in articles:
+        if a['link'] not in seen:
+            seen.add(a['link'])
+            unique_articles.append(a)
+            
+    # Load existing kdb
+    kdb_blob = bucket.blob("knowledge_db.json")
+    kdb = []
+    if kdb_blob.exists():
+        try:
+            kdb = json.loads(kdb_blob.download_as_string())
+        except:
+            pass
+            
+    existing_links = {item['link'] for item in kdb}
+    new_articles = [a for a in unique_articles if a['link'] not in existing_links][:40] # 최근 것만
+    
+    if not new_articles:
+        print(" -> 새로 추가할 지식DB 데이터가 없습니다.")
+        return
+        
+    titles = [a['title'] for a in new_articles]
+    titles_text = "\n".join([f"{i}. {t}" for i, t in enumerate(titles)])
+    
+    prompt = f"""다음 기사 제목들을 읽고, 건축/정비사업/부동산 관점에서 핵심 해시태그(예: #모아타운, #신속통합기획, #용적률, #건축법, #시공사선정 등)를 1~3개씩 추출하세요.
+반드시 아래의 JSON 형식으로만 응답하세요. (마크다운 백틱 없이 순수 JSON만 출력)
+{{
+  "0": ["#태그1", "#태그2"],
+  "1": ["#태그3"]
+}}
+
+기사 제목:
+{titles_text}
+"""
+    try:
+        response = model.generate_content(prompt)
+        res_text = response.text.strip()
+        if res_text.startswith("```json"): res_text = res_text[7:]
+        if res_text.startswith("```"): res_text = res_text[3:]
+        if res_text.endswith("```"): res_text = res_text[:-3]
+        
+        tags_dict = json.loads(res_text.strip())
+        
+        today_str = datetime.datetime.now().strftime("%Y-%m-%d")
+        
+        for i, article in enumerate(new_articles):
+            idx_str = str(i)
+            tags = tags_dict.get(idx_str, ["#건축/부동산"])
+            kdb.insert(0, {
+                "title": article['title'],
+                "link": article['link'],
+                "desc": article['desc'],
+                "date": today_str,
+                "tags": tags
+            })
+            
+        # 유지할 최대 아카이브 개수 (예: 1000개)
+        kdb = kdb[:1000]
+        
+        kdb_blob.upload_from_string(json.dumps(kdb, ensure_ascii=False, indent=2))
+        print(f" -> 지식DB에 {len(new_articles)}개 항목 추가 완료!")
+        
+    except Exception as e:
+        print(f"❌ 지식DB 업데이트 실패: {e}")
+
 
 def main():
     print(f"[{datetime.datetime.now()}] 🤖 AI 뉴스 수집 봇 시작...")
@@ -182,9 +256,10 @@ def main():
         time.sleep(1)
         
     print("4. 업계 동향 모닝 브리핑 생성 중...")
-    briefing_html = generate_morning_briefing()
+    briefing_html, all_articles = generate_morning_briefing()
+    update_knowledge_db(all_articles, bucket)
     
-    print("5. workspace.json 업데이트 중...")
+    print("6. workspace.json 업데이트 중...")
     workspace_blob = bucket.blob("workspace.json")
     ws_data = {}
     if workspace_blob.exists():

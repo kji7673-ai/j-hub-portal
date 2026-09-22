@@ -104,6 +104,10 @@ app.register_blueprint(api_journal_bp)
 from routes.api_decision import api_decision_bp
 app.register_blueprint(api_decision_bp)
 
+from routes.api_knowledge import api_knowledge_bp
+app.register_blueprint(api_knowledge_bp)
+
+
 # SEC-03 FIX: 시크릿 키 — 환경변수 우선, 없으면 고정 키 (단, 운영 시 반드시 환경변수 설정 권장)
 _secret = os.environ.get("FLASK_SECRET_KEY")
 if not _secret:
