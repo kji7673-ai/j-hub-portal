@@ -127,6 +127,7 @@ def knowledge_chat():
 """
 
     try:
+        genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
         model = genai.GenerativeModel("gemini-flash-latest")
         response = model.generate_content(prompt)
         return jsonify({"answer": response.text})
