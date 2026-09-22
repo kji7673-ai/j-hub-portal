@@ -15,7 +15,18 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 
 if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
-    model = genai.GenerativeModel("gemini-1.5-flash")
+    
+    model_name = "gemini-1.5-flash"
+    for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest", "gemini-pro"]:
+        try:
+            genai.GenerativeModel(m).generate_content("test")
+            model_name = m
+            break
+        except Exception:
+            pass
+    print(f"✅ 사용 모델: {model_name}")
+    model = genai.GenerativeModel(model_name)
+
 else:
     print("❌ [오류] GEMINI_API_KEY가 없습니다.")
     exit(1)
