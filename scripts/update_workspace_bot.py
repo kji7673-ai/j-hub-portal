@@ -17,7 +17,7 @@ if GEMINI_API_KEY:
     genai.configure(api_key=GEMINI_API_KEY)
     
     model_name = "gemini-1.5-flash"
-    for m in ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash-latest", "gemini-pro"]:
+    for m in ["gemini-flash-latest", "gemini-3.6-flash", "gemini-pro-latest"]:
         try:
             genai.GenerativeModel(m).generate_content("test")
             model_name = m
