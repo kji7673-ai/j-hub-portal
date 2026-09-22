@@ -38,6 +38,42 @@ def _raw_load_kdb():
 def load_kdb():
     return get_cached_data("knowledge_db", _raw_load_kdb)
 
+def _raw_load_master_legal():
+    is_cloud_run = os.environ.get('K_SERVICE') is not None
+    use_gcs_api = is_cloud_run and bool(gcs_bucket)
+    
+    master_data = ""
+    if use_gcs_api:
+        try:
+            storage_client = get_gcs_client()
+            bucket = storage_client.bucket(gcs_bucket)
+            # Try JSON first
+            blob = bucket.blob("legal_base.json")
+            if blob.exists():
+                return blob.download_as_string().decode('utf-8')
+            # Try CSV
+            blob_csv = bucket.blob("legal_base.csv")
+            if blob_csv.exists():
+                return blob_csv.download_as_string().decode('utf-8')
+        except Exception as e:
+            print(f"Master legal GCS load error: {e}")
+            pass
+            
+    # Fallback local
+    local_json = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src', 'data', 'legal_base.json')
+    local_csv = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'src', 'data', 'legal_base.csv')
+    if os.path.exists(local_json):
+        with open(local_json, 'r', encoding='utf-8') as f:
+            return f.read()
+    if os.path.exists(local_csv):
+        with open(local_csv, 'r', encoding='utf-8') as f:
+            return f.read()
+    return ""
+
+def load_master_legal():
+    return get_cached_data("master_legal", _raw_load_master_legal)
+
+
 @api_knowledge_bp.route('/knowledge')
 def serve_knowledge():
     kdb = load_kdb()
