@@ -1,0 +1,273 @@
+/* ════════════════════════════════════════════════════════════════════
+   진양 허브(J-HUB) 사내 포털 UI 리뉴얼 레이어 (design/ui-renewal)
+   - 순수 추가형 레이어. id / onclick / data-* / Jinja2 변경 없음.
+   - templates/base.html <head> 의 extra_css 블록 직후 <link> 1줄로 연결.
+   - 사내 전용 포털: 주민동의율 · /v2/zone 등 외부 메뉴 추가 없음.
+   - 방향: 네이비 헤더 · 선명한 파랑 액션 · 넓은 여백 · 박스 중첩 최소화
+   ════════════════════════════════════════════════════════════════════ */
+
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+:root {
+  --jh-navy: #0f1f3d;
+  --jh-navy-2: #0b1730;
+  --jh-k: #1d5fd6;
+  --jh-k-hover: #1752bb;
+  --jh-k-tint: #ecf2fd;
+  --jh-ink: #16202f;
+  --jh-sub: #5b6676;
+  --jh-mute: #8d96a4;
+  --jh-line: #e6e9ee;
+  --jh-soft: #f3f5f8;
+  --jh-warn-bg: #fff8ec;
+  --jh-warn: #8a3a00;
+}
+
+html {
+  scroll-padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+}
+html body {
+  background: #ffffff;
+  color: var(--jh-ink);
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, "Noto Sans KR", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
+}
+html body h1, html body h2 { text-wrap: balance; }
+html body p { text-wrap: pretty; }
+
+/* ─────────────── 1. 헤더: 네이비 2단 ─────────────── */
+html body header.app-header { background: var(--jh-navy); border-bottom: 0; }
+html body header.app-header .topbar {
+  max-width: none; background: var(--jh-navy-2); padding: 0 40px; min-height: 52px;
+}
+html body header.app-header .topbar > * { max-width: 100%; }
+html body .brand-logo-mark { background: #fff; color: var(--jh-navy); width: 32px; height: 32px; border-radius: 8px; font-size: 13px; }
+html body header.app-header .brand > span:nth-child(2) { color: #fff !important; font-size: 17px !important; }
+html body #user-profile-name { background: transparent; border: 1px solid rgba(255,255,255,.18); color: #c7d1e0; }
+
+html body header.app-header .top-actions .canva-btn,
+html body header.app-header .search-toggle {
+  min-height: 30px; height: 30px; padding: 0 11px; border-radius: 7px;
+  background: transparent; border: 0 !important; color: #a8b4c8 !important;
+  font-size: 12.5px; font-weight: 600;
+}
+html body header.app-header .top-actions .canva-btn:hover,
+html body header.app-header .search-toggle:hover { background: rgba(255,255,255,.08); color: #fff !important; }
+html body header.app-header .canva-badge.green { background: rgba(74,222,128,.12); color: #86e0af; font-size: 12px; }
+html body #jh-btn-repair-request { background: var(--jh-k) !important; color: #fff !important; }
+html body #jh-btn-repair-inbox { background: #fff !important; color: var(--jh-navy) !important; }
+
+html body .nav-links.nav-inner {
+  max-width: none; background: var(--jh-navy); border-top: 0; padding: 0 30px; height: 60px; gap: 4px;
+}
+html body .nav-link {
+  height: 60px; display: inline-flex !important; align-items: center;
+  padding: 0 14px !important; font-size: 15.5px !important; font-weight: 600 !important;
+  color: #9eabc1 !important; border-bottom: 3px solid transparent !important;
+}
+html body .nav-link:hover { color: #fff !important; }
+html body .nav-link.active { color: #fff !important; border-bottom-color: #5b9bff !important; }
+
+/* ─────────────── 2. 규모검토 본문 ─────────────── */
+html body #app-content { max-width: 1280px; padding: 40px 40px 168px; }
+html body .jy-brief-card { border: 0; border-radius: 0; padding: 0; background: transparent; }
+html body .sr-canva-header-wrap {
+  background: rgba(255,255,255,.95) !important; border-bottom: 1px solid var(--jh-line) !important;
+}
+html body #btn-open-ceo-rule-inbox {
+  height: 36px !important; border-radius: 10px !important; background: var(--jh-navy) !important; border-color: var(--jh-navy) !important;
+}
+html body .sr-canva-header-wrap button[onclick*="openDeliberationArchiveModal"] {
+  height: 36px !important; border-radius: 10px !important; background: var(--jh-k-tint) !important; color: var(--jh-k) !important; border: 0 !important;
+}
+html body #sr-saved-session-picker {
+  height: 36px !important; line-height: 34px !important; padding-top: 0 !important; padding-bottom: 0 !important;
+  border-radius: 10px !important; border-color: var(--jh-line) !important; background: var(--jh-soft) !important; box-sizing: border-box;
+}
+html body .sr-canva-header-wrap button[onclick*="saveCurrentSessionExplicitly"],
+html body .sr-canva-header-wrap button[onclick*="resetUnifiedScaleReviewFlow"] {
+  height: 36px !important; border-radius: 10px !important; border-color: var(--jh-line) !important;
+}
+
+/* 단계별 가이드: 알약 줄 → 6단 스테퍼 */
+html body .jh-workflow-dock {
+  position: static; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 0; border-bottom: 1px solid var(--jh-line); border-radius: 0; box-shadow: none;
+  padding: 4px 0 12px; margin: 0 0 16px;
+}
+html body .jh-workflow-dock__inner { flex-direction: column; align-items: stretch; gap: 12px; }
+html body .jh-workflow-dock__title span:last-child { font-size: 13px !important; color: var(--jh-mute) !important; letter-spacing: .02em !important; }
+html body .jh-workflow-dock__steps {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; overflow: visible; position: relative;
+}
+html body .jh-workflow-dock__steps::before {
+  content: ""; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 14px; height: 2px; background: #e3e7ec;
+}
+html body .jh-dock-arrow { display: none; }
+html body .jh-workflow-dock .jh-step-pill {
+  position: relative; flex-direction: column; gap: 6px; padding: 0 6px; border: 0; background: transparent;
+  white-space: normal; text-align: center; color: #2b3846;
+}
+html body .jh-workflow-dock .jh-step-pill:hover { background: transparent; color: var(--jh-k); }
+html body .jh-workflow-dock .jh-pill-num {
+  position: relative; z-index: 1; width: 28px; height: 28px; background: #fff; border: 2px solid #d7dde4;
+  font-size: 13px; color: #7a8594;
+}
+html body .jh-workflow-dock .jh-pill-name { font-size: 13px; font-weight: 600; }
+html body .jh-workflow-dock .jh-pill-status { background: transparent; color: var(--jh-mute); font-size: 12.5px; padding: 0; }
+html body .jh-workflow-dock .jh-step-pill.is-active { background: transparent; color: var(--jh-k); }
+html body .jh-workflow-dock .jh-step-pill.is-active .jh-pill-num { background: var(--jh-k); border-color: var(--jh-k); color: #fff; box-shadow: 0 0 0 6px var(--jh-k-tint); }
+html body .jh-workflow-dock .jh-step-pill.is-active .jh-pill-name,
+html body .jh-workflow-dock .jh-step-pill.is-active .jh-pill-status { color: var(--jh-k); font-weight: 700; background: transparent; }
+html body .jh-workflow-dock .jh-step-pill.is-complete .jh-pill-num { background: #059669; border-color: #059669; color: #fff; }
+html body .jh-workflow-dock .jh-step-pill.has-warning .jh-pill-num { border-color: #f97316; color: #ea580c; }
+
+/* 진행 안 바 */
+html body #jh-mindmap-version-tabs-bar {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 0 0 32px !important; margin: 0 0 32px !important; border-bottom: 1px solid var(--jh-line) !important;
+}
+html body #jh-mindmap-version-tabs-bar > div:first-child > span:first-child { font-size: 14px !important; font-weight: 600 !important; color: var(--jh-sub) !important; }
+html body #jh-mindmap-version-tabs-list .jh-step-pill {
+  height: 34px; padding: 0 12px; border-radius: 8px; background: var(--jh-k-tint); border: 0; color: var(--jh-k); font-size: 14px; font-weight: 700;
+}
+html body #jh-mindmap-version-tabs-list .jh-step-pill.is-active { background: var(--jh-k-tint); color: var(--jh-k); }
+html body #jh-mindmap-version-tabs-list .jh-pill-status { background: transparent; color: #4f6ea8; font-weight: 500; }
+html body #jh-mindmap-version-tabs-bar .jh-fab {
+  height: 44px !important; padding: 0 18px !important; border-radius: 10px !important; font-size: 14.5px !important; font-weight: 700 !important; border: 0 !important;
+}
+html body #jh-mindmap-version-tabs-bar > div:first-child .jh-fab { background: transparent !important; color: var(--jh-k) !important; padding: 0 6px !important; }
+html body #jh-mindmap-version-tabs-bar > div:last-child .jh-fab { background: var(--jh-soft) !important; color: var(--jh-ink) !important; }
+html body #jh-mindmap-version-tabs-bar > div:last-child .jh-fab[onclick*="SaveOrA4"] { background: var(--jh-k) !important; color: #fff !important; }
+
+/* 경고 배너 (구역계 미확정 등, JS 주입) */
+html body #jh-dock-validation-banner,
+html body .jh-dock-alert-banner {
+  background: var(--jh-warn-bg) !important; border: 0 !important; border-radius: 16px !important;
+  padding: 22px 26px !important; font-size: 15px !important; color: #6b4a22 !important; line-height: 1.55;
+}
+html body #jh-partial-proceed-banner {
+  background: var(--jh-warn-bg) !important; border: 1px solid #f5d08a !important; border-radius: 16px !important;
+  padding: 18px 22px !important; font-size: 14.5px !important; color: #6b4a22 !important; line-height: 1.55;
+}
+
+/* 빠른 시작 */
+html body #jh-internal-empty-explorer {
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 8px 0 32px !important; margin-bottom: 8px !important;
+}
+html body #jh-internal-empty-explorer > div:first-child > span:first-child { font-size: 22px !important; font-weight: 700 !important; letter-spacing: -0.025em; }
+html body #jh-internal-empty-explorer > div:first-child > span:last-child { font-size: 12.5px !important; color: var(--jh-mute) !important; }
+html body #jh-internal-empty-explorer .jh-mm-ai-tool {
+  height: 48px !important; padding: 0 20px !important; border-radius: 24px !important; border: 0 !important;
+  background: var(--jh-soft) !important; color: #25313e !important; font-size: 15px !important; font-weight: 600;
+}
+html body #jh-internal-empty-explorer .jh-mm-ai-tool:first-child { background: var(--jh-k) !important; color: #fff !important; }
+html body #jh-internal-empty-explorer .jh-mm-ai-tool:hover { background: #e8ecf1 !important; }
+html body #jh-mindmap-bottom-ai-bar #jh-internal-empty-explorer .jh-mm-ai-tool { height: 32px !important; font-size: 13px !important; padding: 0 12px !important; border-radius: 999px !important; }
+
+/* 지도 + 레이어 + 범례 */
+html body .jh-studio { border: 0; border-radius: 20px; }
+html body .jh-top-controls.jh-glass { background: #fff; border: 0; border-radius: 12px !important; box-shadow: 0 4px 18px rgba(15,31,61,.16); }
+html body .jh-top-controls .jh-fab { border: 0; border-radius: 8px; font-weight: 600; color: var(--jh-sub); }
+html body .jh-top-controls .jh-fab.is-active,
+html body .jh-top-controls .jh-fab[aria-pressed="true"] { background: var(--jh-k-tint); color: var(--jh-k); }
+html body #jh-map-solid-legend-box {
+  background: #fff !important; border: 0 !important; border-radius: 14px !important;
+  padding: 16px 18px !important; font-size: 13.5px !important; box-shadow: 0 6px 24px rgba(15,31,61,.14) !important;
+}
+html body #jh-map-solid-legend-box > div:first-child { font-size: 13px !important; color: var(--jh-sub) !important; margin-bottom: 10px !important; }
+html body #jh-map-solid-legend-box > div:last-child { gap: 8px !important; }
+
+/* ─────────────── 3. 하단 AI 통합 대화창 & JS 배지 · 보안 게이트 ─────────────── */
+html body #jh-mm-ai-shell {
+  border: 1px solid rgba(15,31,61,.08) !important; border-radius: 18px !important;
+  box-shadow: 0 16px 48px rgba(15,31,61,.18) !important; padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px)) !important;
+}
+html body #jh-mm-ai-shell > div:nth-child(2) > div:first-child > span:first-child {
+  background: var(--jh-navy) !important; border-radius: 7px !important; padding: 5px 11px !important; font-size: 12.5px !important;
+}
+html body #jh-mm-ai-summary .k { background: transparent; border: 0; padding: 0 10px 0 0; font-weight: 500; color: var(--jh-sub); }
+html body #jh-mm-ai-summary .k b { color: var(--jh-ink); }
+html body #jh-mindmap-bottom-ai-bar .jh-mm-ai-tool { height: 30px; border: 0; border-radius: 7px; background: transparent; color: #4a5864; font-size: 13px; }
+html body #jh-mindmap-bottom-ai-bar .jh-mm-ai-tool:hover { background: var(--jh-soft); color: var(--jh-ink); }
+html body #jh-mindmap-bottom-ai-bar .jh-mm-ai-tool[aria-pressed="true"] { background: var(--jh-ink); color: #fff; }
+html body #jh-mindmap-bottom-ai-input { min-height: 52px; border: 1.5px solid #dde3e8; border-radius: 12px; font-size: 14.5px; font-weight: 500; min-inline-size: 0; }
+html body #jh-mindmap-bottom-ai-input:focus { border-color: var(--jh-k); }
+html body #jh-mm-ai-shell form label { height: 52px !important; border: 0 !important; background: var(--jh-soft) !important; border-radius: 12px !important; }
+html body #jh-mm-ai-shell form button[type="submit"] { height: 52px !important; border-radius: 12px !important; background: var(--jh-k) !important; padding: 0 26px !important; }
+
+html body #jh-prelim-wm {
+  background: rgba(255,255,255,0.95) !important;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid #f0c9c5 !important;
+  color: #9a241b !important;
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 16px rgba(15,31,61,.12) !important;
+}
+
+/* 사내 보안 로그인 게이트 톤 통일 */
+html body #login-screen {
+  background: linear-gradient(180deg, var(--jh-navy-2) 0%, var(--jh-navy) 100%);
+  padding: 20px;
+}
+html body #login-screen .login-card {
+  width: min(410px, 100%); border: 0; border-radius: 22px; padding: 36px 32px;
+  box-shadow: 0 24px 64px rgba(5,12,28,.45);
+}
+html body #login-screen .login-card h1 {
+  color: var(--jh-navy); font-size: 26px; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 8px;
+}
+html body #login-screen .login-card input {
+  height: 48px; border: 1.5px solid #dbe2ea; border-radius: 12px; padding: 0 14px; font-size: 15px; background: #f8fafc;
+}
+html body #login-screen .login-card input:focus {
+  outline: none; border-color: var(--jh-k); background: #fff; box-shadow: 0 0 0 4px var(--jh-k-tint);
+}
+html body #login-screen .login-card button {
+  height: 48px; padding: 0 18px; border-radius: 12px; background: var(--jh-k); font-size: 15px; font-weight: 700; transition: background .15s ease;
+}
+html body #login-screen .login-card button:hover { background: var(--jh-k-hover); }
+
+@media (pointer: coarse) {
+  html body button, html body select, html body nav a, html body .jh-mm-ai-tool {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 900px) {
+  html body header.app-header .topbar { padding: 8px 14px; flex-wrap: wrap; gap: 8px; }
+  html body header.app-header .top-actions { flex-wrap: wrap; gap: 6px; }
+  html body .nav-links.nav-inner { padding: 0 8px; height: auto; min-height: 48px; flex-wrap: wrap; }
+  html body .nav-link { height: 46px; padding: 0 10px !important; font-size: 14px !important; }
+  html body #app-content { padding: 20px 16px 196px; }
+  html body .jh-workflow-dock__steps { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+  html body .jh-workflow-dock__steps::before { display: none; }
+}
+@media (max-width: 600px) {
+  html body .jh-workflow-dock .jh-pill-name { font-size: 13.5px; word-break: keep-all; }
+  html body #jh-mindmap-version-tabs-bar .jh-fab { width: 100%; }
+  html body #jh-internal-empty-explorer .jh-mm-ai-tool { width: 100%; justify-content: center; }
+  html body #jh-mindmap-bottom-ai-bar { left: 8px !important; right: 8px !important; width: auto !important; max-width: calc(100vw - 16px) !important; }
+  html body #jh-mm-ai-shell {
+    box-sizing: border-box !important; width: 100% !important; max-width: 100% !important; margin: 0 !important;
+    padding: 12px 12px max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html body #jh-mm-ai-shell form { flex-wrap: wrap !important; gap: 8px !important; }
+  html body #jh-mindmap-bottom-ai-input {
+    flex: 1 1 100% !important; min-height: 66px !important; padding: 10px 12px !important; line-height: 1.45 !important; font-size: 13.5px !important;
+  }
+  html body #jh-mm-ai-shell form label,
+  html body #jh-mm-ai-shell form button[type="submit"] { height: 44px !important; flex: 1 1 auto; }
+  html body #jh-prelim-wm {
+    top: 104px !important; right: 10px !important; max-width: calc(100vw - 20px);
+    white-space: normal; text-align: center; font-size: 11px !important; padding: 4px 10px !important;
+  }
+  html body .jh-top-controls.jh-glass { flex-wrap: wrap; max-width: calc(100vw - 40px); }
+}
+@media print {
+  html body header.app-header { display: none !important; }
+}
