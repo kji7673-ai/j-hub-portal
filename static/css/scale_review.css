@@ -2392,3 +2392,26 @@ dialog.jh-compare-dialog::backdrop {
   #jh-pdf-overlay-ctrl { left: 8px !important; right: 8px !important; top: 8px !important; }
   #jh-mindmap-bottom-ai-bar { padding: 0 8px; }
 }
+
+/* Post-QA polish: keep #jh-prelim-wm clear of top header/step bar and prevent 390px header overflow */
+#jh-prelim-wm {
+    top: auto !important;
+    bottom: 84px !important;
+    right: 16px !important;
+    max-width: calc(100vw - 32px) !important;
+    z-index: 940 !important;
+}
+@media (max-width: 820px) {
+    header.app-header .top-actions,
+    .sr-canva-header-wrap .sr-inner > div {
+        flex-wrap: wrap !important;
+        max-width: 100% !important;
+    }
+    #sr-easy-map-link,
+    .sr-easy-btn {
+        max-width: 100% !important;
+        white-space: normal !important;
+        word-break: keep-all !important;
+        box-sizing: border-box !important;
+    }
+}

@@ -1,4 +1,4 @@
-const _uaEsc = window._uaEsc || function(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
+var _uaEsc = window._uaEsc || function(v) { return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
     /* =========================================================================
        🎯 [결론 선(先)제안 + 4겹 법률 지식 레이어(L1~L4) 역산 검증 + 전문가 의견·재도출 + 회사 지식DB 자산화 엔진]
        ========================================================================= */
